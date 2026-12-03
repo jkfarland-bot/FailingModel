@@ -10,3 +10,5 @@ import Failing.Skel.Step
 import Failing.Skel.Chain
 import Failing.Skel.Final
 import Failing.Order
+import Failing.Pid.Step
+import Failing.Pid.Nagata
