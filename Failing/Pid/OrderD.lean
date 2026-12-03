@@ -271,8 +271,7 @@ lemma target_nonstd (k : ℤ) (n : ℕ) : (n : ℝ*) < 2 * ω + 2 * (k : ℝ*) :
   push_cast at hx
   linarith
 
-/-- **Main theorem (PID rung, failing half; B5 Theorem 2).** Assuming the two point-existence
-inputs `fresh_point_D` and `filler_point_D`, there are a real closed field `K ⊆ ℝ*` and a
+/-- **Main theorem (PID rung, failing half; B5 Theorem 2).** There are a real closed field `K ⊆ ℝ*` and a
 subring `M ⊆ K` such that `M` is a principal ideal domain, discretely ordered, an integer part
 of `K` (so `M ⊨ IOpen`, by Shepherdson's criterion), with cofinal primes, and for every `k ∈ ℤ`
 the nonstandard even element `2ω + 2k` of `M` is not a sum of two primes of `M`. -/

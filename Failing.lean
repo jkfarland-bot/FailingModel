@@ -19,6 +19,7 @@ import Failing.Pid.Union
 import Failing.Pid.ModelR
 import Failing.Pid.Lift
 import Failing.Pid.Points
+import Failing.Pid.FreshPt
 import Failing.Pid.ZForm
 import Failing.Pid.Freeze
 import Failing.Pid.NoSumD

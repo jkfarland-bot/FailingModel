@@ -1,5 +1,5 @@
 import Failing.Pid.ZForm
-import Failing.Pid.Points
+import Failing.Pid.FreshPt
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false
@@ -8,8 +8,7 @@ set_option linter.unnecessarySimpa false
 # Freezing (B5 Theorem 2): the enumeration of primitive primes and the schedule of decisions
 
 The two point-existence statements are about the finitely generated `ℤ`-algebras `ℤ[G N]` (B5 §2.4,
-"Such ℓ_n exist" and the bound `B_n`). `filler_point_D` is proved in `Points.lean`; `fresh_point_D`
-is, for now, an axiom. Everything else is proved.
+"Such ℓ_n exist" and the bound `B_n`). They are proved in `FreshPt.lean` and `Points.lean`.
 -/
 
 namespace Failing.Pid
@@ -21,10 +20,11 @@ noncomputable section
 /-- **Fresh points (B5 Thm 2 stage 1; Zariski's lemma + Schur).** If `t` is prime in `ℚ[G N]`
 and does not divide `g`, then for infinitely many primes `ℓ` there is a point of `ℤ[G N]` mod `ℓ`
 killing `t` but not `g`. -/
-axiom fresh_point_D (N : ℕ) (t g : DZ (G N))
+theorem fresh_point_D (N : ℕ) (t g : DZ (G N))
     (ht : Prime (⟨t, dz_le_dq _ _ t.2⟩ : DQ (G N)))
     (htg : ¬ (⟨t, dz_le_dq _ _ t.2⟩ : DQ (G N)) ∣ ⟨g, dz_le_dq _ _ g.2⟩) (B : ℕ) :
-    ∃ ℓ : ℕ, ℓ.Prime ∧ B < ℓ ∧ ∃ ρ : DZ (G N) →+* ZMod ℓ, ρ t = 0 ∧ ρ g ≠ 0
+    ∃ ℓ : ℕ, ℓ.Prime ∧ B < ℓ ∧ ∃ ρ : DZ (G N) →+* ZMod ℓ, ρ t = 0 ∧ ρ g ≠ 0 :=
+  fresh_point N t g ht htg B
 
 /-- **Filler points (B5 Thm 2, the bound `B_n`; free generators + nonvanishing mod `q`).** A nonzero
 element of `ℤ[G N]` is nonzero at some point mod `q`, for every large prime `q`. -/
