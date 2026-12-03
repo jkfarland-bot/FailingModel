@@ -21,3 +21,4 @@ import Failing.Pid.Lift
 import Failing.Pid.ZForm
 import Failing.Pid.Freeze
 import Failing.Pid.NoSumD
+import Failing.Pid.OrderD
