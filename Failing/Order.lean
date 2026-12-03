@@ -15,7 +15,8 @@ We then prove, for any `τ` (with values in `ℤ_ℓ`):
 
 By **Shepherdson's criterion** (1964: a discretely ordered ring is a model of open induction iff it
 is an integer part of the real closure of its fraction field), this says `M ⊨ IOpen`.  Shepherdson's
-theorem is cited, not formalised: "IOpen" below is its semantic form.
+theorem is cited here; the direction we use is formalised in `Failing/Shep/` (`ufd_model_IOpen`:
+`M` satisfies the first-order IOpen scheme).
 
 For `τ₀` we also prove that the primes of `M` are cofinal, and that `2x₀ + 2k` is nonstandard.
 -/
