@@ -8,8 +8,8 @@ set_option linter.unnecessarySimpa false
 # The order layer for the PID rung, and the main theorem
 
 `K = ⋃ₙ R_n ⊆ ℝ*` (real closed). For `M = MD`:
-* `M` is discretely ordered and an integer part of `K` (so `M ⊨ IOpen` by Shepherdson's criterion,
-  cited, not formalised);
+* `M` is discretely ordered and an integer part of `K` (so `M ⊨ IOpen`; the direction of
+  Shepherdson's criterion used here is proved in `Failing/Shep/`, see `pid_model_IOpen`);
 * the primes of `M` are cofinal (`ω^(3^e) - 2`, normalised);
 * `M` is a PID (`M_isPID`) and no `2ω + 2k` is a sum of two primes (`goldbach_fails`).
 -/

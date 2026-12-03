@@ -15,7 +15,7 @@ and every rational prime `ℓ` is prime in `DZ G`.
 
 Two steps preserve it:
 * `linv_insert`: adjoin `t` with `GoodExt (DQ G) (RQ G) t` (step (i));
-* `linv_bez`: adjoin `u = θ b`, `v = (1 - u a)/b` for `a, b ∈ DZ G` primitive, relatively prime
+* `linv_bez`: adjoin `u = θ b`, `v = (1 - u a)/b` for `a, b ∈ DZ G` jointly primitive, relatively prime
   and not comaximal in `DQ G` (step (ii)).
 Each step also keeps the primes of `DQ G` prime and satisfies `DZ G ∩ ℓ·DZ G' = ℓ·DZ G`.
 -/
@@ -273,7 +273,7 @@ def bezV (θ : ℝ) (a b : ℝ*) : ℝ* := (1 - bezU θ b * a) / b
 
 theorem linv_bez {G : Set ℝ*} (hG : LInv G) (a b : DZ G)
     (ha0 : (a : ℝ*) ≠ 0) (hb0 : (b : ℝ*) ≠ 0)
-    (hpa : ∀ ℓ : ℕ, ℓ.Prime → ¬ algebraMap ℤ (DZ G) ℓ ∣ a)
+    (hpa : ∀ ℓ : ℕ, ℓ.Prime → ¬ (algebraMap ℤ (DZ G) ℓ ∣ a ∧ algebraMap ℤ (DZ G) ℓ ∣ b))
     (hrel : IsRelPrime (⟨a, dz_le_dq G _ a.2⟩ : DQ G) ⟨b, dz_le_dq G _ b.2⟩)
     (hnc : ¬ IsCoprime (⟨a, dz_le_dq G _ a.2⟩ : DQ G) ⟨b, dz_le_dq G _ b.2⟩) :
     let θ := dlt (RQ G)
@@ -318,7 +318,7 @@ theorem linv_bez {G : Set ℝ*} (hG : LInv G) (a b : DZ G)
   have hcop : ∀ p : DQ G, Prime p → ¬ (p ∣ dQ.a ∧ p ∣ dQ.b) :=
     fun p hp h => hp.not_isUnit (hrel h.1 h.2)
   have hcopZ : ∀ ℓ : ℕ, ℓ.Prime → ¬ (algebraMap ℤ (DZ G) ℓ ∣ dZ.a ∧ algebraMap ℤ (DZ G) ℓ ∣ dZ.b) :=
-    fun ℓ hℓ h => hpa ℓ hℓ h.1
+    fun ℓ hℓ h => hpa ℓ hℓ h
   haveI : WfDvdMonoid dQ.ring := inferInstance
   refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, fun p hp => ?_, fun ℓ hℓ z w hw h => ?_⟩⟩
   · exact (hG.fin.insert _).insert _
