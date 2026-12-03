@@ -2,4 +2,11 @@ import Failing.NoSum
 import Failing.Model
 import Failing.Fresh
 import Failing.Construct
+import Failing.SkelDef
+import Failing.Skel.Hyper
+import Failing.Skel.Basic
+import Failing.Skel.Roots
+import Failing.Skel.Step
+import Failing.Skel.Chain
+import Failing.Skel.Final
 import Failing.Order

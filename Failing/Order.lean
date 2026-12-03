@@ -1,10 +1,11 @@
 import Failing.Construct
+import Failing.Skel.Final
 
 /-!
 # The order layer: `R_τ` is an integer part of a real closed field (B4 Lemmas A, B)
 
-**Axiom 3 (`skeleton`, B4 Lemma A; Wilkie-style chain, cold-read C5 §2).**  There is a real closed
-ordered field `K` and an embedding `ι : ℚ[x⃗] → K`, with `K` algebraic over `ι(P)`, such that
+**`skeleton` (B4 Lemma A; Wilkie-style chain, cold-read C5 §2; proved in `Failing/Skel/`).**  There is
+a real closed ordered field `K` and an embedding `ι : ℚ[x⃗] → K`, with `K` algebraic over `ι(P)`, such that
 (a) the finite elements of `ι(P)` are the rationals, (b) every element of `K` is at finite distance
 from `ι(P)`, `x₀` is infinite, and every element of `P` is bounded by a power of `x₀`.
 
@@ -25,25 +26,10 @@ namespace Failing
 
 local instance (p : Nat.Primes) : Fact (p : ℕ).Prime := ⟨p.property⟩
 
-/-- Semantic real closedness of an ordered field. -/
-structure RealClosedData (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K] : Prop where
-  sqrt : ∀ x : K, 0 ≤ x → ∃ y, y * y = x
-  odd_root : ∀ p : Polynomial K, Odd p.natDegree → ∃ x, p.eval x = 0
-
-/-- The skeleton data of B4 Lemma A. -/
-structure Skeleton (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K] (ι : P →+* K) :
-    Prop where
-  inj : Function.Injective ι
-  rc : RealClosedData K
-  algebraic : ∀ a : K, ∃ p : Polynomial P, p ≠ 0 ∧ (p.map ι).eval a = 0
-  fin_rat : ∀ f : P, (∃ n : ℕ, |ι f| ≤ n) → ∃ q : ℚ, f = C q
-  dense : ∀ a : K, ∃ f : P, ∃ n : ℕ, |a - ι f| ≤ n
-  x0_inf : ∀ n : ℕ, (n : K) < ι (X 0)
-  bound : ∀ f : P, ∃ k : ℕ, |ι f| ≤ ι (X 0) ^ k
-
-/-- **Axiom 3 (B4 Lemma A).** -/
-axiom skeleton : ∃ (K : Type) (_ : Field K) (_ : LinearOrder K) (_ : IsStrictOrderedRing K)
-  (ι : P →+* K), Skeleton K ι
+/-- **Formerly Axiom 3 (B4 Lemma A)**, now proved in `Failing/Skel/Final.lean`. -/
+theorem skeleton : ∃ (K : Type) (_ : Field K) (_ : LinearOrder K) (_ : IsStrictOrderedRing K)
+    (ι : P →+* K), Skeleton K ι :=
+  Skel.skeleton_exists
 
 variable (τ : ∀ ℓ : Nat.Primes, ℕ → ℤ_[ℓ])
 
