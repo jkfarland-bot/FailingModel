@@ -14,3 +14,5 @@ import Failing.Pid.Step
 import Failing.Pid.Nagata
 import Failing.Pid.Order
 import Failing.Pid.Level
+import Failing.Pid.Tower
+import Failing.Pid.Union
