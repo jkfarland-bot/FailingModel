@@ -24,3 +24,8 @@ import Failing.Pid.ZForm
 import Failing.Pid.Freeze
 import Failing.Pid.NoSumD
 import Failing.Pid.OrderD
+import Failing.Shep.IVT
+import Failing.Shep.OpenInd
+import Failing.Shep.PidIOpen
+import Failing.Shep.UfdIOpen
+import Failing.Shep.Syntax
