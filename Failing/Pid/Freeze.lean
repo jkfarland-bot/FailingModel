@@ -1,4 +1,5 @@
 import Failing.Pid.ZForm
+import Failing.Pid.Points
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false
@@ -6,9 +7,9 @@ set_option linter.unnecessarySimpa false
 /-!
 # Freezing (B5 Theorem 2): the enumeration of primitive primes and the schedule of decisions
 
-The two point-existence statements are, for now, axioms (`fresh_point_D`, `filler_point_D`); each is
-a statement about the finitely generated `ℤ`-algebras `ℤ[G N]` (B5 §2.4, "Such ℓ_n exist" and the
-bound `B_n`). Everything else is proved.
+The two point-existence statements are about the finitely generated `ℤ`-algebras `ℤ[G N]` (B5 §2.4,
+"Such ℓ_n exist" and the bound `B_n`). `filler_point_D` is proved in `Points.lean`; `fresh_point_D`
+is, for now, an axiom. Everything else is proved.
 -/
 
 namespace Failing.Pid
@@ -27,8 +28,9 @@ axiom fresh_point_D (N : ℕ) (t g : DZ (G N))
 
 /-- **Filler points (B5 Thm 2, the bound `B_n`; free generators + nonvanishing mod `q`).** A nonzero
 element of `ℤ[G N]` is nonzero at some point mod `q`, for every large prime `q`. -/
-axiom filler_point_D (N : ℕ) (g : DZ (G N)) (hg : g ≠ 0) :
-    ∃ B : ℕ, ∀ q : ℕ, q.Prime → B < q → ∃ ρ : DZ (G N) →+* ZMod q, ρ g ≠ 0
+theorem filler_point_D (N : ℕ) (g : DZ (G N)) (hg : g ≠ 0) :
+    ∃ B : ℕ, ∀ q : ℕ, q.Prime → B < q → ∃ ρ : DZ (G N) →+* ZMod q, ρ g ≠ 0 :=
+  filler_point N g hg
 
 /-! ### A point of the base level at every prime -/
 
