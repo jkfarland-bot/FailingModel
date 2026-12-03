@@ -1,5 +1,9 @@
 # FailingModel
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24802868.svg)](https://doi.org/10.5281/zenodo.24802868)
+
+Cite as: Joseph S. Farland, *FailingModel*, Zenodo, doi:10.5281/zenodo.24802868 (all versions); v1.0: doi:10.5281/zenodo.24802869.
+
 Lean 4 / Mathlib formalization of two models of open induction (IOpen) with cofinal primes in
 which Goldbach's conjecture fails: in each, no element `2x₀ + 2k` (`k ∈ ℤ`, `x₀` infinite) is a
 sum of two primes.
@@ -17,7 +21,9 @@ The holding direction is cited, not formalized. Failure of Goldbach with bounded
 (Smith 1993, Corollary 11.4), so the content here is that the primes are cofinal.
 
 Companion paper: J. S. Farland, *Open induction with cofinal primes does not decide Goldbach: two
-models, formalized in Lean* (preprint, Zenodo, 2026).
+models, formalized in Lean* (preprint, Zenodo, 2026, all versions
+[doi:10.5281/zenodo.24802899](https://doi.org/10.5281/zenodo.24802899); v1.0:
+[doi:10.5281/zenodo.24802900](https://doi.org/10.5281/zenodo.24802900)).
 
 Toolchain: `leanprover/lean4:v4.37.0-rc2`, Mathlib pinned in `lake-manifest.json`
 (commit `065b579eb34c`).
@@ -68,6 +74,10 @@ theorem hold coordinatewise.
   (existence of factorizations). The PID rung's `M` is proved to be a PID, so it is a UFD.
 
 ## References
+
+- The companion paper: J. S. Farland, *Open induction with cofinal primes does not decide Goldbach:
+  two models, formalized in Lean* (preprint, Zenodo, 2026),
+  [doi:10.5281/zenodo.24802899](https://doi.org/10.5281/zenodo.24802899).
 
 - J. C. Shepherdson, *A non-standard model for a free variable fragment of number theory*, Bull.
   Acad. Polon. Sci. 12 (1964), 79–86.
