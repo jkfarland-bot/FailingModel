@@ -18,8 +18,14 @@
     "formal verification"
   ],
   "description": "Lean 4 / Mathlib formalization of two discretely ordered rings M that are models of open induction (IOpen), have cofinal primes, and in which no element 2x_0 + 2k (k an integer, x_0 infinite) is a sum of two primes. In the UFD rung M = R_tau is a subring of Q[x_0, x_1, ...] cut out by l-adic residues tau chosen by a freezing construction; in the PID rung M is a principal ideal domain built over a Bezout tower D. In both, two primes of M whose sum lies in the Z-form are both standard or opposite. The real closed fields are built inside the hyperreals, and the direction of Shepherdson's criterion that is used (an integer part of a real closed field satisfies IOpen) is proved, including the IOpen scheme in Mathlib's first-order syntax for every quantifier-free formula with parameters. With the holding direction (Smith 1993, Thm 12.1(f); Macintyre and Marker 1989, Thm 9.1), cited and not formalized, IOpen + PID + cofinal primes neither proves nor refutes that every nonstandard even element is a sum of two primes. No sorry, no native_decide; standard axioms only.",
-  "version": "v1.0",
+  "version": "v1.0.1",
   "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24802899",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
     {
       "identifier": "https://github.com/jkfarland-bot/FailingModel",
       "relation": "isSupplementTo",
@@ -27,5 +33,5 @@
       "resource_type": "software"
     }
   ],
-  "notes": "AI assistance: the constructions were developed, and the Lean code was drafted and repaired, by Claude (Anthropic), an AI model, under the direction of the author, and compiled locally with lake. Every proof is checked by the Lean kernel. The author, Joseph S. Farland, chose the scope, directed the work, and is responsible for the contents. No external human reviewer has checked the mathematics or the formalization."
+  "notes": "AI assistance: the constructions were developed, and the Lean code was drafted and repaired, by Claude (Anthropic), an AI model, under the direction of the author, and is described in the companion preprint \"Open induction with cofinal primes does not decide Goldbach: two models, formalized in Lean\" (doi:10.5281/zenodo.24802899), and compiled locally with lake. Every proof is checked by the Lean kernel. The author, Joseph S. Farland, chose the scope, directed the work, and is responsible for the contents. No external human reviewer has checked the mathematics or the formalization."
 }
