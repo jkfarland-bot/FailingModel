@@ -10,3 +10,17 @@ import Failing.Skel.Step
 import Failing.Skel.Chain
 import Failing.Skel.Final
 import Failing.Order
+import Failing.Pid.Step
+import Failing.Pid.Nagata
+import Failing.Pid.Order
+import Failing.Pid.Level
+import Failing.Pid.Tower
+import Failing.Pid.Union
+import Failing.Pid.ModelR
+import Failing.Pid.Lift
+import Failing.Pid.Points
+import Failing.Pid.FreshPt
+import Failing.Pid.ZForm
+import Failing.Pid.Freeze
+import Failing.Pid.NoSumD
+import Failing.Pid.OrderD
