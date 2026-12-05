@@ -1,0 +1,51 @@
+name: Atlas memory benchmark
+on:
+  push:
+    branches: [codex/atlas-benchmark]
+    paths:
+      - '.github/workflows/atlas-benchmark.yml'
+      - '.github/scripts/atlas/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+      - name: Build predecessors and benchmark Atlas
+        id: bench
+        run: bash .github/scripts/atlas/run.sh bench
+      - name: Preserve benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: atlas-benchmark
+          path: atlas-results/
+          if-no-files-found: ignore
+      - name: Set up the isolated replay
+        if: steps.bench.outputs.winner != ''
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          if ! bwrap --unshare-all --ro-bind / / --proc /proc --dev /dev -- true; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: Build the full Solution and replay Comparator
+        if: steps.bench.outputs.winner != ''
+        run: bash .github/scripts/atlas/run.sh replay
+      - name: Preserve clean replay evidence
+        if: always() && steps.bench.outputs.winner != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: atlas-clean-replay
+          path: atlas-results/

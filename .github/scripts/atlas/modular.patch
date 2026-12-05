@@ -1,0 +1,85 @@
+--- a/CompactGRH/src/Lib/Cohomology/Etale/ContinuityAtlas.lean
++++ b/CompactGRH/src/Lib/Cohomology/Etale/ContinuityAtlas.lean
+@@ -75,18 +75,76 @@
+ abbrev baseChangeTransition {a b} (f : S ⟶ T) (h : a ≫ f = b) : baseChangeOf s b ⟶ baseChangeOf s
+   a := (baseChangeFunctor s).map (Under.homMk f h : Under.mk a ⟶ .mk b).op
+ 
++private noncomputable abbrev finiteAdjoinStages (S : CommRingCat) (T : Type)
++    [CommRing T] [Algebra S T] : Finset T ⥤ Under S :=
++  .mk (S.mkUnder <| adjoin S (A := T) ·) (adjoin_mono ·.le |> inclusion |>.toUnder)
++
++private noncomputable abbrev finiteAdjoinInclusions (S : CommRingCat) (T : Type)
++    [CommRing T] [Algebra S T] : Cocone (finiteAdjoinStages S T) :=
++  ⟨_, .mk fun _ ↦ (val _).toUnder⟩
++
++private noncomputable abbrev finiteAdjoinDiagram {R S : CommRingCat} (T : Type)
++    [CommRing T] [Algebra S T] (a : R ⟶ S) : Finset T ⥤ Under R :=
++  finiteAdjoinStages S T ⋙ Under.map a
++
++private noncomputable abbrev finiteAdjoinCone {R S : CommRingCat} (T : Type)
++    [CommRing T] [Algebra S T] (a : R ⟶ S) : Cocone (finiteAdjoinDiagram T a) :=
++  (Under.map a).mapCocone (finiteAdjoinInclusions S T)
++
++private abbrev adjoinUnderlying (R : CommRingCat) : Under R ⥤ Type :=
++  Under.forget R ⋙ CategoryTheory.forget CommRingCat
++
++private theorem nonempty_isColimit_adjoinUnderlying {R S : CommRingCat} (T : Type)
++    [CommRing T] [Algebra S T] (a : R ⟶ S) :
++    Nonempty (IsColimit ((adjoinUnderlying R).mapCocone (finiteAdjoinCone T a))) :=
++  ⟨isColimitOf' (finiteAdjoinDiagram T a ⋙ adjoinUnderlying R)
++    ((adjoinUnderlying R).mapCocone (finiteAdjoinCone T a))
++    (fun x ↦ ⟨{x}, ⟨x, by simp⟩, rfl⟩)
++    (fun i _ _ h ↦ ⟨i, 𝟙 i, SetCoe.ext h⟩)⟩
++
++private theorem nonempty_isColimit_finiteAdjoinCone {R S : CommRingCat} (T : Type)
++    [CommRing T] [Algebra S T] (a : R ⟶ S) :
++    Nonempty (IsColimit (finiteAdjoinCone T a)) := by
++  have reflects := reflectsColimit_of_reflectsIsomorphisms
++    (finiteAdjoinDiagram T a) (adjoinUnderlying R)
++  exact reflects.1 (nonempty_isColimit_adjoinUnderlying T a).some
++
++private noncomputable abbrev overBaseChange {X : PointFunctor} {R : CommRingCat}
++    (s : X ⟶ reprBy R) : (Under R)ᵒᵖ ⥤ Over X :=
++  (opEquivOpUnder R).2 ⋙ post uliftCoyoneda ⋙ pullbackOver s
++
++private theorem nonempty_isLimit_finiteAdjoinBaseChange (s : X ⟶ reprBy R)
++    (T : Type) [CommRing T] [Algebra S T] (a : R ⟶ S) :
++    Nonempty (IsLimit ((Over.forget X).mapCone
++      ((overBaseChange s).mapCone (finiteAdjoinCone T a).op))) := by
++  have overLimit : IsLimit ((overBaseChange s).mapCone (finiteAdjoinCone T a).op) :=
++    isLimitOfPreserves (overBaseChange s) (nonempty_isColimit_finiteAdjoinCone T a).some.op
++  exact ⟨isLimitOfPreserves (Over.forget X) overLimit⟩
++
++private theorem finiteAdjoinBaseChange_isRelAffine (s : X ⟶ reprBy R)
++    (T : Type) [CommRing T] [Algebra S T] (a : R ⟶ S) :
++    ∀ j : (Finset T)ᵒᵖ, IsRelAffine (((finiteAdjoinDiagram T a).op ⋙ overBaseChange s).obj j).hom :=
++  fun _ ↦ .baseChange (.map uliftCoyoneda _) isPullback_fibreProd
++
++private theorem filteredColimit_of_cohomContinuous (h : IsCohomContinuous Λ X)
++    {J : Type} [SmallCategory J] [IsFiltered J] {D : Jᵒᵖ ⥤ Over X} {c : Cone D}
++    (limit : IsLimit ((Over.forget X).mapCone c)) (affine : ∀ j : Jᵒᵖ, IsRelAffine (D.obj j).hom)
++    (n : ℕ) :
++    IsFilteredColimit ((cohFunctor (locConstCoeff Λ) n ⟨freeAb⟩).mapCocone
++      (coconeRightOpOfCone ((Over.forget X ⋙ onTests).mapCone c))) :=
++  isFilteredColimit_iff_bijective.2 (forall_bijective_iff_bijectiveUpTo.2 (h limit affine) n)
++
+ /-- If Λ-cohomology is continuous over X → h_R (`IsCohomContinuous`), S is an R-algebra and T an
+ S-algebra, then the cohomology of X_T is the colimit of the cohomologies of X_{S'} over the
+ subalgebras S' of T generated over S by finite subsets. -/
+ lemma IsCohomContinuous.isFilteredColimit_adjoin (h : IsCohomContinuous Λ X) T [CommRing T] [Algebra
+   S T] a n : IsFilteredColimit (((baseChangeFunctor s ⋙ onTests).rightOp ⋙ cohFunctor (locConstCoeff
+   Λ) n ⟨freeAb⟩).mapCocone ((Under.map a).mapCocone (J := Finset T) (F := .mk (S.mkUnder <| adjoin S
+-  (A := T) ·) (adjoin_mono ·.le |> inclusion |>.toUnder)) ⟨_, .mk fun _ ↦ (val _).toUnder⟩)) :=
+-  isFilteredColimit_iff_bijective.2 (forall_bijective_iff_bijectiveUpTo.2
+-  (h (isLimitOfPreserves _ (isLimitOfPreserves (_ ⋙ _ ⋙ pullbackOver s)
+-  ((reflectsColimit_of_reflectsIsomorphisms _ (Under.forget R ⋙ forget _)).1 (isColimitOf' _ _
+-  (by exact (⟨{·}, ⟨_, by simp⟩, rfl⟩)) fun _ _ _ ↦ (⟨_, 𝟙 _, SetCoe.ext ·⟩))).some.op)) fun _ ↦
+-  .baseChange (.map uliftCoyoneda _) isPullback_fibreProd) n)
++  (A := T) ·) (adjoin_mono ·.le |> inclusion |>.toUnder)) ⟨_, .mk fun _ ↦ (val _).toUnder⟩)) := by
++  exact filteredColimit_of_cohomContinuous h
++    (D := (finiteAdjoinDiagram T a).op ⋙ overBaseChange s)
++    (c := (overBaseChange s).mapCone (finiteAdjoinCone T a).op)
++    (nonempty_isLimit_finiteAdjoinBaseChange s T a).some (finiteAdjoinBaseChange_isRelAffine s T a) n
+ 
+ /-- If q: h_T → Y is relatively representable (affine) with dense image on test rings for
+ locally constant Λ-valued functions, then Λ-cohomology turns small filtered limits of
