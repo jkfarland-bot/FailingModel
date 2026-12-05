@@ -1,4 +1,8 @@
-import Failing.Skel.Basic
+module
+
+public import Failing.Skel.Basic
+
+@[expose] public section
 
 /-!
 # Root bounds, polynomials at `ω`, and choosing `δ`

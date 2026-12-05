@@ -1,5 +1,11 @@
-import Failing.Model
-import Failing.Fresh
+module
+
+public import Failing.Model
+public import Failing.Fresh
+public import Mathlib.Algebra.MonoidAlgebra.Cardinal
+public import Mathlib.RingTheory.Algebraic.Cardinality
+
+@[expose] public section
 
 /-!
 # Existence of the residues `τ` (B4 §2.4, freezing; cold read C5 §4)

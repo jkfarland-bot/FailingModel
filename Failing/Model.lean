@@ -1,4 +1,8 @@
-import Failing.NoSum
+module
+
+public import Failing.NoSum
+
+@[expose] public section
 
 /-!
 # The ring `R_τ` and its primes (UFD rung, B4 Lemma C, cold read C5 §3)

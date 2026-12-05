@@ -1,4 +1,8 @@
-import Failing.Pid.Tower
+module
+
+public import Failing.Pid.Tower
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

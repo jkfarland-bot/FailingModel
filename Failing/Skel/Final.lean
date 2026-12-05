@@ -1,5 +1,9 @@
-import Failing.SkelDef
-import Failing.Skel.Chain
+module
+
+public import Failing.SkelDef
+public import Failing.Skel.Chain
+
+@[expose] public section
 
 /-!
 # B4 Lemma A: the skeleton exists

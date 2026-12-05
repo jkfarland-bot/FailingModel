@@ -1,4 +1,8 @@
-import Failing.Pid.Level
+module
+
+public import Failing.Pid.Level
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

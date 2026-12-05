@@ -1,4 +1,8 @@
-import Failing.NoSum
+module
+
+public import Failing.NoSum
+
+@[expose] public section
 
 /-!
 # The skeleton data of B4 Lemma A

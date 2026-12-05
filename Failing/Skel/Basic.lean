@@ -1,4 +1,8 @@
-import Failing.Skel.Hyper
+module
+
+public import Failing.Skel.Hyper
+
+@[expose] public section
 
 /-!
 # Bounded and tame hyperreals; the residue lemma

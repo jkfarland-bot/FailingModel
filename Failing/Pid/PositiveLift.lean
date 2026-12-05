@@ -1,4 +1,8 @@
-import Failing.Pid.Freeze
+module
+
+public import Failing.Pid.Freeze
+
+@[expose] public section
 
 /-!
 # Residue decisions for the positive model
@@ -65,7 +69,7 @@ private lemma exists_split_value {F : Type*} [Field F] [Countable F]
   · obtain ⟨w, -, hw⟩ := exists_generic ℓ σ 0
     exact ⟨w, hw, fun hx' => (hx hx').elim⟩
 
-private lemma splitGen_mem_generators {n : ℕ} (hs : IsSplitStage n) :
+lemma splitGen_mem_generators {n : ℕ} (hs : IsSplitStage n) :
     splitGen n ∈ G (n + 1) := by
   rw [splitGen_shape hs]
   exact Set.mem_insert _ _
@@ -149,6 +153,7 @@ private lemma positiveTauFun_eq (d : Dec ℓ) (x : D) {n : ℕ} (hx : (x : ℝ*)
     ← positiveSig_mono d (le_max_right m n) _ hx]
 
 /-- Interpret a finite residue point and impose the unit condition at later splitting steps. -/
+@[no_expose]
 noncomputable def positiveTau (d : Dec ℓ) : D →+* ℚ_[ℓ] where
   toFun := positiveTauFun d
   map_one' := by
@@ -199,7 +204,8 @@ lemma positiveTau_split (d : Dec ℓ) {n : ℕ} (hs : IsSplitStage n) (hn : d.N 
   have hy : positiveTau d (splitGenD hs) =
       (positiveSig d (n + 1)).1
         ⟨splitGen n, Subfield.subset_closure (splitGen_mem_generators hs)⟩ :=
-    positiveTauFun_eq d _ (Subfield.subset_closure (splitGen_mem_generators hs))
+    positiveTauFun_eq d (splitGenD hs) (n := n + 1)
+      (Subfield.subset_closure (splitGen_mem_generators hs))
   rw [hx] at h
   rw [map_sub, hx, hy]
   exact (positiveSig_step d n).tail_split hs hn h

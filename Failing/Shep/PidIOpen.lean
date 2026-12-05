@@ -1,5 +1,9 @@
-import Failing.Shep.OpenInd
-import Failing.Pid.OrderD
+module
+
+public import Failing.Shep.OpenInd
+public import Failing.Pid.OrderD
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

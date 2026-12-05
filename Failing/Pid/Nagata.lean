@@ -1,4 +1,8 @@
-import Failing.Pid.Step
+module
+
+public import Failing.Pid.Step
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

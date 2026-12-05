@@ -1,5 +1,10 @@
 # Lean verification for FailingModel v1.1.0
 
+These receipts and checksums describe the
+[v1.1.0 release snapshot at `9d38884`](https://github.com/jkfarland-bot/FailingModel/tree/9d388846eca87266759b0864b578523f24890107).
+Run the checksum check from that snapshot. The eventual-Goldbach Palomar submission
+has its own Lean module headers, Lake manifest, and Comparator configuration.
+
 The successful verification ran on Ubuntu under WSL on 2026-12-04. The closed-proof audit
 exited successfully at 23:38:39 UTC. This timestamp records the build.
 

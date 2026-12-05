@@ -1,4 +1,8 @@
-import Failing.PortImports
+module
+
+public import Failing.PortImports
+
+@[expose] public section
 
 /-!
 # The no-sum step of the failing Goldbach model (UFD rung)

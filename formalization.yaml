@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Eventual binary and ternary Goldbach independence over open induction"
+  description: >-
+    This Lean formalization proves two first-order independence theorems.
+    Let T be the theory of discretely ordered commutative rings with open
+    induction, the Bézout axiom, the axiom that every nonzero nonunit has a
+    prime divisor, and the axiom that positive primes are cofinal. Eventual
+    binary Goldbach says there is a threshold in the model such that every
+    even element above it is a sum of two positive primes. Eventual ternary
+    Goldbach says that every odd element above some threshold is a sum of
+    three positive primes. For each sentence, T entails neither it nor its
+    negation.
+    The same two nonstandard principal ideal domains witness both results.
+    One has cofinal even and odd counterexamples for the relevant numbers
+    of summands. The other has prime-pair representations beyond an
+    infinite threshold. Adding the prime 3 gives ternary representations
+    beyond the shifted threshold.
+  authors:
+    - "Farland, Joseph S."
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Farland, Joseph S."
+
+classification:
+  arxiv: ["math.LO"]
+  msc2020: ["03F30", "03H15"]
+
+sources:
+  - title: "Open induction with cofinal primes does not decide Goldbach: two models, formalized in Lean"
+    authors: ["Farland, Joseph S."]
+    id: "doi:10.5281/zenodo.24802900"
+    type: "paper"
+    location: "Zenodo preprint v1.0 (2026), sections 2 and 4"
+    relationship: "adapts"
+    note: >-
+      Supplies the residue-ring and Bézout tower construction for the failing
+      PID. The present development obtains cofinal bounded-sum failures in
+      both parities and constructs a positive model with explicit splitting
+      stages using the same tower framework.
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "Eventual Goldbach over open induction"
+    authors: ["Farland, Joseph S."]
+    id: "https://github.com/jkfarland-bot/FailingModel/blob/9d388846eca87266759b0864b578523f24890107/notes/eventual-goldbach.md"
+    type: "other"
+    location: "FailingModel proof note, sections on the negative model and the direct construction of the positive model"
+    relationship: "formalizes"
+    note: >-
+      States the two-model proof of eventual binary Goldbach independence,
+      describes the direct positive PID construction, and gives the
+      bounded-sum obstruction that also supplies the negative side of
+      eventual ternary Goldbach.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "A non-standard model for a free variable fragment of number theory"
+    authors: ["Shepherdson, J. C."]
+    type: "paper"
+    location: "Bull. Acad. Polon. Sci. Sér. Sci. Math. Astronom. Phys. 12 (1964), 79–86"
+    relationship: "background"
+    note: "The proof uses the integer-part direction of Shepherdson's criterion for open induction."
+    license: "unknown"
+    author_endorsement: "n/a"
+  - title: "Primes and their residue rings in models of open induction"
+    authors: ["Macintyre, Angus", "Marker, David"]
+    id: "doi:10.1016/0168-0072(89)90025-0"
+    type: "paper"
+    location: "Ann. Pure Appl. Logic 43 (1989), 57–77"
+    relationship: "background"
+    note: "Earlier work on primes and residue rings in models of open induction."
+    license: "unknown"
+  - title: "Building Discretely Ordered Bezout Domains and GCD Domains"
+    authors: ["Smith, Stuart T."]
+    id: "doi:10.1006/jabr.1993.1154"
+    type: "paper"
+    location: "J. Algebra 159 (1993), 191–239"
+    relationship: "background"
+    note: >-
+      Earlier work on the construction of discretely ordered Bézout and
+      GCD domains. The formal proof constructs its positive PID directly
+      using polynomial splitting and local residue choices.
+    license: "unknown"
+
+related_formalizations:
+  - id: "https://github.com/jkfarland-bot/FailingModel/tree/9d388846eca87266759b0864b578523f24890107"
+    relationship: "builds-on"
+    note: "The earlier FailingModel snapshot contains the two-model proofs used by the Comparator-facing declarations."
+
+status:
+  scope: >-
+    comparator-eventual.json selects semantic non-entailment of each
+    eventual sentence and of its negation. The thresholds range over the
+    elements of each model, and the prime predicate asserts positivity,
+    nonzeroness, nonunit status and the prime divisor-of-a-product
+    property. Prime summands may repeat. The submission concerns the
+    stated theory T and the two eventual sentences. Results about full
+    Goldbach sentences and prescribed prime patterns are outside the two
+    Comparator statements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude"]
+      framework: "Anthropic"
+      tool_setup: "AI-assisted development of the original constructions and their Lean formalization under the author's direction."
+    - method: "agent"
+      framework: "OpenAI Codex"
+      tool_setup: "AI-assisted development of the follow-up proofs, the Lean code, and the Palomar statement and proof interfaces."
+  spend_usd: "not tracked"
+  notes: >-
+    Joseph S. Farland directed the constructions and proofs. Claude
+    assisted with the original development. Codex assisted with the
+    follow-up formalization and submission packaging. Lean checks the
+    formal proof terms in its kernel.
+
+fidelity:
+  divergences: >-
+    The v1.0 preprint supplies the failing PID. The repository proof note
+    gives the direct positive PID construction used here for the eventual
+    binary statement. The eventual ternary statement uses the same models
+    and shifts the threshold by 3 on the positive side. The compared
+    declarations express semantic non-entailment for the explicit
+    first-order theory and its two sentences.
+
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: >-
+    The authorship and source account reflects the repository's public
+    documentation. The proof declarations are subject to the Lean kernel
+    check and the two statements are selected for Comparator. Review is
+    limited to the project's self-assessment and mechanical checks.
+
+alignment:
+  namespace: "PalomarFailingModel"
+  statements:
+    - source: "Eventual Goldbach over open induction, theorem and two-model proof"
+      lean: "PalomarFailingModel.eventualBinaryIndependent"
+      module: "Challenge"
+      status: "proved"
+      note: "Solution uses Failing.FirstOrder.eventualGoldbach_independent."
+    - source: "FailingModel two-model proof for the eventual ternary sentence"
+      lean: "PalomarFailingModel.eventualTernaryIndependent"
+      module: "Challenge"
+      status: "proved"
+      note: "Solution specializes Failing.FirstOrder.eventualTernaryGoldbach_independent to semantic entailment."
+
+acknowledgements: "Mathlib for its ordered-ring algebra and first-order model theory."

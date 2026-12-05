@@ -1,5 +1,9 @@
-import Failing.Pid.ZForm
-import Failing.Pid.FreshPt
+module
+
+public import Failing.Pid.ZForm
+public import Failing.Pid.FreshPt
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

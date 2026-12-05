@@ -37,12 +37,35 @@ Goldbach: two models, formalized in Lean* (Zenodo, 2026). [Preprint v1.0](https:
 ## Core build and CI
 
 `lake build` builds the `Failing` library. The normal CI workflow also runs
-`lake env lean Axioms.lean` for the core declarations. The closed ternary result has its own
-build target and audit. [Core workflow](.github/workflows/build.yml)
+`lake env lean Axioms.lean` for the core declarations. [Core workflow](.github/workflows/build.yml)
+
+## Palomar submission for eventual Goldbach
+
+[Challenge.lean](Challenge.lean) states the ordered-ring theory and the eventual binary and
+ternary sentences using Mathlib's first-order language. Each independence theorem says that the theory
+entails neither the sentence nor its negation. [Solution.lean](Solution.lean) proves the two
+statements via the failing and positive PID models. The selected
+[Comparator configuration](comparator-eventual.json) names these two theorems, and the
+[formalization metadata](formalization.yaml) records their scope and provenance.
+
+The Lake manifest for this submission uses the pinned Mathlib closure. The closed proof of
+ternary Goldbach over the standard integers is part of the release snapshot described below.
+
+On Linux or WSL, with `bubblewrap` available, build the Solution and run Comparator with:
+
+```sh
+lake exe cache get
+lake build Solution
+lake comparator --config comparator-eventual.json
+```
 
 ## Closed ternary Goldbach build
 
-This release pins Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`
+The commands and verification receipts in this section apply to the
+[release snapshot at `9d38884`](https://github.com/jkfarland-bot/FailingModel/tree/9d388846eca87266759b0864b578523f24890107),
+including its Goldbach dependency and `FullTernaryIndependence` Lake target.
+
+That release pins Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`
 to match the source of Glazer's `CompletedGoldbach.ternary_goldbach` at
 `3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b`. The `FullTernaryIndependence` target
 uses that declaration in the integer-model argument and exports `int_ternaryGoldbach`,

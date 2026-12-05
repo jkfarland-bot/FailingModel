@@ -1,5 +1,9 @@
-import Failing.Pid.NoSumD
-import Failing.Order
+module
+
+public import Failing.Pid.NoSumD
+public import Failing.Order
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

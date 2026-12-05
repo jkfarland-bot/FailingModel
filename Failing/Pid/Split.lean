@@ -1,5 +1,9 @@
-import Failing.Pid.Union
-import Mathlib.Algebra.Polynomial.RingDivision
+module
+
+public import Failing.Pid.Union
+public import Mathlib.Algebra.Polynomial.RingDivision
+
+@[expose] public section
 
 /-!
 # Prime summands supplied by the tower

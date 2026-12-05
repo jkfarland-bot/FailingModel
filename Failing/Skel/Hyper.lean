@@ -1,4 +1,8 @@
-import Failing.PortImports
+module
+
+public import Failing.PortImports
+
+@[expose] public section
 
 /-!
 # The hyperreals are real closed (square roots and odd-degree roots)

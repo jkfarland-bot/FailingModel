@@ -1,5 +1,9 @@
-import Failing.StandardModel
-import CompletedGoldbach
+module
+
+public import Failing.StandardModel
+public import CompletedGoldbach
+
+@[expose] public section
 
 open FirstOrder FirstOrder.Language Failing.Shep
 open scoped FirstOrder

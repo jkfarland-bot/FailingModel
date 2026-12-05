@@ -1,5 +1,9 @@
-import Failing.Construct
-import Failing.Skel.Final
+module
+
+public import Failing.Construct
+public import Failing.Skel.Final
+
+@[expose] public section
 
 /-!
 # The order layer: `R_τ` is an integer part of a real closed field (B4 Lemmas A, B)

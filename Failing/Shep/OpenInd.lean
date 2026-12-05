@@ -1,4 +1,8 @@
-import Failing.Shep.IVT
+module
+
+public import Failing.Shep.IVT
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

@@ -1,37 +1,39 @@
-import Failing.NoSum
-import Failing.Model
-import Failing.Fresh
-import Failing.Construct
-import Failing.SkelDef
-import Failing.Skel.Hyper
-import Failing.Skel.Basic
-import Failing.Skel.Roots
-import Failing.Skel.Step
-import Failing.Skel.Chain
-import Failing.Skel.Final
-import Failing.Order
-import Failing.Pid.Step
-import Failing.Pid.Nagata
-import Failing.Pid.Order
-import Failing.Pid.Level
-import Failing.Pid.Tower
-import Failing.Pid.Union
-import Failing.Pid.ModelR
-import Failing.Pid.Lift
-import Failing.Pid.Points
-import Failing.Pid.FreshPt
-import Failing.Pid.ZForm
-import Failing.Pid.Freeze
-import Failing.Pid.NoSumD
-import Failing.Pid.OrderD
-import Failing.Shep.IVT
-import Failing.Shep.OpenInd
-import Failing.Shep.PidIOpen
-import Failing.Shep.UfdIOpen
-import Failing.Shep.Syntax
-import Failing.FirstOrder
-import Failing.Pid.BoundedSums
-import Failing.Eventual
-import Failing.Positive
-import Failing.MultipleRepresentations
-import Failing.StandardModel
+module
+
+public import Failing.NoSum
+public import Failing.Model
+public import Failing.Fresh
+public import Failing.Construct
+public import Failing.SkelDef
+public import Failing.Skel.Hyper
+public import Failing.Skel.Basic
+public import Failing.Skel.Roots
+public import Failing.Skel.Step
+public import Failing.Skel.Chain
+public import Failing.Skel.Final
+public import Failing.Order
+public import Failing.Pid.Step
+public import Failing.Pid.Nagata
+public import Failing.Pid.Order
+public import Failing.Pid.Level
+public import Failing.Pid.Tower
+public import Failing.Pid.Union
+public import Failing.Pid.ModelR
+public import Failing.Pid.Lift
+public import Failing.Pid.Points
+public import Failing.Pid.FreshPt
+public import Failing.Pid.ZForm
+public import Failing.Pid.Freeze
+public import Failing.Pid.NoSumD
+public import Failing.Pid.OrderD
+public import Failing.Shep.IVT
+public import Failing.Shep.OpenInd
+public import Failing.Shep.PidIOpen
+public import Failing.Shep.UfdIOpen
+public import Failing.Shep.Syntax
+public import Failing.FirstOrder
+public import Failing.Pid.BoundedSums
+public import Failing.Eventual
+public import Failing.Positive
+public import Failing.MultipleRepresentations
+public import Failing.StandardModel

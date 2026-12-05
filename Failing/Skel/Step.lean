@@ -1,4 +1,8 @@
-import Failing.Skel.Roots
+module
+
+public import Failing.Skel.Roots
+
+@[expose] public section
 
 /-!
 # One step of Wilkie's chain

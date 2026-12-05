@@ -1,5 +1,9 @@
-import Failing.Pid.Union
-import Failing.Model
+module
+
+public import Failing.Pid.Union
+public import Failing.Model
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

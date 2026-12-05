@@ -1,4 +1,6 @@
-import FullTernaryIndependence
+module
+
+public import FullTernaryIndependence
 
 #print axioms CompletedGoldbach.ternary_goldbach
 #print axioms Failing.FirstOrder.int_ternaryGoldbach
