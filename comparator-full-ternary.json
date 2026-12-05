@@ -1,0 +1,13 @@
+{
+  "challenge_module": "FullTernaryChallenge",
+  "solution_module": "FullTernarySolution",
+  "theorem_names": [
+    "PalomarFullTernary.fullTernaryIndependent"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

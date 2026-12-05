@@ -48,8 +48,8 @@ statements via the failing and positive PID models. The selected
 [Comparator configuration](comparator-eventual.json) names these two theorems, and the
 [formalization metadata](formalization.yaml) records their scope and provenance.
 
-The Lake manifest for this submission uses the pinned Mathlib closure. The closed proof of
-ternary Goldbach over the standard integers is part of the release snapshot described below.
+The [eventual submission snapshot](https://github.com/jkfarland-bot/FailingModel/tree/689b5bb4c302af77016100476740bce3077607bd)
+uses the pinned Mathlib closure.
 
 On Linux or WSL, with `bubblewrap` available, build the Solution and run Comparator with:
 
@@ -59,9 +59,37 @@ lake build Solution
 lake comparator --config comparator-eventual.json
 ```
 
+## Palomar submission for full ternary Goldbach
+
+[FullTernaryChallenge.lean](FullTernaryChallenge.lean) states two-sided semantic
+independence for the sentence that every odd element greater than five is a sum of
+three positive primes. The Challenge imports Mathlib's first-order model theory.
+[FullTernarySolution.lean](FullTernarySolution.lean) draws on the failing principal
+ideal domain and the standard integers, using the closed upstream proof for the
+standard integer model.
+
+The selected [Comparator configuration](comparator-full-ternary.json) names
+`PalomarFullTernary.fullTernaryIndependent`. Use
+[`palomar/full-ternary/formalization.yaml`](palomar/full-ternary/formalization.yaml)
+as the formalization metadata path for this entry. The default Lake build continues
+to select the core library.
+
+Run the full proof comparison on Linux with `bubblewrap`. The build uses the
+ordinary Mathlib cache and then builds the pinned Goldbach and compact RH and GRH
+Lean sources.
+
+```sh
+lake exe cache get Mathlib
+lake comparator --config comparator-full-ternary.json
+```
+
+The upstream clean-source rehearsal measured peak build memory of 62.45 GiB and
+exported about 6 GB of proof data. Its run ended during kernel replay.
+[Upstream rehearsal report](https://github.com/elliotglazer/ternary-goldbach/blob/7effd3eb211cae9ad064daa1ce4cdd6d5db11ba9/research/2026-11-26/palomar/README.md)
+
 ## Closed ternary Goldbach build
 
-The commands and verification receipts in this section apply to the
+The historical verification receipts in this section apply to the
 [release snapshot at `9d38884`](https://github.com/jkfarland-bot/FailingModel/tree/9d388846eca87266759b0864b578523f24890107),
 including its Goldbach dependency and `FullTernaryIndependence` Lake target.
 

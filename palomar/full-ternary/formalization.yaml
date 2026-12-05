@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Full ternary Goldbach independence over open induction"
+  description: >-
+    Let T be the theory of discretely ordered commutative rings with open
+    induction, the Bézout property, a prime divisor for every nonzero
+    nonunit, and cofinal positive primes. Full ternary Goldbach says that
+    every odd element greater than five is a sum of three positive primes.
+    This Lean formalization proves that T entails neither that sentence
+    nor its negation. A nonstandard principal ideal domain with cofinal
+    failures of bounded prime sums witnesses the negative direction. The
+    standard integers witness the positive direction, using the closed
+    ternary Goldbach theorem from the pinned formalization by Elliot
+    Glazer and contributors, which builds on Charlie Reams's formalization
+    of Harald Andrés Helfgott's proof.
+  authors:
+    - "Farland, Joseph S."
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Farland, Joseph S."
+
+classification:
+  arxiv: ["math.LO", "math.NT"]
+  msc2020: ["03F30", "03H15", "11P32"]
+
+sources:
+  - title: "Open induction with cofinal primes does not decide Goldbach: two models, formalized in Lean"
+    authors: ["Farland, Joseph S."]
+    id: "doi:10.5281/zenodo.24851768"
+    type: "paper"
+    location: "Zenodo preprint v2.0 (2026), first-order independence results"
+    relationship: "formalizes"
+    note: >-
+      Gives the failing Bézout tower construction and the argument for
+      full ternary independence using the standard integers and a closed
+      proof of ternary Goldbach.
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "The ternary Goldbach problem"
+    authors: ["Helfgott, Harald Andrés"]
+    id: "arXiv:1501.05438"
+    type: "book"
+    location: "2015 draft, arXiv v2"
+    relationship: "background"
+    note: >-
+      Proves the standard ternary Goldbach theorem. The Solution uses its
+      closed Lean counterpart through the pinned upstream development.
+    license: "unknown"
+  - title: "Ternary Goldbach with the compact GRH proof"
+    authors: ["Glazer, Elliot"]
+    contributors:
+      - name: "Reams, Charlie"
+        role: "Author of the Lean formalization of Helfgott's proof on which this development builds"
+      - name: "Alpöge, Levent"
+        role: "Author of the original Lean proof behind the compact RH and GRH declarations used here"
+      - name: "Hubbard, Steve"
+        role: "Author of the goldbach-lean sources credited in the upstream notice"
+    id: "https://github.com/elliotglazer/ternary-goldbach/tree/3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b"
+    type: "other"
+    location: "CompletedGoldbach.lean, CompletedGoldbach.ternary_goldbach"
+    relationship: "other"
+    note: >-
+      Supplies the closed theorem for odd natural numbers greater than
+      five. The pinned NOTICE records the contribution of Glazer and
+      contributors, the Reams formalization, and the original RH and GRH
+      proof by Levent Alpöge with Claude. The source dependency contains
+      the ported compact RH and GRH sources.
+    license: "Apache-2.0"
+  - title: "A non-standard model for a free variable fragment of number theory"
+    authors: ["Shepherdson, J. C."]
+    type: "paper"
+    location: "Bull. Acad. Polon. Sci. Sér. Sci. Math. Astronom. Phys. 12 (1964), 79–86"
+    relationship: "background"
+    note: "The model proof uses the integer-part direction of Shepherdson's open-induction criterion."
+    license: "unknown"
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/jkfarland-bot/FailingModel/tree/9d388846eca87266759b0864b578523f24890107"
+    relationship: "builds-on"
+    note: "Contains the model construction, integer-model bridge, and original full ternary independence proof."
+  - id: "https://github.com/elliotglazer/ternary-goldbach/tree/3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b"
+    relationship: "builds-on"
+    note: "The Solution imports the closed standard theorem from this dependency."
+
+status:
+  scope: >-
+    comparator-full-ternary.json selects semantic non-entailment of full
+    ternary Goldbach and of its negation for the explicit first-order
+    theory T. The bound five is fixed and summands may repeat. Primes in
+    the sentence are positive nonzero nonunits with the divisor-of-a-product
+    property. The Challenge uses Mathlib model theory. The Solution adds
+    the FailingModel proof and the pinned upstream closed proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude"]
+      framework: "Anthropic"
+      tool_setup: "AI-assisted development of the original constructions and their Lean formalization under the author's direction."
+    - method: "agent"
+      framework: "OpenAI Codex"
+      tool_setup: "AI-assisted development of follow-up proofs, the integer-model bridge, and the submission packaging."
+  spend_usd: "not tracked"
+  notes: >-
+    Joseph S. Farland directed the FailingModel development. Claude assisted
+    with the original constructions, and Codex assisted with follow-up
+    formalization. The upstream analytical and arithmetic development has
+    its own authorship and notices.
+
+fidelity:
+  divergences: >-
+    The protected statement is the semantic independence conclusion in the
+    v2.0 preprint. The countermodel is the nonstandard failing principal
+    ideal domain. In the standard integer model, the proof transfers the
+    pinned closed natural-number theorem to the ordered-ring sentence.
+
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: >-
+    The released FailingModel snapshot records a Lean kernel audit that
+    used the published compact RH and GRH build artifacts. The new
+    Comparator configuration targets a source replay of the selected
+    statement and its proof dependencies.
+
+alignment:
+  namespace: "PalomarFullTernary"
+  statements:
+    - source: "Farland, Zenodo preprint v2.0, full ternary Goldbach independence"
+      lean: "PalomarFullTernary.fullTernaryIndependent"
+      module: "FullTernaryChallenge"
+      status: "proved"
+      note: "FullTernarySolution reuses Failing.FirstOrder.ternaryGoldbach_independent."
+
+acknowledgements: >-
+  Mathlib supplies ordered-ring algebra and first-order model theory.
+  The upstream NOTICE and the compact GRH notices record the full source
+  attributions of the standard ternary Goldbach proof.
