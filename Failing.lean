@@ -29,3 +29,9 @@ import Failing.Shep.OpenInd
 import Failing.Shep.PidIOpen
 import Failing.Shep.UfdIOpen
 import Failing.Shep.Syntax
+import Failing.FirstOrder
+import Failing.Pid.BoundedSums
+import Failing.Eventual
+import Failing.Positive
+import Failing.MultipleRepresentations
+import Failing.StandardModel

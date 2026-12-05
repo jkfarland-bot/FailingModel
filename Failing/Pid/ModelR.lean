@@ -50,7 +50,7 @@ theorem isBezout_of_relPrime {R : Type*} [CommRing R] [IsDomain R] [UniqueFactor
 theorem pid_of_relPrime {R : Type*} [CommRing R] [IsDomain R] [UniqueFactorizationMonoid R]
     (h : ∀ a b : R, IsRelPrime a b → IsCoprime a b) : IsPrincipalIdealRing R := by
   haveI := isBezout_of_relPrime h
-  exact ((IsBezout.tfae (R := R)).out 2 3).2 ‹_›
+  exact ((IsBezout.TFAE (R := R)).out 2 3).2 ‹_›
 
 /-- **Lemma S(b): the skeleton `D` is a PID.** -/
 theorem D_pid : IsPrincipalIdealRing Failing.Pid.D := by
@@ -255,6 +255,28 @@ lemma exists_unitVal (hS : StarR ev) {f : R} (hf : f ≠ 0) : ∃ q : ℚ, q ≠
       simpa using this
 
 /-! ### Classification of the primes of `M` -/
+
+/-- A positive standard denominator suffices to bring an element into the residue model. -/
+lemma exists_nat_mul_mem (hS : StarR ev) (y : R) :
+    ∃ d : ℕ, d ≠ 0 ∧ (d : R) * y ∈ MR ev := by
+  by_cases hy : y = 0
+  · exact ⟨1, one_ne_zero, by rw [hy, mul_zero]; exact zero_mem _⟩
+  obtain ⟨q, hq, hu⟩ := exists_unitVal ev hS hy
+  have hm : CR q * y ∈ MR ev := fun ℓ => (hu ℓ).le
+  have key : ((q.num : ℤ) : R) * y ∈ MR ev := by
+    have e : ((q.num : ℤ) : R) * y = ((q.den : ℕ) : R) * (CR q * y) := by
+      rw [← mul_assoc]; congr 1
+      rw [show ((q.num : ℤ) : R) = CR (q.num : ℚ) by simp,
+        show ((q.den : ℕ) : R) = CR (q.den : ℚ) by simp, ← map_mul,
+        mul_comm (q.den : ℚ), Rat.mul_den_eq_num]
+    rw [e]
+    exact mul_mem (natCast_mem _ _) hm
+  refine ⟨q.num.natAbs, Int.natAbs_ne_zero.2 (Rat.num_ne_zero.2 hq), ?_⟩
+  have hc : ((q.num.natAbs : ℕ) : R) = (((q.num.natAbs : ℕ) : ℤ) : R) := by simp
+  rw [hc, Int.natCast_natAbs]
+  rcases abs_choice q.num with h | h
+  · rw [h]; exact key
+  · rw [h, Int.cast_neg, neg_mul]; exact neg_mem key
 
 lemma C_mem_of_norm {r : ℚ} (h : ∀ ℓ : Nat.Primes, ‖((r : ℚ) : ℚ_[ℓ])‖ ≤ 1) : CR r ∈ MR ev := by
   intro ℓ; rw [evC]; exact h ℓ

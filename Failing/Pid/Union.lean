@@ -61,6 +61,7 @@ lemma prime_up {n : ℕ} {p : ℝ*} (hp : p ∈ DQ (G n)) (hpr : Prime (⟨p, hp
   | base => exact hpr
   | succ m hm ih => exact (stepOK_all m).prime _ ih
 
+set_option maxHeartbeats 1500000 in
 lemma prime_D {n : ℕ} {p : ℝ*} (hp : p ∈ DQ (G n)) (hpr : Prime (⟨p, hp⟩ : DQ (G n))) :
     Prime (⟨p, dq_le_D n hp⟩ : D) := by
   refine ⟨fun h => hpr.ne_zero (Subtype.ext (by simpa using congrArg Subtype.val h)), ?_, ?_⟩

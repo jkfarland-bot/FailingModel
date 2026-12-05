@@ -1,0 +1,8 @@
+/FullTernaryAxioms.lean text eol=lf
+/FullTernaryIndependence.lean text eol=lf
+/lake-manifest.json text eol=lf
+/lakefile.toml text eol=lf
+/lean-toolchain text eol=lf
+/scripts/*.sh text eol=lf
+/verification/*.log text eol=lf
+/verification/SHA256SUMS text eol=lf

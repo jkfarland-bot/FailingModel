@@ -112,26 +112,28 @@ lemma denseD {a : ℝ*} (ha : a ∈ KD) : ∃ f ∈ D, ∃ N : ℕ, |a - f| ≤ 
     obtain ⟨N, hN⟩ := bdd_iff.1 hb
     exact ⟨c, dq_le_D n hc, N, hN⟩
 
-/-- **`M` is discretely ordered.** -/
-theorem discreteD (m : MD) : ¬ (0 < ((m : D) : ℝ*) ∧ ((m : D) : ℝ*) < 1) := by
+/-- Every residue model over the tower is discretely ordered. -/
+theorem discrete_residue (f : ∀ ℓ : Nat.Primes, D →+* ℚ_[ℓ]) (m : FailingR.MR f) :
+    ¬ (0 < ((m : D) : ℝ*) ∧ ((m : D) : ℝ*) < 1) := by
   rintro ⟨h0, h1⟩
   obtain ⟨q, hq⟩ := D_finRat _ (m : D).2
     (bdd_iff.2 ⟨1, by rw [abs_of_pos h0]; exact_mod_cast h1.le⟩)
   have hmq : (m : D) = algebraMap ℚ D q := Subtype.ext (by rw [coe_rat_D]; exact hq)
   have hmem := m.2
   rw [hmq] at hmem
-  obtain ⟨z, rfl⟩ := (FailingR.rat_mem_iff_int ev q).1 hmem
+  obtain ⟨z, rfl⟩ := (FailingR.rat_mem_iff_int f q).1 hmem
   rw [hq] at h0 h1
   push_cast at h0 h1
   have : (0 : ℤ) < z := by exact_mod_cast h0
   have : z < 1 := by exact_mod_cast h1
   omega
 
-/-- **`M` is an integer part of `K`.** -/
-theorem integer_partD {a : ℝ*} (ha : a ∈ KD) :
-    ∃ m : MD, ((m : D) : ℝ*) ≤ a ∧ a < ((m : D) : ℝ*) + 1 := by
+/-- A residue model with finite valuation support is an integer part of `K`. -/
+theorem integer_part_residue (e : ∀ ℓ : Nat.Primes, D →+* ℚ_[ℓ])
+    (hstar : FailingR.StarR e) {a : ℝ*} (ha : a ∈ KD) :
+    ∃ m : FailingR.MR e, ((m : D) : ℝ*) ≤ a ∧ a < ((m : D) : ℝ*) + 1 := by
   obtain ⟨f, hf, N, hN⟩ := denseD ha
-  obtain ⟨c, hc⟩ := FailingR.shift ev hden (⟨f, hf⟩ : D)
+  obtain ⟨c, hc⟩ := FailingR.shift e (FailingR.exists_nat_mul_mem e hstar) (⟨f, hf⟩ : D)
   set g : D := ⟨f, hf⟩ - algebraMap ℚ D c
   have hg : (g : ℝ*) = f - c := by simp [g, coe_rat_D]
   set t := a - (g : ℝ*)
@@ -144,11 +146,20 @@ theorem integer_partD {a : ℝ*} (ha : a ∈ KD) :
       rw [← Rat.cast_abs]; exact_mod_cast Nat.le_ceil _
     linarith
   obtain ⟨z, hz1, hz2⟩ := Failing.exists_floor t _ ht
-  refine ⟨⟨g + algebraMap ℚ D z, add_mem hc ((FailingR.rat_mem_iff_int ev _).2 ⟨z, rfl⟩)⟩, ?_, ?_⟩
+  refine ⟨⟨g + algebraMap ℚ D z, add_mem hc ((FailingR.rat_mem_iff_int e _).2 ⟨z, rfl⟩)⟩, ?_, ?_⟩
   · show ((g + algebraMap ℚ D z : D) : ℝ*) ≤ a
     rw [Subalgebra.coe_add, coe_rat_D]; push_cast; simp only [t] at hz1; linarith
   · show a < ((g + algebraMap ℚ D z : D) : ℝ*) + 1
     rw [Subalgebra.coe_add, coe_rat_D]; push_cast; simp only [t] at hz2; linarith
+
+/-- The failing PID is discretely ordered. -/
+theorem discreteD (m : MD) : ¬ (0 < ((m : D) : ℝ*) ∧ ((m : D) : ℝ*) < 1) :=
+  discrete_residue ev m
+
+/-- The failing PID is an integer part of `K`. -/
+theorem integer_partD {a : ℝ*} (ha : a ∈ KD) :
+    ∃ m : MD, ((m : D) : ℝ*) ≤ a ∧ a < ((m : D) : ℝ*) + 1 :=
+  integer_part_residue ev star ha
 
 /-! ### Cofinal primes -/
 
@@ -179,7 +190,7 @@ lemma prime_big (e : ℕ) (h : ω ^ (3 ^ e) - 2 ∈ DQ (G 0)) :
     rintro A rfl h
     set φ := Polynomial.algEquivOfTranscendental ℚ ω omega_transc
     have hp : Prime (X ^ (3 ^ e) - C 2 : ℚ[X]) :=
-      (irreducible_X_pow_sub_C_of_prime_pow_of_ne_two Nat.prime_three (by norm_num) e
+      (X_pow_sub_C_irreducible_of_prime_pow_of_ne_two Nat.prime_three (by norm_num) e
         not_cube_two).prime
     have := (MulEquiv.prime_iff φ.toMulEquiv).2 hp
     convert this using 1

@@ -1,29 +1,35 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "FailingModel: a Lean 4 formalization of models of open induction with cofinal primes in which Goldbach's conjecture fails"
+title: "FailingModel: eventual binary and full ternary Goldbach independence in Lean"
 authors:
   - family-names: Farland
     given-names: Joseph S.
     orcid: "https://orcid.org/0009-0007-6809-804X"
-version: v1.0.1
-date-released: 2026-12-03
+version: v1.1.0
 doi: 10.5281/zenodo.24802868
 license: Apache-2.0
 repository-code: "https://github.com/jkfarland-bot/FailingModel"
 keywords:
   - open induction
   - Goldbach conjecture
+  - ternary Goldbach
+  - first-order independence
   - models of arithmetic
   - Lean 4
   - Mathlib
   - formal verification
+abstract: >-
+  A Lean 4 and Mathlib formalization of Goldbach phenomena in models of open induction with
+  cofinal primes. Version 1.1.0 proves first-order independence of full ternary Goldbach using
+  the failing principal ideal domain and the standard integers, with the latter supplied by
+  Elliot Glazer's upstream closed Lean proof.
 preferred-citation:
   type: article
-  title: "Open induction with cofinal primes does not decide Goldbach: two models, formalized in Lean"
+  title: "Eventual binary and full ternary Goldbach over open induction with cofinal primes: independence formalized in Lean"
   authors:
     - family-names: Farland
       given-names: Joseph S.
       orcid: "https://orcid.org/0009-0007-6809-804X"
   year: 2026
   doi: 10.5281/zenodo.24802899
-  notes: "Preprint, Zenodo, all versions"
+  notes: "Companion preprint. Zenodo concept DOI covering all versions."

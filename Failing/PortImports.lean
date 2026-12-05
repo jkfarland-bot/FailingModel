@@ -1,0 +1,50 @@
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.MvPolynomial.Cardinal
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.Algebra.MvPolynomial.Division
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Algebra.MvPolynomial.Funext
+public import Mathlib.Algebra.MvPolynomial.Nilpotent
+public import Mathlib.Algebra.MvPolynomial.SchwartzZippel
+public import Mathlib.Algebra.MvPolynomial.Variables
+public import Mathlib.Algebra.Polynomial.Cardinal
+public import Mathlib.Analysis.Polynomial.Order
+public import Mathlib.Analysis.Real.Cardinality
+public import Mathlib.Analysis.Real.Hyperreal
+public import Mathlib.Basic.Denumerable
+public import Mathlib.Data.Finsupp.Encodable
+public import Mathlib.Data.Rat.Encodable
+public import Mathlib.FieldTheory.KummerExtension
+public import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+public import Mathlib.ModelTheory.Algebra.Field.Basic
+public import Mathlib.ModelTheory.Algebra.Ring.Basic
+public import Mathlib.ModelTheory.Complexity
+public import Mathlib.ModelTheory.Order
+public import Mathlib.ModelTheory.Satisfiability
+public import Mathlib.NumberTheory.Padics.Hensel
+public import Mathlib.NumberTheory.Padics.PadicNorm
+public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.NumberTheory.Real.Irrational
+public import Mathlib.RingTheory.Adjoin.Polynomial.Transcendental
+public import Mathlib.RingTheory.Algebraic.Integral
+public import Mathlib.RingTheory.AlgebraicIndependent.RankAndCardinality
+public import Mathlib.RingTheory.Bezout
+public import Mathlib.RingTheory.Int.Basic
+public import Mathlib.RingTheory.Jacobson.Ring
+public import Mathlib.RingTheory.Polynomial.GaussLemma
+public import Mathlib.RingTheory.Prime
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Tauto
+public import Mathlib.Topology.Algebra.Module.Cardinality
+
+/-! Mathlib imports shared by the legacy model files on the Lean 4.35 compatibility build. -/
