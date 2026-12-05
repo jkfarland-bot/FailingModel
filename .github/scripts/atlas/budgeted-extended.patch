@@ -1,0 +1,50 @@
+--- a/CompactGRH/src/Lib/Cohomology/Etale/ContinuityAtlas.lean
++++ b/CompactGRH/src/Lib/Cohomology/Etale/ContinuityAtlas.lean
+@@ -15,6 +15,9 @@
+ 
+ This file: Cohomology turns filtered limits of relatively affine functors into colimits; base change
+ functors. -/
++
++set_option maxSynthPendingDepth 1
++set_option maxHeartbeats 900000
+ 
+ open CategoryTheory Limits IsLimit colimit Functor essImage Over Comma Subfunctor Subalgebra Algebra
+   CostructuredArrow.CreatesConnected Types FilteredColimit Preorder
+@@ -81,12 +84,31 @@
+ lemma IsCohomContinuous.isFilteredColimit_adjoin (h : IsCohomContinuous Λ X) T [CommRing T] [Algebra
+   S T] a n : IsFilteredColimit (((baseChangeFunctor s ⋙ onTests).rightOp ⋙ cohFunctor (locConstCoeff
+   Λ) n ⟨freeAb⟩).mapCocone ((Under.map a).mapCocone (J := Finset T) (F := .mk (S.mkUnder <| adjoin S
+-  (A := T) ·) (adjoin_mono ·.le |> inclusion |>.toUnder)) ⟨_, .mk fun _ ↦ (val _).toUnder⟩)) :=
+-  isFilteredColimit_iff_bijective.2 (forall_bijective_iff_bijectiveUpTo.2
+-  (h (isLimitOfPreserves _ (isLimitOfPreserves (_ ⋙ _ ⋙ pullbackOver s)
+-  ((reflectsColimit_of_reflectsIsomorphisms _ (Under.forget R ⋙ forget _)).1 (isColimitOf' _ _
+-  (by exact (⟨{·}, ⟨_, by simp⟩, rfl⟩)) fun _ _ _ ↦ (⟨_, 𝟙 _, SetCoe.ext ·⟩))).some.op)) fun _ ↦
+-  .baseChange (.map uliftCoyoneda _) isPullback_fibreProd) n)
++  (A := T) ·) (adjoin_mono ·.le |> inclusion |>.toUnder)) ⟨_, .mk fun _ ↦ (val _).toUnder⟩)) := by
++  let stages : Finset T ⥤ Under S :=
++    .mk (S.mkUnder <| adjoin S (A := T) ·) (adjoin_mono ·.le |> inclusion |>.toUnder)
++  let inclusions : Cocone stages := ⟨_, .mk fun _ ↦ (val _).toUnder⟩
++  let diagram : Finset T ⥤ Under R := stages ⋙ Under.map a
++  let cone : Cocone diagram := (Under.map a).mapCocone inclusions
++  let underlying : Under R ⥤ Type _ := Under.forget R ⋙ CategoryTheory.forget CommRingCat
++  have underlyingColimit : IsColimit (underlying.mapCocone cone) :=
++    isColimitOf' (diagram ⋙ underlying) (underlying.mapCocone cone)
++      (fun x ↦ ⟨{x}, ⟨x, by simp⟩, rfl⟩)
++      (fun i _ _ h ↦ ⟨i, 𝟙 i, SetCoe.ext h⟩)
++  have reflects : ReflectsColimit diagram underlying :=
++    reflectsColimit_of_reflectsIsomorphisms diagram underlying
++  have colimit : IsColimit cone := (reflects.1 underlyingColimit).some
++  let baseChange : (Under R)ᵒᵖ ⥤ Over X :=
++    (opEquivOpUnder R).2 ⋙ post uliftCoyoneda ⋙ pullbackOver s
++  have overLimit : IsLimit (baseChange.mapCone cone.op) :=
++    isLimitOfPreserves baseChange colimit.op
++  have pointLimit : IsLimit ((Over.forget X).mapCone (baseChange.mapCone cone.op)) :=
++    isLimitOfPreserves (Over.forget X) overLimit
++  have affine : ∀ j : (Finset T)ᵒᵖ, IsRelAffine ((diagram.op ⋙ baseChange).obj j).hom :=
++    fun _ ↦ .baseChange (.map uliftCoyoneda _) isPullback_fibreProd
++  apply isFilteredColimit_iff_bijective.2
++  exact forall_bijective_iff_bijectiveUpTo.2
++    (h (D := diagram.op ⋙ baseChange) (c := baseChange.mapCone cone.op) pointLimit affine) n
+ 
+ /-- If q: h_T → Y is relatively representable (affine) with dense image on test rings for
+ locally constant Λ-valued functions, then Λ-cohomology turns small filtered limits of

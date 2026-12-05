@@ -68,7 +68,9 @@ measure() {
     cp "$gold/$file" "$tree/$module.lean"
     git -C "$gold" apply --reverse "$scripts/$source.patch"
   fi
-  if [[ "$variant" == *-trace ]]; then python3 "$scripts/trace.py" "$tree/$module.lean"; fi
+  if [[ "$variant" == *-trace ]]; then
+    python3 "$scripts/trace.py" "$tree/$module.lean" "$report/$variant.phases"
+  fi
   sha256sum "$tree/$module.lean" >> "$report/source-sha256.txt"
   sudo systemd-run --quiet --wait --pipe --unit="atlas-$variant-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}" \
     -p "User=$(id -u)" -p "Group=$(id -g)" -p MemoryMax=13G -p MemorySwapMax=0 -p OOMPolicy=continue \
@@ -79,6 +81,7 @@ measure() {
     > "$report/$variant.log" 2>&1 || status=$?
   printf '%s\n' "$status" > "$report/$variant.exit"
   cat "$report/$variant.time" "$report/$variant.log" "$report/$variant.cgroup" || true
+  if [[ -f "$report/$variant.phases" ]]; then cat "$report/$variant.phases"; fi
   if [[ "$status" == 0 ]]; then test -s "$tree/$module.olean"; fi
 }
 
@@ -102,9 +105,11 @@ bench() {
   } > "$report/intake.txt"
   controlled_build predecessors @goldbach/+Lib.Cohomology.Etale.AcyclicTests:olean @goldbach/+Lib.Cohomology.Etale.Partitions:olean
   "$lake" env printenv LEAN_PATH > "$scratch/lean-path"
-  measure original-trace
-  measure budgeted
-  if [[ $(cat "$report/budgeted.exit") != 0 ]]; then measure budgeted-trace; fi
+  measure budgeted-modular
+  if [[ $(cat "$report/budgeted-modular.exit") != 0 ]]; then
+    measure budgeted-modular-trace
+    measure budgeted-extended
+  fi
   python3 - "$report" <<'PY'
 import json
 import pathlib
@@ -112,7 +117,7 @@ import re
 import sys
 root = pathlib.Path(sys.argv[1])
 runs = {}
-for case in ("original-trace", "budgeted", "budgeted-trace"):
+for case in ("budgeted-modular", "budgeted-modular-trace", "budgeted-extended"):
     if not (root / f"{case}.exit").exists():
         continue
     time_path = root / f"{case}.time"
@@ -124,7 +129,7 @@ for case in ("original-trace", "budgeted", "budgeted-trace"):
 # Use its observed lower bound for the gate. The traced run is diagnostic.
 baseline = 14920020
 eligible = [(run["max_rss_kib"], case) for case, run in runs.items()
-            if case == "budgeted" and run["exit"] == 0 and run["max_rss_kib"] is not None
+            if not case.endswith("-trace") and run["exit"] == 0 and run["max_rss_kib"] is not None
             and run["max_rss_kib"] <= .8 * baseline]
 winner = min(eligible)[1] if eligible else ""
 result = {"runs": runs, "comparison_baseline_kib": baseline,
@@ -139,7 +144,7 @@ PY
 replay() {
   local variant
   variant=$(cat "$report/winner.txt")
-  case "$variant" in modular|typed|budgeted) ;; *) return 2;; esac
+  case "$variant" in budgeted-modular|budgeted-extended) ;; *) return 2;; esac
   git -C "$gold" apply --check --whitespace=error "$scripts/$variant.patch"
   git -C "$gold" apply "$scripts/$variant.patch"
   test "$(git -C "$gold" diff --name-only)" = "$file"
