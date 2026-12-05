@@ -1,0 +1,4 @@
+'CompletedGoldbach.ternary_goldbach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.int_ternaryGoldbach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.ternaryGoldbach_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.ternaryGoldbach_unprovable_both_ways' depends on axioms: [propext, Classical.choice, Quot.sound]

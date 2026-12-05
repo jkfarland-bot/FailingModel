@@ -28,24 +28,8 @@ abbrev MD : Subring D := FailingR.MR ev
 
 /-! ### `M` is a PID -/
 
-lemma hden (y : D) : ∃ d : ℕ, d ≠ 0 ∧ (d : D) * y ∈ MD := by
-  by_cases hy : y = 0
-  · exact ⟨1, one_ne_zero, by rw [hy, mul_zero]; exact zero_mem _⟩
-  obtain ⟨q, hq, hu⟩ := FailingR.exists_unitVal ev star hy
-  have hm := FailingR.unitVal_mem ev hu
-  have key : ((q.num : ℤ) : D) * y ∈ MD := by
-    have e : ((q.num : ℤ) : D) * y = ((q.den : ℕ) : D) * (algebraMap ℚ D q * y) := by
-      rw [← mul_assoc]; congr 1
-      rw [show ((q.num : ℤ) : D) = algebraMap ℚ D (q.num : ℚ) by simp,
-        show ((q.den : ℕ) : D) = algebraMap ℚ D (q.den : ℚ) by simp, ← map_mul,
-        mul_comm (q.den : ℚ), Rat.mul_den_eq_num]
-    rw [e]; exact mul_mem (natCast_mem _ _) hm
-  refine ⟨q.num.natAbs, Int.natAbs_ne_zero.2 (Rat.num_ne_zero.2 hq), ?_⟩
-  have hc : ((q.num.natAbs : ℕ) : D) = (((q.num.natAbs : ℕ) : ℤ) : D) := by simp
-  rw [hc, Int.natCast_natAbs]
-  rcases abs_choice q.num with h | h
-  · rw [h]; exact key
-  · rw [h, Int.cast_neg, neg_mul]; exact neg_mem key
+lemma hden (y : D) : ∃ d : ℕ, d ≠ 0 ∧ (d : D) * y ∈ MD :=
+  FailingR.exists_nat_mul_mem ev star y
 
 /-- **`M` is a principal ideal domain.** -/
 theorem M_isPID : IsPrincipalIdealRing MD := by

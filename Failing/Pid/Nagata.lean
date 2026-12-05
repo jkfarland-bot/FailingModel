@@ -120,6 +120,7 @@ variable (d : BezData A L)
 
 local notation "ι" => algebraMap A L
 
+set_option maxHeartbeats 1500000 in
 /-- The hypothesis `H` of the abstract criterion, for `B` and `c = a`. -/
 lemma nagata_H [UniqueFactorizationMonoid A] (q x y : d.ring) (h : q ∣ x * y) :
     ∃ (K : ℕ) (g₁ g₂ : d.ring), algebraMap A d.ring d.a ^ K * q = g₁ * g₂ ∧

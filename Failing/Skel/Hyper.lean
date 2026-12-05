@@ -1,4 +1,4 @@
-import Mathlib
+import Failing.PortImports
 
 /-!
 # The hyperreals are real closed (square roots and odd-degree roots)
@@ -32,6 +32,23 @@ theorem hyper_sqrt (x : ℝ*) (hx : 0 ≤ x) : ∃ y : ℝ*, y * y = x := by
   rw [ofSeq_eq_coeRingHom, ofSeq_eq_coeRingHom, ← map_mul]
   exact Germ.coe_eq.2 (h0.mono fun n hn => by simp [Real.mul_self_sqrt hn])
 
+-- Lean 4.35's Mathlib has the polynomial sign lemmas but no instance
+-- `IsRealClosed ℝ`. Use the argument from Mathlib's later
+-- `Mathlib.FieldTheory.IsRealClosed.Real` (Angus Joshi), adapted to negOnePow.
+private theorem real_odd_isRoot {f : ℝ[X]} (hf : Odd f.natDegree) : ∃ x, f.IsRoot x := by
+  wlog h : 0 ≤ f.leadingCoeff
+  · simpa using this (f := -f) (by simpa) (by simp; linarith)
+  by_contra! noRoot
+  have hr : 0 < f.eval 0 :=
+    f.zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg
+      (fun x hx => (noRoot x hx).elim) h
+  have hl := f.zero_lt_negOnePow_mul_eval_of_lt_roots_of_leadingCoeff_nonneg
+    (x := 0) (fun x hx => (noRoot x hx).elim) h
+  rw [Int.negOnePow_odd] at hl
+  · push_cast at hl
+    linarith
+  · exact_mod_cast hf
+
 /-- Odd-degree polynomials over `ℝ*` have roots. -/
 theorem hyper_odd_root (p : ℝ*[X]) (hp : Odd p.natDegree) : ∃ x : ℝ*, p.eval x = 0 := by
   set d := p.natDegree
@@ -53,7 +70,7 @@ theorem hyper_odd_root (p : ℝ*[X]) (hp : Odd p.natDegree) : ∃ x : ℝ*, p.ev
   have hroot : ∀ n, ∃ r : ℝ, (q n).natDegree = d → (q n).eval r = 0 := by
     intro n
     by_cases h : (q n).natDegree = d
-    · obtain ⟨r, hr⟩ := IsRealClosed.exists_isRoot_of_odd_natDegree (h ▸ hp)
+    · obtain ⟨r, hr⟩ := real_odd_isRoot (f := q n) (h ▸ hp)
       exact ⟨r, fun _ => hr⟩
     · exact ⟨0, fun h' => absurd h' h⟩
   choose r hr using hroot

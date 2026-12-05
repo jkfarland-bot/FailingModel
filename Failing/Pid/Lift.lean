@@ -74,6 +74,8 @@ lemma exists_generic (ℓ : ℕ) [Fact ℓ.Prime] {F : Type*} [Field F] [Countab
     (c : ℤ_[ℓ]) : ∃ w : ℤ_[ℓ], PadicInt.toZMod w = PadicInt.toZMod c ∧
       ∀ g : F[X], g ≠ 0 → g.eval₂ σ (w : ℚ_[ℓ]) ≠ 0 := by
   classical
+  let _ : Countable F[X] := .of_equiv (ℕ →₀ F)
+    (AddMonoidAlgebra.coeffEquiv.symm.trans (Polynomial.toFinsuppIso F).toEquiv.symm)
   set Rt : Set ℚ_[ℓ] := ⋃ g : F[X], {x | g ≠ 0 ∧ g.eval₂ σ x = 0}
   have hRt : Rt.Countable := by
     refine Set.countable_iUnion fun g => ?_
@@ -120,7 +122,7 @@ lemma level_shape (n : ℕ) :
   obtain ⟨hδ0, hδ1, hδ⟩ := dlt_spec (RQ (G n)) (rq_countable h.fin)
   rw [G_succ]
   simp only [nextG]
-  split_ifs with hpar hfar hbez
+  split_ifs with hpar hfar hsplit hbez
   · right; left
     have hta : tgt n (G (n / 2).unpair.1) ∈ RQ (G n) := by
       have hc : (RQ (G (n / 2).unpair.1) : Set ℝ*).Countable :=
@@ -128,6 +130,8 @@ lemma level_shape (n : ℕ) :
       exact rq_mono hm _ (enum_mem _ hc _)
     exact ⟨_, step (DQ (G n)) (RQ (G n)) (dq_le_rq _) h.finRat h.tame hδ0 hδ1 hδ hta
       (RQ (G n)).one_mem (by simp) (Or.inr ⟨rfl, hfar⟩), rfl⟩
+  · right; left
+    exact ⟨_, splitGen_good ⟨hpar, hsplit⟩, rfl⟩
   · left; rfl
   · right; right
     obtain ⟨ha, hb, -, -, -, ha0, hb0, -, -, hnc⟩ :=
@@ -284,162 +288,196 @@ lemma fq_le_adj {n : ℕ} {t : ℝ*} {S : Set ℝ*} (hS : ∀ z ∈ S, z ∈ (FQ
   · exact hS z hz
   · exact mem_adj_of (Subfield.subset_closure hz)
 
+
+private abbrev StepHomResult (n N : ℕ) (ρ : DZ (G N) →+* ZMod ℓ)
+    (σ : FQ (G n) →+* ℚ_[ℓ]) : Prop :=
+  ∃ σ' : FQ (G (n + 1)) →+* ℚ_[ℓ],
+    (∀ x (hx : x ∈ FQ (G n)), σ' ⟨x, fq_mono (G_sub_succ n) hx⟩ = σ ⟨x, hx⟩) ∧
+    (∀ h : n + 1 ≤ N, GenRes ℓ h σ' ρ)
+
+private lemma step_hom_on_old (n N : ℕ) (ρ : DZ (G N) →+* ZMod ℓ)
+    (σ : FQ (G n) →+* ℚ_[ℓ])
+    (hσ : ∀ h : n + 1 ≤ N, GenRes ℓ (Nat.le_of_succ_le h) σ ρ) :
+    ∀ (σ' : FQ (G (n + 1)) →+* ℚ_[ℓ]),
+    (∀ x (hx : x ∈ FQ (G n)), σ' ⟨x, fq_mono (G_sub_succ n) hx⟩ = σ ⟨x, hx⟩) →
+    ∀ (h : n + 1 ≤ N) z (hz : z ∈ G n), HasRes ℓ (σ' ⟨z, Subfield.subset_closure
+      (G_sub_succ n hz)⟩) (ρ ⟨z, Algebra.subset_adjoin (G_mono h (G_sub_succ n hz))⟩) := by
+  intro σ' hc h z hz
+  have hv : σ' ⟨z, Subfield.subset_closure (G_sub_succ n hz)⟩ =
+      σ ⟨z, Subfield.subset_closure hz⟩ := hc z (Subfield.subset_closure hz)
+  exact Eq.mp (congrArg (fun value =>
+    HasRes ℓ value (ρ ⟨z, Algebra.subset_adjoin (G_mono h (G_sub_succ n hz))⟩)) hv.symm)
+      (hσ h z hz)
+
+private lemma step_hom_same (n N : ℕ) (ρ : DZ (G N) →+* ZMod ℓ)
+    (σ : FQ (G n) →+* ℚ_[ℓ])
+    (hσ : ∀ h : n + 1 ≤ N, GenRes ℓ (Nat.le_of_succ_le h) σ ρ)
+    (heq : G (n + 1) = G n) : StepHomResult ℓ n N ρ σ := by
+  have hFQ : FQ (G (n + 1)) = FQ (G n) := congrArg FQ heq
+  let ι : FQ (G (n + 1)) →+* FQ (G n) := Subfield.inclusion (le_of_eq hFQ)
+  refine ⟨σ.comp ι, fun x hx => rfl, fun h z hz => ?_⟩
+  have hz' : z ∈ G n := Eq.mp (congrArg (fun stage => z ∈ stage) heq) hz
+  exact step_hom_on_old ℓ n N ρ σ hσ (σ.comp ι) (fun x hx => rfl) h z hz'
+
+set_option maxHeartbeats 1000000 in
+private lemma step_hom_adjoin (n N : ℕ) (ρ : DZ (G N) →+* ZMod ℓ)
+    (σ : FQ (G n) →+* ℚ_[ℓ])
+    (hσ : ∀ h : n + 1 ≤ N, GenRes ℓ (Nat.le_of_succ_le h) σ ρ)
+    {t : ℝ*} (hg : GoodExt (DQ (G n)) (RQ (G n)) t)
+    (heq : G (n + 1) = insert t (G n)) : StepHomResult ℓ n N ρ σ := by
+  have : Countable (FQ (G n)) := (fq_countable (linv_all n).fin).to_subtype
+  have old := step_hom_on_old ℓ n N ρ σ hσ
+  have ht := transc_fq hg
+  have hle : ∀ x ∈ FQ (G (n + 1)), x ∈ (FQ (G n))⟮t⟯ := by
+    rw [heq, show insert t (G n) = {t} ∪ G n by rfl]
+    exact fq_le_adj (by rintro z rfl; exact mem_adjoin_simple_self _ _)
+  have htG : t ∈ G (n + 1) := by rw [heq]; exact Set.mem_insert _ _
+  obtain ⟨w, hwr, hw⟩ : ∃ w : ℤ_[ℓ], (∀ h : n + 1 ≤ N, PadicInt.toZMod w =
+      ρ ⟨t, Algebra.subset_adjoin (G_mono h htG)⟩) ∧
+      ∀ g : (FQ (G n))[X], g ≠ 0 → g.eval₂ σ (w : ℚ_[ℓ]) ≠ 0 := by
+    by_cases hN : n + 1 ≤ N
+    · obtain ⟨c, hc⟩ := lift_res ℓ (ρ ⟨t, Algebra.subset_adjoin (G_mono hN htG)⟩)
+      obtain ⟨w, hw1, hw2⟩ := exists_generic ℓ σ c
+      exact ⟨w, fun _ => hw1.trans hc, hw2⟩
+    · obtain ⟨w, -, hw2⟩ := exists_generic ℓ σ 0
+      exact ⟨w, fun h => absurd h hN, hw2⟩
+  obtain ⟨σ', hc, hval⟩ := extend_level σ ht hle (w : ℚ_[ℓ]) hw
+  refine ⟨σ', hc, fun h z hz => ?_⟩
+  have hz' := hz
+  rw [heq] at hz'
+  rcases hz' with hzt | hz'
+  · convert HasRes.padicInt w using 1
+    · exact (congrArg σ' (Subtype.ext (a2 := ⟨t, Subfield.subset_closure htG⟩) hzt)).trans (hval _)
+    · exact ((congrArg ρ (Subtype.ext (a2 := ⟨t, Algebra.subset_adjoin (G_mono h htG)⟩) hzt)).trans (hwr h).symm)
+  · exact old σ' hc h z hz'
+
+set_option maxHeartbeats 2500000 in
+private lemma step_hom_bezout (n N : ℕ) (ρ : DZ (G N) →+* ZMod ℓ)
+    (σ : FQ (G n) →+* ℚ_[ℓ])
+    (hσ : ∀ h : n + 1 ≤ N, GenRes ℓ (Nat.le_of_succ_le h) σ ρ)
+    {a b t : ℝ*} (ha : a ∈ DZ (G n)) (hb : b ∈ DZ (G n))
+    (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hg : GoodExt (DQ (G n)) (RQ (G n)) t)
+    (heq : G (n + 1) = insert t (insert ((1 - t * a) / b) (G n))) :
+    StepHomResult ℓ n N ρ σ := by
+  have : Countable (FQ (G n)) := (fq_countable (linv_all n).fin).to_subtype
+  have old := step_hom_on_old ℓ n N ρ σ hσ
+  set v := (1 - t * a) / b with hvdef
+  have hrel : a * t + b * v = 1 := by rw [hvdef]; field_simp; ring
+  have ht := transc_fq hg
+  have haF : a ∈ FQ (G n) := dz_le_fq _ a ha
+  have hbF : b ∈ FQ (G n) := dz_le_fq _ b hb
+  have hv : Transcendental (FQ (G n)) v := by
+    have ha' : (⟨a, haF⟩ : FQ (G n)) ≠ 0 := fun h => ha0 (congrArg Subtype.val h)
+    exact transcendental_of_rel (A := FQ (G n)) (b := ⟨b, hbF⟩) ha' hrel ht
+  have hG2 : G (n + 1) = {t, v} ∪ G n := by rw [heq]; ext; simp [or_assoc]
+  have htG : t ∈ G (n + 1) := by rw [heq]; exact Set.mem_insert _ _
+  have hvG : v ∈ G (n + 1) := by rw [heq]; exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
+  have hleT : ∀ x ∈ FQ (G (n + 1)), x ∈ (FQ (G n))⟮t⟯ := by
+    rw [hG2]
+    refine fq_le_adj ?_
+    rintro z (rfl | rfl)
+    · exact mem_adjoin_simple_self _ _
+    · exact div_mem (sub_mem (one_mem _) (mul_mem (mem_adjoin_simple_self _ _)
+        (mem_adj_of haF))) (mem_adj_of hbF)
+  have hleV : ∀ x ∈ FQ (G (n + 1)), x ∈ (FQ (G n))⟮v⟯ := by
+    rw [hG2]
+    refine fq_le_adj ?_
+    rintro z (rfl | rfl)
+    · have : z = (1 - b * v) / a := by
+        rw [eq_div_iff ha0]; linear_combination hrel
+      rw [this]
+      exact div_mem (sub_mem (one_mem _) (mul_mem (mem_adj_of hbF)
+        (mem_adjoin_simple_self _ _))) (mem_adj_of haF)
+    · exact mem_adjoin_simple_self _ _
+  -- the relation inside the next level
+  have hrelF : ∀ σ' : FQ (G (n + 1)) →+* ℚ_[ℓ],
+      σ' ⟨a, fq_mono (G_sub_succ n) haF⟩ * σ' ⟨t, Subfield.subset_closure htG⟩ +
+      σ' ⟨b, fq_mono (G_sub_succ n) hbF⟩ * σ' ⟨v, Subfield.subset_closure hvG⟩ = 1 := by
+    intro σ'
+    rw [← map_mul, ← map_mul, ← map_add, ← map_one σ']
+    congr 1; exact Subtype.ext hrel
+  by_cases hN : n + 1 ≤ N
+  · have hnN : n ≤ N := Nat.le_of_succ_le hN
+    have hA := genRes_dz ℓ hnN σ ρ (hσ hN) a ha
+    have hB := genRes_dz ℓ hnN σ ρ (hσ hN) b hb
+    set ra := ρ ⟨a, dzG_mono hnN ha⟩
+    set rb := ρ ⟨b, dzG_mono hnN hb⟩
+    set rt := ρ ⟨t, Algebra.subset_adjoin (G_mono hN htG)⟩
+    set rv := ρ ⟨v, Algebra.subset_adjoin (G_mono hN hvG)⟩
+    have hρ : ra * rt + rb * rv = 1 := by
+      simp only [ra, rb, rt, rv]
+      rw [← map_mul, ← map_mul, ← map_add, ← map_one ρ]
+      congr 1; exact Subtype.ext hrel
+    by_cases hrb : rb ≠ 0
+    · obtain ⟨c, hc⟩ := lift_res ℓ rt
+      obtain ⟨w, hw1, hw2⟩ := exists_generic ℓ σ c
+      obtain ⟨σ', hc', hval⟩ := extend_level σ ht hleT (w : ℚ_[ℓ]) hw2
+      refine ⟨σ', hc', fun h z hz => ?_⟩
+      have hz' := hz
+      rw [heq] at hz'
+      rcases hz' with hzt | hzv | hz'
+      · convert HasRes.padicInt w using 1
+        · exact (congrArg σ' (Subtype.ext (a2 := ⟨t, Subfield.subset_closure htG⟩) hzt)).trans (hval _)
+        · exact (congrArg ρ (Subtype.ext (a2 := ⟨t, Algebra.subset_adjoin (G_mono h htG)⟩) hzt)).trans (hw1.trans hc).symm
+      · have hrel' := hrelF σ'
+        rw [hc' a haF, hc' b hbF, hval (Subfield.subset_closure htG)] at hrel'
+        rw [show (⟨z, Subfield.subset_closure hz⟩ : FQ (G (n + 1))) =
+          ⟨v, Subfield.subset_closure hvG⟩ from Subtype.ext hzv,
+          show (⟨z, Algebra.subset_adjoin (G_mono h hz)⟩ : DZ (G N)) =
+          ⟨v, Algebra.subset_adjoin (G_mono hN hvG)⟩ from Subtype.ext hzv]
+        have hY : HasRes ℓ (1 - σ ⟨a, haF⟩ * w) (1 - ra * rt) := by
+          have h1 := (HasRes.int ℓ 1).add ((HasRes.int ℓ (-1)).mul (hA.mul
+            ((HasRes.padicInt w))))
+          rw [hw1.trans hc] at h1
+          convert h1 using 1 <;> push_cast <;> ring
+        have := HasRes.of_mul (X := σ' ⟨v, Subfield.subset_closure hvG⟩) hB hrb hY
+          (by rw [mul_comm]; linear_combination hrel')
+        convert this using 1
+        rw [eq_mul_inv_iff_mul_eq₀ hrb]; linear_combination hρ
+      · exact old σ' hc' h z hz'
+    · push Not at hrb
+      have hra : ra ≠ 0 := by
+        intro h0; rw [h0, hrb] at hρ; simp at hρ
+      obtain ⟨c, hc⟩ := lift_res ℓ rv
+      obtain ⟨w, hw1, hw2⟩ := exists_generic ℓ σ c
+      obtain ⟨σ', hc', hval⟩ := extend_level σ hv hleV (w : ℚ_[ℓ]) hw2
+      refine ⟨σ', hc', fun h z hz => ?_⟩
+      have hz' := hz
+      rw [heq] at hz'
+      rcases hz' with hzt | hzv | hz'
+      · have hrel' := hrelF σ'
+        rw [hc' a haF, hc' b hbF, hval (Subfield.subset_closure hvG)] at hrel'
+        rw [show (⟨z, Subfield.subset_closure hz⟩ : FQ (G (n + 1))) =
+          ⟨t, Subfield.subset_closure htG⟩ from Subtype.ext hzt,
+          show (⟨z, Algebra.subset_adjoin (G_mono h hz)⟩ : DZ (G N)) =
+          ⟨t, Algebra.subset_adjoin (G_mono hN htG)⟩ from Subtype.ext hzt]
+        have hY : HasRes ℓ (1 - σ ⟨b, hbF⟩ * w) (1 - rb * rv) := by
+          have h1 := (HasRes.int ℓ 1).add ((HasRes.int ℓ (-1)).mul (hB.mul
+            ((HasRes.padicInt w))))
+          rw [hw1.trans hc] at h1
+          convert h1 using 1 <;> push_cast <;> ring
+        have := HasRes.of_mul (X := σ' ⟨t, Subfield.subset_closure htG⟩) hA hra hY
+          (by rw [mul_comm]; linear_combination hrel')
+        convert this using 1
+        rw [eq_mul_inv_iff_mul_eq₀ hra]; linear_combination hρ
+      · convert HasRes.padicInt w using 1
+        · exact (congrArg σ' (Subtype.ext (a2 := ⟨v, Subfield.subset_closure hvG⟩) hzv)).trans (hval _)
+        · exact (congrArg ρ (Subtype.ext (a2 := ⟨v, Algebra.subset_adjoin (G_mono h hvG)⟩) hzv)).trans (hw1.trans hc).symm
+      · exact old σ' hc' h z hz'
+  · obtain ⟨w, -, hw2⟩ := exists_generic ℓ σ 0
+    obtain ⟨σ', hc', -⟩ := extend_level σ ht hleT (w : ℚ_[ℓ]) hw2
+    exact ⟨σ', hc', fun h => absurd h hN⟩
+
 /-- **One level of an `ℓ`-adic decision.** -/
 lemma step_hom (n N : ℕ) (ρ : DZ (G N) →+* ZMod ℓ) (σ : FQ (G n) →+* ℚ_[ℓ])
     (hσ : ∀ h : n + 1 ≤ N, GenRes ℓ (Nat.le_of_succ_le h) σ ρ) :
     ∃ σ' : FQ (G (n + 1)) →+* ℚ_[ℓ],
       (∀ x (hx : x ∈ FQ (G n)), σ' ⟨x, fq_mono (G_sub_succ n) hx⟩ = σ ⟨x, hx⟩) ∧
       (∀ h : n + 1 ≤ N, GenRes ℓ h σ' ρ) := by
-  have : Countable (FQ (G n)) := (fq_countable (linv_all n).fin).to_subtype
-  -- old generators keep their residues
-  have old : ∀ (σ' : FQ (G (n + 1)) →+* ℚ_[ℓ]),
-      (∀ x (hx : x ∈ FQ (G n)), σ' ⟨x, fq_mono (G_sub_succ n) hx⟩ = σ ⟨x, hx⟩) →
-      ∀ (h : n + 1 ≤ N) z (hz : z ∈ G n), HasRes ℓ (σ' ⟨z, Subfield.subset_closure
-        (G_sub_succ n hz)⟩) (ρ ⟨z, Algebra.subset_adjoin (G_mono h (G_sub_succ n hz))⟩) := by
-    intro σ' hc h z hz
-    rw [hc z (Subfield.subset_closure hz)]
-    exact hσ h z hz
   rcases level_shape n with heq | ⟨t, hg, heq⟩ | ⟨a, b, t, ha, hb, ha0, hb0, hg, heq⟩
-  · -- nothing added
-    have hmem : ∀ x, x ∈ FQ (G (n + 1)) → x ∈ FQ (G n) := by rw [heq]; exact fun _ h => h
-    let ι : FQ (G (n + 1)) →+* FQ (G n) :=
-      { toFun := fun x => ⟨x.1, hmem x.1 x.2⟩
-        map_one' := rfl, map_mul' := fun _ _ => rfl, map_zero' := rfl,
-        map_add' := fun _ _ => rfl }
-    refine ⟨σ.comp ι, fun x hx => rfl, fun h z hz => ?_⟩
-    have hz' : z ∈ G n := by rw [← heq]; exact hz
-    exact old (σ.comp ι) (fun x hx => rfl) h z hz'
-  · -- step (i)
-    have ht := transc_fq hg
-    have hle : ∀ x ∈ FQ (G (n + 1)), x ∈ (FQ (G n))⟮t⟯ := by
-      rw [heq, show insert t (G n) = {t} ∪ G n by rfl]
-      exact fq_le_adj (by rintro z rfl; exact mem_adjoin_simple_self _ _)
-    have htG : t ∈ G (n + 1) := by rw [heq]; exact Set.mem_insert _ _
-    obtain ⟨w, hwr, hw⟩ : ∃ w : ℤ_[ℓ], (∀ h : n + 1 ≤ N, PadicInt.toZMod w =
-        ρ ⟨t, Algebra.subset_adjoin (G_mono h htG)⟩) ∧
-        ∀ g : (FQ (G n))[X], g ≠ 0 → g.eval₂ σ (w : ℚ_[ℓ]) ≠ 0 := by
-      by_cases hN : n + 1 ≤ N
-      · obtain ⟨c, hc⟩ := lift_res ℓ (ρ ⟨t, Algebra.subset_adjoin (G_mono hN htG)⟩)
-        obtain ⟨w, hw1, hw2⟩ := exists_generic ℓ σ c
-        exact ⟨w, fun _ => hw1.trans hc, hw2⟩
-      · obtain ⟨w, -, hw2⟩ := exists_generic ℓ σ 0
-        exact ⟨w, fun h => absurd h hN, hw2⟩
-    obtain ⟨σ', hc, hval⟩ := extend_level σ ht hle (w : ℚ_[ℓ]) hw
-    refine ⟨σ', hc, fun h z hz => ?_⟩
-    have hz' := hz
-    rw [heq] at hz'
-    rcases hz' with hzt | hz'
-    · convert HasRes.padicInt w using 1
-      · exact (congrArg σ' (Subtype.ext (a2 := ⟨t, Subfield.subset_closure htG⟩) hzt)).trans (hval _)
-      · exact ((congrArg ρ (Subtype.ext (a2 := ⟨t, Algebra.subset_adjoin (G_mono h htG)⟩) hzt)).trans (hwr h).symm)
-    · exact old σ' hc h z hz'
-  · -- step (ii)
-    set v := (1 - t * a) / b with hvdef
-    have hrel : a * t + b * v = 1 := by rw [hvdef]; field_simp; ring
-    have ht := transc_fq hg
-    have haF : a ∈ FQ (G n) := dz_le_fq _ a ha
-    have hbF : b ∈ FQ (G n) := dz_le_fq _ b hb
-    have hv : Transcendental (FQ (G n)) v := by
-      have ha' : (⟨a, haF⟩ : FQ (G n)) ≠ 0 := fun h => ha0 (congrArg Subtype.val h)
-      exact transcendental_of_rel (A := FQ (G n)) (b := ⟨b, hbF⟩) ha' hrel ht
-    have hG2 : G (n + 1) = {t, v} ∪ G n := by rw [heq]; ext; simp [or_assoc]
-    have htG : t ∈ G (n + 1) := by rw [heq]; exact Set.mem_insert _ _
-    have hvG : v ∈ G (n + 1) := by rw [heq]; exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
-    have hleT : ∀ x ∈ FQ (G (n + 1)), x ∈ (FQ (G n))⟮t⟯ := by
-      rw [hG2]
-      refine fq_le_adj ?_
-      rintro z (rfl | rfl)
-      · exact mem_adjoin_simple_self _ _
-      · exact div_mem (sub_mem (one_mem _) (mul_mem (mem_adjoin_simple_self _ _)
-          (mem_adj_of haF))) (mem_adj_of hbF)
-    have hleV : ∀ x ∈ FQ (G (n + 1)), x ∈ (FQ (G n))⟮v⟯ := by
-      rw [hG2]
-      refine fq_le_adj ?_
-      rintro z (rfl | rfl)
-      · have : z = (1 - b * v) / a := by
-          rw [eq_div_iff ha0]; linear_combination hrel
-        rw [this]
-        exact div_mem (sub_mem (one_mem _) (mul_mem (mem_adj_of hbF)
-          (mem_adjoin_simple_self _ _))) (mem_adj_of haF)
-      · exact mem_adjoin_simple_self _ _
-    -- the relation inside the next level
-    have hrelF : ∀ σ' : FQ (G (n + 1)) →+* ℚ_[ℓ],
-        σ' ⟨a, fq_mono (G_sub_succ n) haF⟩ * σ' ⟨t, Subfield.subset_closure htG⟩ +
-        σ' ⟨b, fq_mono (G_sub_succ n) hbF⟩ * σ' ⟨v, Subfield.subset_closure hvG⟩ = 1 := by
-      intro σ'
-      rw [← map_mul, ← map_mul, ← map_add, ← map_one σ']
-      congr 1; exact Subtype.ext hrel
-    by_cases hN : n + 1 ≤ N
-    · have hnN : n ≤ N := Nat.le_of_succ_le hN
-      have hA := genRes_dz ℓ hnN σ ρ (hσ hN) a ha
-      have hB := genRes_dz ℓ hnN σ ρ (hσ hN) b hb
-      set ra := ρ ⟨a, dzG_mono hnN ha⟩
-      set rb := ρ ⟨b, dzG_mono hnN hb⟩
-      set rt := ρ ⟨t, Algebra.subset_adjoin (G_mono hN htG)⟩
-      set rv := ρ ⟨v, Algebra.subset_adjoin (G_mono hN hvG)⟩
-      have hρ : ra * rt + rb * rv = 1 := by
-        simp only [ra, rb, rt, rv]
-        rw [← map_mul, ← map_mul, ← map_add, ← map_one ρ]
-        congr 1; exact Subtype.ext hrel
-      by_cases hrb : rb ≠ 0
-      · obtain ⟨c, hc⟩ := lift_res ℓ rt
-        obtain ⟨w, hw1, hw2⟩ := exists_generic ℓ σ c
-        obtain ⟨σ', hc', hval⟩ := extend_level σ ht hleT (w : ℚ_[ℓ]) hw2
-        refine ⟨σ', hc', fun h z hz => ?_⟩
-        have hz' := hz
-        rw [heq] at hz'
-        rcases hz' with hzt | hzv | hz'
-        · convert HasRes.padicInt w using 1
-          · exact (congrArg σ' (Subtype.ext (a2 := ⟨t, Subfield.subset_closure htG⟩) hzt)).trans (hval _)
-          · exact (congrArg ρ (Subtype.ext (a2 := ⟨t, Algebra.subset_adjoin (G_mono h htG)⟩) hzt)).trans (hw1.trans hc).symm
-        · have hrel' := hrelF σ'
-          rw [hc' a haF, hc' b hbF, hval (Subfield.subset_closure htG)] at hrel'
-          rw [show (⟨z, Subfield.subset_closure hz⟩ : FQ (G (n + 1))) =
-            ⟨v, Subfield.subset_closure hvG⟩ from Subtype.ext hzv,
-            show (⟨z, Algebra.subset_adjoin (G_mono h hz)⟩ : DZ (G N)) =
-            ⟨v, Algebra.subset_adjoin (G_mono hN hvG)⟩ from Subtype.ext hzv]
-          have hY : HasRes ℓ (1 - σ ⟨a, haF⟩ * w) (1 - ra * rt) := by
-            have h1 := (HasRes.int ℓ 1).add ((HasRes.int ℓ (-1)).mul (hA.mul
-              ((HasRes.padicInt w))))
-            rw [hw1.trans hc] at h1
-            convert h1 using 1 <;> push_cast <;> ring
-          have := HasRes.of_mul (X := σ' ⟨v, Subfield.subset_closure hvG⟩) hB hrb hY
-            (by rw [mul_comm]; linear_combination hrel')
-          convert this using 1
-          rw [eq_mul_inv_iff_mul_eq₀ hrb]; linear_combination hρ
-        · exact old σ' hc' h z hz'
-      · push Not at hrb
-        have hra : ra ≠ 0 := by
-          intro h0; rw [h0, hrb] at hρ; simp at hρ
-        obtain ⟨c, hc⟩ := lift_res ℓ rv
-        obtain ⟨w, hw1, hw2⟩ := exists_generic ℓ σ c
-        obtain ⟨σ', hc', hval⟩ := extend_level σ hv hleV (w : ℚ_[ℓ]) hw2
-        refine ⟨σ', hc', fun h z hz => ?_⟩
-        have hz' := hz
-        rw [heq] at hz'
-        rcases hz' with hzt | hzv | hz'
-        · have hrel' := hrelF σ'
-          rw [hc' a haF, hc' b hbF, hval (Subfield.subset_closure hvG)] at hrel'
-          rw [show (⟨z, Subfield.subset_closure hz⟩ : FQ (G (n + 1))) =
-            ⟨t, Subfield.subset_closure htG⟩ from Subtype.ext hzt,
-            show (⟨z, Algebra.subset_adjoin (G_mono h hz)⟩ : DZ (G N)) =
-            ⟨t, Algebra.subset_adjoin (G_mono hN htG)⟩ from Subtype.ext hzt]
-          have hY : HasRes ℓ (1 - σ ⟨b, hbF⟩ * w) (1 - rb * rv) := by
-            have h1 := (HasRes.int ℓ 1).add ((HasRes.int ℓ (-1)).mul (hB.mul
-              ((HasRes.padicInt w))))
-            rw [hw1.trans hc] at h1
-            convert h1 using 1 <;> push_cast <;> ring
-          have := HasRes.of_mul (X := σ' ⟨t, Subfield.subset_closure htG⟩) hA hra hY
-            (by rw [mul_comm]; linear_combination hrel')
-          convert this using 1
-          rw [eq_mul_inv_iff_mul_eq₀ hra]; linear_combination hρ
-        · convert HasRes.padicInt w using 1
-          · exact (congrArg σ' (Subtype.ext (a2 := ⟨v, Subfield.subset_closure hvG⟩) hzv)).trans (hval _)
-          · exact (congrArg ρ (Subtype.ext (a2 := ⟨v, Algebra.subset_adjoin (G_mono h hvG)⟩) hzv)).trans (hw1.trans hc).symm
-        · exact old σ' hc' h z hz'
-    · obtain ⟨w, -, hw2⟩ := exists_generic ℓ σ 0
-      obtain ⟨σ', hc', -⟩ := extend_level σ ht hleT (w : ℚ_[ℓ]) hw2
-      exact ⟨σ', hc', fun h => absurd h hN⟩
+  · exact step_hom_same ℓ n N ρ σ hσ heq
+  · exact step_hom_adjoin ℓ n N ρ σ hσ hg heq
+  · exact step_hom_bezout ℓ n N ρ σ hσ ha hb ha0 hb0 hg heq
 
 /-! ### The base level and the whole decision -/
 
