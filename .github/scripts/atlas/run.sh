@@ -58,26 +58,27 @@ COMPILER
 }
 
 measure() {
-  local variant="$1" tree="$scratch/$1" status=0
+  local variant="$1" tree="$scratch/$1" status=0 source="${1%-trace}"
   mkdir -p "$tree/$(dirname "$module")"
-  if [[ "$variant" == original ]]; then
+  if [[ "$source" == original ]]; then
     git -C "$gold" show "$upstream:$file" > "$tree/$module.lean"
   else
-    git -C "$gold" apply --check --whitespace=error "$scripts/$variant.patch"
-    git -C "$gold" apply "$scripts/$variant.patch"
+    git -C "$gold" apply --check --whitespace=error "$scripts/$source.patch"
+    git -C "$gold" apply "$scripts/$source.patch"
     cp "$gold/$file" "$tree/$module.lean"
-    git -C "$gold" apply --reverse "$scripts/$variant.patch"
+    git -C "$gold" apply --reverse "$scripts/$source.patch"
   fi
+  if [[ "$variant" == *-trace ]]; then python3 "$scripts/trace.py" "$tree/$module.lean"; fi
   sha256sum "$tree/$module.lean" >> "$report/source-sha256.txt"
   sudo systemd-run --quiet --wait --pipe --unit="atlas-$variant-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}" \
     -p "User=$(id -u)" -p "Group=$(id -g)" -p MemoryMax=13G -p MemorySwapMax=0 -p OOMPolicy=continue \
     --working-directory="$tree" --setenv="HOME=$HOME" --setenv="PATH=$PATH" \
     --setenv="LEAN_PATH=$(cat "$scratch/lean-path")" --setenv=LEAN_NUM_THREADS=1 \
-    /usr/bin/time -v -o "$report/$variant.time" timeout --kill-after=15s 30m "$prefix/bin/lean" \
+    /bin/bash "$scripts/measure.sh" "$report/$variant" "$prefix/bin/lean" \
     "${flags[@]}" -R "$tree" -o "$module.olean" -i "$module.ilean" "$module.lean" \
     > "$report/$variant.log" 2>&1 || status=$?
   printf '%s\n' "$status" > "$report/$variant.exit"
-  cat "$report/$variant.time" "$report/$variant.log" || true
+  cat "$report/$variant.time" "$report/$variant.log" "$report/$variant.cgroup" || true
   if [[ "$status" == 0 ]]; then test -s "$tree/$module.olean"; fi
 }
 
@@ -101,9 +102,9 @@ bench() {
   } > "$report/intake.txt"
   controlled_build predecessors @goldbach/+Lib.Cohomology.Etale.AcyclicTests:olean @goldbach/+Lib.Cohomology.Etale.Partitions:olean
   "$lake" env printenv LEAN_PATH > "$scratch/lean-path"
-  measure original
-  measure modular
-  if [[ $(cat "$report/modular.exit") != 0 ]]; then measure typed; fi
+  measure original-trace
+  measure budgeted
+  if [[ $(cat "$report/budgeted.exit") != 0 ]]; then measure budgeted-trace; fi
   python3 - "$report" <<'PY'
 import json
 import pathlib
@@ -111,7 +112,7 @@ import re
 import sys
 root = pathlib.Path(sys.argv[1])
 runs = {}
-for case in ("original", "modular", "typed"):
+for case in ("original-trace", "budgeted", "budgeted-trace"):
     if not (root / f"{case}.exit").exists():
         continue
     time_path = root / f"{case}.time"
@@ -119,18 +120,15 @@ for case in ("original", "modular", "typed"):
     rss = re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)", timing)
     runs[case] = {"exit": int((root / f"{case}.exit").read_text()),
                   "max_rss_kib": int(rss.group(1)) if rss else None}
-# On an interrupted baseline, use the existing production run's observed lower
-# bound if it is higher. That run used this same stock toolchain and flags.
-original = runs["original"]
-baseline = original["max_rss_kib"]
-if original["exit"] != 0:
-    baseline = max(baseline or 0, 10516340)
+# The prior uninstrumented run 47495452200 was killed at this process RSS.
+# Use its observed lower bound for the gate. The traced run is diagnostic.
+baseline = 14920020
 eligible = [(run["max_rss_kib"], case) for case, run in runs.items()
-            if case != "original" and run["exit"] == 0 and run["max_rss_kib"] is not None
-            and baseline and run["max_rss_kib"] <= .8 * baseline]
+            if case == "budgeted" and run["exit"] == 0 and run["max_rss_kib"] is not None
+            and run["max_rss_kib"] <= .8 * baseline]
 winner = min(eligible)[1] if eligible else ""
 result = {"runs": runs, "comparison_baseline_kib": baseline,
-          "complete_baseline": original["exit"] == 0, "winner": winner or None}
+          "baseline_run": 47495452200, "complete_baseline": False, "winner": winner or None}
 print(json.dumps(result, indent=2))
 (root / "benchmark.json").write_text(json.dumps(result, indent=2) + "\n")
 (root / "winner.txt").write_text(winner + "\n")
@@ -141,7 +139,7 @@ PY
 replay() {
   local variant
   variant=$(cat "$report/winner.txt")
-  case "$variant" in modular|typed) ;; *) return 2;; esac
+  case "$variant" in modular|typed|budgeted) ;; *) return 2;; esac
   git -C "$gold" apply --check --whitespace=error "$scripts/$variant.patch"
   git -C "$gold" apply "$scripts/$variant.patch"
   test "$(git -C "$gold" diff --name-only)" = "$file"
