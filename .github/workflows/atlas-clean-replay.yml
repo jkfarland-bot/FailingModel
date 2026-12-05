@@ -1,0 +1,155 @@
+name: Atlas clean Comparator replay
+on:
+  push:
+    branches: [codex/atlas-clean-replay]
+    paths:
+      - .github/workflows/atlas-clean-replay.yml
+      - .github/scripts/atlas/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clean-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+      - name: Set up the isolated Challenge check
+        run: bash .github/scripts/atlas/setup-sandbox.sh
+      - name: Export the Challenge and build the full Solution from clean source
+        run: bash .github/scripts/atlas/run.sh clean-build
+      - name: Preserve the clean build evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: atlas-source-build-evidence-${{ github.run_attempt }}
+          path: atlas-results/
+          if-no-files-found: ignore
+      - name: Hand off the clean build objects
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: atlas-source-build
+          path: |
+            ${{ runner.temp }}/failingmodel-atlas/atlas-source-build.tar.zst
+            ${{ runner.temp }}/failingmodel-atlas/atlas-source-build.sha256
+            ${{ runner.temp }}/failingmodel-atlas/atlas-built-source.sha256
+            ${{ runner.temp }}/failingmodel-atlas/atlas-build-commit.txt
+            ${{ runner.temp }}/failingmodel-atlas/atlas-build-lean.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+
+  export:
+    needs: clean-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+      - name: Set up the isolated exporter and temporary swap
+        run: bash .github/scripts/atlas/setup-sandbox.sh 16G
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: atlas-source-build
+          path: ${{ runner.temp }}/failingmodel-atlas
+      - name: Export the clean Solution with the pinned Lean toolchain
+        run: bash .github/scripts/atlas/run.sh clean-export
+      - name: Preserve export evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: atlas-export-evidence-${{ github.run_attempt }}
+          path: atlas-results/
+          if-no-files-found: ignore
+      - name: Hand off the verified export files
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: atlas-exports
+          path: ${{ runner.temp }}/failingmodel-atlas/atlas-exports.tar.zst
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+
+  replay:
+    needs: export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        checker: [comparator, con-ron]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+      - name: Set up the isolated checker and temporary swap
+        run: bash .github/scripts/atlas/setup-sandbox.sh 12G
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: atlas-exports
+          path: ${{ runner.temp }}/failingmodel-atlas
+      - name: Replay the full theorem
+        env:
+          ATLAS_CHECKER: ${{ matrix.checker }}
+        run: bash .github/scripts/atlas/run.sh "$ATLAS_CHECKER"
+      - name: Preserve the kernel verdict
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: atlas-${{ matrix.checker }}-evidence-${{ github.run_attempt }}
+          path: atlas-results/
+          if-no-files-found: ignore

@@ -5,6 +5,9 @@ root=$(cd "$(dirname "$0")/../../.." && pwd)
 scripts="$root/.github/scripts/atlas"
 report="$root/atlas-results"
 scratch="${RUNNER_TEMP:-/tmp}/failingmodel-atlas"
+exports="$scratch/exports"
+archive="$scratch/atlas-exports.tar.zst"
+build_archive="$scratch/atlas-source-build.tar.zst"
 gold="$root/.lake/packages/goldbach"
 module="Lib/Cohomology/Etale/ContinuityAtlas"
 file="CompactGRH/src/$module.lean"
@@ -13,8 +16,21 @@ flags=(-j 2 -DElab.async=false --tstack=400000 -DautoImplicit=false
   -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -Dpp.unicode.fun=true -DmaxHeartbeats=4000000)
 cd "$root"
 mkdir -p "$report" "$scratch"
-prefix=$(lean --print-prefix)
+toolchain=$(tr -d '\r\n' < lean-toolchain)
+prefix=$(env -u LEAN_SYSROOT elan run "$toolchain" lean --print-prefix)
 lake="$prefix/bin/lake"
+# leanexport resolves the sysroot again and may launch a bare `lean` subprocess.
+export LEAN_SYSROOT="$prefix"
+export PATH="$prefix/bin:$PATH"
+toolchain_version=$(lean --version)
+sandbox=(bwrap --unshare-all --ro-bind / / --proc /proc --dev /dev --bind "$exports" "$exports")
+targets=(
+  PalomarFullTernary.fullTernaryIndependent
+  propext Quot.sound Classical.choice Quot Quot.mk Quot.lift Quot.ind
+  Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor
+  Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char
+  optParam autoParam semiOutParam outParam
+)
 
 # Use a small number of compiler processes while retaining parallelism within a module.
 controlled_build() {
@@ -90,7 +106,7 @@ measure() {
   if [[ "$status" == 0 ]]; then test -s "$tree/$module.olean"; fi
 }
 
-bench() {
+intake() {
   "$lake" exe cache get Mathlib
   test "$(git -C "$gold" rev-parse HEAD)" = "$upstream"
   test -z "$(git -C "$gold" status --porcelain)"
@@ -102,12 +118,16 @@ bench() {
   {
     git rev-parse HEAD
     git -C "$gold" rev-parse HEAD
-    "$prefix/bin/lean" --version
+    printf '%s\n' "$toolchain_version"
     echo "No compiled FailingModel or Goldbach candidates at intake"
     nproc
     free -h
     sha256sum lean-toolchain lake-manifest.json "$scripts/"*.patch
   } > "$report/intake.txt"
+}
+
+bench() {
+  intake
   controlled_build predecessors @goldbach/+Lib.Cohomology.Etale.AcyclicTests:olean @goldbach/+Lib.Cohomology.Etale.Partitions:olean
   "$lake" env printenv LEAN_PATH > "$scratch/lean-path"
   measure budgeted-generic
@@ -146,20 +166,19 @@ PY
   printf 'winner=%s\n' "$(cat "$report/winner.txt")" >> "$GITHUB_OUTPUT"
 }
 
-replay() {
-  local variant
-  variant=$(cat "$report/winner.txt")
+apply_variant() {
+  local variant="$1"
   case "$variant" in budgeted-generic|budgeted-named) ;; *) return 2;; esac
   git -C "$gold" apply --check --whitespace=error "$scripts/$variant.patch"
   git -C "$gold" apply "$scripts/$variant.patch"
   test "$(git -C "$gold" diff --name-only)" = "$file"
-  sha256sum "$gold/$file" > "$report/applied-source-sha256.txt"
-  # Reuse prerequisites built in this same clean run. The benchmark objects live elsewhere.
-  test ! -e "$gold/.lake/build/lib/lean/$module.olean"
-  controlled_build clean-solution +FullTernarySolution:olean
+  (cd "$gold" && sha256sum "$file") > "$report/applied-source-sha256.txt"
+}
+
+export_challenge() {
   cmp FullTernaryChallenge.lean <(git show 8f78727:FullTernaryChallenge.lean)
   cmp comparator-full-ternary.json <(git show 8f78727:comparator-full-ternary.json)
-  local lp challenge_lp exports alias
+  local lp challenge_lp alias
   lp=$("$lake" env printenv LEAN_PATH)
   challenge_lp=$(python3 - "$lp" "$root" "$gold" <<'PY'
 from pathlib import Path
@@ -170,7 +189,6 @@ print(":".join(part for part in lp.split(":") if not any(
     Path(part).resolve().is_relative_to(path) for path in excluded)))
 PY
 )
-  exports="$scratch/exports"
   alias="AtlasCanonical${GITHUB_RUN_ID:-Local}"
   mkdir -p "$exports/$alias"
   cp FullTernaryChallenge.lean "$exports/$alias/"
@@ -185,31 +203,97 @@ config["challenge_module"] = f"{alias}.FullTernaryChallenge"
 config["external_kernels"] = {"nanoda": [prefix + "/bin/nanoda_bin"]}
 Path(dst).write_text(json.dumps(config, indent=2) + "\n")
 PY
-  local targets=(
-    PalomarFullTernary.fullTernaryIndependent
-    propext Quot.sound Classical.choice Quot Quot.mk Quot.lift Quot.ind
-    Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor
-    Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char
-    optParam autoParam semiOutParam outParam
-  )
-  local sandbox=(bwrap --unshare-all --ro-bind / / --proc /proc --dev /dev --bind "$exports" "$exports")
+  # Exercise the pinned exporter from outside the checkout before the long build.
+  (
+    cd "$exports"
+    LEAN_PATH="$exports:$challenge_lp" "${sandbox[@]}" -- lean --root="$exports" \
+      -o "$alias/FullTernaryChallenge.olean" "$alias/FullTernaryChallenge.lean" || exit
+    LEAN_PATH="$exports:$challenge_lp" "${sandbox[@]}" -- leanexport \
+      "$alias.FullTernaryChallenge" -- "${targets[@]}" > Challenge.ndjson || exit
+    test -s Challenge.ndjson
+  ) 2>&1 | tee "$report/challenge-export.log"
+}
+
+export_solution() {
+  local lp
+  lp=$("$lake" env printenv LEAN_PATH)
+  (
+    cd "$exports"
+    LEAN_PATH="$lp" /usr/bin/time -v "${sandbox[@]}" -- leanexport \
+      FullTernarySolution -- "${targets[@]}" > Solution.ndjson || exit
+    test -s Solution.ndjson || exit
+    wc -c Challenge.ndjson Solution.ndjson | tee "$report/export-bytes.txt"
+    git -C "$root" rev-parse HEAD > source-commit.txt
+    printf '%s\n' "$toolchain_version" > lean-version.txt
+    sha256sum Challenge.ndjson Solution.ndjson comparator.json source-commit.txt lean-version.txt \
+      | tee export-sha256.txt "$report/export-sha256.txt"
+  ) 2>&1 | tee "$report/solution-export.log"
+}
+
+check_exports() (
+  local checker="$1"
   cd "$exports"
-  LEAN_PATH="$exports:$challenge_lp" "${sandbox[@]}" -- "$prefix/bin/lean" --root="$exports" \
-    -o "$alias/FullTernaryChallenge.olean" "$alias/FullTernaryChallenge.lean"
-  LEAN_PATH="$exports:$challenge_lp" "${sandbox[@]}" -- "$prefix/bin/leanexport" \
-    "$alias.FullTernaryChallenge" -- "${targets[@]}" > Challenge.ndjson
-  LEAN_PATH="$lp" "${sandbox[@]}" -- "$prefix/bin/leanexport" \
-    FullTernarySolution -- "${targets[@]}" > Solution.ndjson
-  wc -c Challenge.ndjson Solution.ndjson > "$report/export-bytes.txt"
-  sha256sum Challenge.ndjson Solution.ndjson comparator.json > "$report/export-sha256.txt"
-  /usr/bin/time -v "$lake" comparator --config comparator.json --challenge-from-export Challenge.ndjson \
-    --solution-from-export Solution.ndjson 2>&1 | tee "$report/comparator.log"
-  /usr/bin/time -v "${sandbox[@]}" -- "$prefix/bin/con-ron" --jobs=2 --verified Solution.ndjson \
-    2>&1 | tee "$report/con-ron.log"
+  sha256sum -c export-sha256.txt
+  test "$(cat source-commit.txt)" = "$(git -C "$root" rev-parse HEAD)"
+  test "$(cat lean-version.txt)" = "$toolchain_version"
+  case "$checker" in
+    comparator)
+      /usr/bin/time -v "$lake" comparator --config comparator.json --challenge-from-export Challenge.ndjson \
+        --solution-from-export Solution.ndjson 2>&1 | tee "$report/comparator.log"
+      ;;
+    con-ron)
+      /usr/bin/time -v "${sandbox[@]}" -- con-ron --jobs=2 --verified Solution.ndjson \
+        2>&1 | tee "$report/con-ron.log"
+      ;;
+  esac
+)
+
+clean_export() {
+  intake
+  apply_variant budgeted-named
+  (cd "$scratch" && sha256sum -c atlas-source-build.sha256)
+  tar -I zstd -xf "$build_archive" -C "$root"
+  cmp "$report/applied-source-sha256.txt" "$scratch/atlas-built-source.sha256"
+  test "$(cat "$scratch/atlas-build-commit.txt")" = "$(git rev-parse HEAD)"
+  test "$(cat "$scratch/atlas-build-lean.txt")" = "$toolchain_version"
+  test -s .lake/build/lib/lean/FullTernarySolution.olean
+  export_challenge
+  export_solution
+  tar -C "$exports" -cf - Challenge.ndjson Solution.ndjson comparator.json source-commit.txt lean-version.txt \
+    export-sha256.txt | zstd -q -T2 -o "$archive"
+}
+
+clean_build() {
+  intake
+  apply_variant budgeted-named
+  export_challenge
+  controlled_build clean-solution +FullTernarySolution:olean
+  git rev-parse HEAD > "$scratch/atlas-build-commit.txt"
+  printf '%s\n' "$toolchain_version" > "$scratch/atlas-build-lean.txt"
+  cp "$report/applied-source-sha256.txt" "$scratch/atlas-built-source.sha256"
+  tar -cf - .lake/build/lib/lean .lake/packages/goldbach/.lake/build/lib/lean \
+    | zstd -q -T2 -o "$build_archive"
+  (cd "$scratch" && sha256sum atlas-source-build.tar.zst) | tee "$scratch/atlas-source-build.sha256"
 }
 
 case "${1:-}" in
   bench) bench ;;
-  replay) replay ;;
-  *) echo 'Expected bench or replay' >&2; exit 2 ;;
+  replay)
+    apply_variant "$(cat "$report/winner.txt")"
+    # Any built prerequisites came from this same workflow attempt.
+    test ! -e "$gold/.lake/build/lib/lean/$module.olean"
+    export_challenge
+    controlled_build clean-solution +FullTernarySolution:olean
+    export_solution
+    check_exports comparator
+    check_exports con-ron
+    ;;
+  clean-build) clean_build ;;
+  clean-export) clean_export ;;
+  comparator|con-ron)
+    mkdir -p "$exports"
+    zstd -dc "$archive" | tar -xf - -C "$exports"
+    check_exports "$1"
+    ;;
+  *) echo 'Expected bench, replay, clean-build, clean-export, comparator, or con-ron' >&2; exit 2 ;;
 esac
