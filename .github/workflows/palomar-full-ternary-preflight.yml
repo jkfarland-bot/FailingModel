@@ -1,0 +1,22 @@
+name: Palomar full ternary Goldbach preflight
+run-name: Palomar clean-source replay for 8f78727
+
+on:
+  push:
+    branches: [codex/palomar-full-ternary-preflight]
+    paths: [.github/workflows/palomar-full-ternary-preflight.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@c24b5f1d249c7ada417b13c4875b126a40b693eb
+    with:
+      repository: jkfarland-bot/FailingModel
+      commit: 8f78727a7cd597017ddcd4a820e72a15e9686c65
+      pipeline_commit: c24b5f1d249c7ada417b13c4875b126a40b693eb
+      request_id: fmfulltern01
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"comparator-full-ternary.json","formalization_metadata_path":"palomar/full-ternary/formalization.yaml","authorization_relationship":"I have approval from a responsible author or maintainer"}'
