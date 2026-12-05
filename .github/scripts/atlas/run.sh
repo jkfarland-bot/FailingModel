@@ -40,7 +40,12 @@ for arg in "$@"; do
 done
 if [[ -z "$mod" ]]; then exec "$ATLAS_STOCK_LEAN" "$@"; fi
 exec 7>"$ATLAS_LOCKS/slot0" 8>"$ATLAS_LOCKS/slot1"
-while ! flock -n 7 && ! flock -n 8; do sleep .25; done
+if [[ "$mod" == ContinuityAtlas.lean ]]; then
+  flock 7
+  flock 8
+else
+  while ! flock -n 7 && ! flock -n 8; do sleep .25; done
+fi
 case "$mod" in
   ContinuityAtlas.lean|Power10Block*.lean|GoldbachBand*Shard*.lean|Product*Interval.lean|ProfileG*Data.lean|WideSource*.lean|WideProbe*Interval.lean)
     set -- -j 2 -DElab.async=false "$@" ;;
@@ -105,10 +110,10 @@ bench() {
   } > "$report/intake.txt"
   controlled_build predecessors @goldbach/+Lib.Cohomology.Etale.AcyclicTests:olean @goldbach/+Lib.Cohomology.Etale.Partitions:olean
   "$lake" env printenv LEAN_PATH > "$scratch/lean-path"
-  measure budgeted-modular
-  if [[ $(cat "$report/budgeted-modular.exit") != 0 ]]; then
-    measure budgeted-modular-trace
-    measure budgeted-extended
+  measure budgeted-generic
+  measure budgeted-named
+  if [[ $(cat "$report/budgeted-generic.exit") != 0 && $(cat "$report/budgeted-named.exit") != 0 ]]; then
+    measure type-only
   fi
   python3 - "$report" <<'PY'
 import json
@@ -117,7 +122,7 @@ import re
 import sys
 root = pathlib.Path(sys.argv[1])
 runs = {}
-for case in ("budgeted-modular", "budgeted-modular-trace", "budgeted-extended"):
+for case in ("budgeted-generic", "budgeted-named", "type-only"):
     if not (root / f"{case}.exit").exists():
         continue
     time_path = root / f"{case}.time"
@@ -129,7 +134,7 @@ for case in ("budgeted-modular", "budgeted-modular-trace", "budgeted-extended"):
 # Use its observed lower bound for the gate. The traced run is diagnostic.
 baseline = 14920020
 eligible = [(run["max_rss_kib"], case) for case, run in runs.items()
-            if not case.endswith("-trace") and run["exit"] == 0 and run["max_rss_kib"] is not None
+            if case != "type-only" and run["exit"] == 0 and run["max_rss_kib"] is not None
             and run["max_rss_kib"] <= .8 * baseline]
 winner = min(eligible)[1] if eligible else ""
 result = {"runs": runs, "comparison_baseline_kib": baseline,
@@ -144,7 +149,7 @@ PY
 replay() {
   local variant
   variant=$(cat "$report/winner.txt")
-  case "$variant" in budgeted-modular|budgeted-extended) ;; *) return 2;; esac
+  case "$variant" in budgeted-generic|budgeted-named) ;; *) return 2;; esac
   git -C "$gold" apply --check --whitespace=error "$scripts/$variant.patch"
   git -C "$gold" apply "$scripts/$variant.patch"
   test "$(git -C "$gold" diff --name-only)" = "$file"

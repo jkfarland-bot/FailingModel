@@ -1,0 +1,69 @@
+--- a/CompactGRH/src/Lib/Cohomology/Etale/ContinuityAtlas.lean
++++ b/CompactGRH/src/Lib/Cohomology/Etale/ContinuityAtlas.lean
+@@ -15,6 +15,9 @@
+ 
+ This file: Cohomology turns filtered limits of relatively affine functors into colimits; base change
+ functors. -/
++
++set_option maxSynthPendingDepth 1
++set_option maxHeartbeats 600000
+ 
+ open CategoryTheory Limits IsLimit colimit Functor essImage Over Comma Subfunctor Subalgebra Algebra
+   CostructuredArrow.CreatesConnected Types FilteredColimit Preorder
+@@ -75,50 +78,11 @@
+ abbrev baseChangeTransition {a b} (f : S ⟶ T) (h : a ≫ f = b) : baseChangeOf s b ⟶ baseChangeOf s
+   a := (baseChangeFunctor s).map (Under.homMk f h : Under.mk a ⟶ .mk b).op
+ 
+-/-- If Λ-cohomology is continuous over X → h_R (`IsCohomContinuous`), S is an R-algebra and T an
+-S-algebra, then the cohomology of X_T is the colimit of the cohomologies of X_{S'} over the
+-subalgebras S' of T generated over S by finite subsets. -/
+-lemma IsCohomContinuous.isFilteredColimit_adjoin (h : IsCohomContinuous Λ X) T [CommRing T] [Algebra
+-  S T] a n : IsFilteredColimit (((baseChangeFunctor s ⋙ onTests).rightOp ⋙ cohFunctor (locConstCoeff
++run_cmd IO.eprintln "atlas type probe: public adjoin result type begins"
++
++private noncomputable def atlasAdjoinTypeProbe T [CommRing T] [Algebra S T] a n : Prop :=
++  IsFilteredColimit (((baseChangeFunctor s ⋙ onTests).rightOp ⋙ cohFunctor (locConstCoeff
+   Λ) n ⟨freeAb⟩).mapCocone ((Under.map a).mapCocone (J := Finset T) (F := .mk (S.mkUnder <| adjoin S
+-  (A := T) ·) (adjoin_mono ·.le |> inclusion |>.toUnder)) ⟨_, .mk fun _ ↦ (val _).toUnder⟩)) :=
+-  isFilteredColimit_iff_bijective.2 (forall_bijective_iff_bijectiveUpTo.2
+-  (h (isLimitOfPreserves _ (isLimitOfPreserves (_ ⋙ _ ⋙ pullbackOver s)
+-  ((reflectsColimit_of_reflectsIsomorphisms _ (Under.forget R ⋙ forget _)).1 (isColimitOf' _ _
+-  (by exact (⟨{·}, ⟨_, by simp⟩, rfl⟩)) fun _ _ _ ↦ (⟨_, 𝟙 _, SetCoe.ext ·⟩))).some.op)) fun _ ↦
+-  .baseChange (.map uliftCoyoneda _) isPullback_fibreProd) n)
++  (A := T) ·) (adjoin_mono ·.le |> inclusion |>.toUnder)) ⟨_, .mk fun _ ↦ (val _).toUnder⟩))
+ 
+-/-- If q: h_T → Y is relatively representable (affine) with dense image on test rings for
+-locally constant Λ-valued functions, then Λ-cohomology turns small filtered limits of
+-functors affine over Y into colimits (`IsCohomContinuous`).
+-
+-Known result: Descent of torsion étale cohomology along v-covers; excision, transfer, limits. -/
+-lemma IsCohomContinuous.of_atlas {q} (r : @IsRelAffine (reprBy T) Y q) (hq : HasCohomDenseImage Λ
+-  q) : IsCohomContinuous Λ Y := fun J _ _ D c hc d n ↦ have := IsFiltered.isConnected J; by
+-  induction' n with _ ih generalizing D; tauto
+-  have ⟨B, e⟩ : Σ B, .op B ⋙ uliftCoyoneda ≅ D ⋙ pullbackOver q ⋙ forget _ :=
+-    ⟨.unop _, liftFunctorCompIso _
+-    uliftCoyoneda fun _ ↦ ⟨_, ⟨((d _).isPullback _).isoIsPullback _ _ isPullback_fibreProd⟩⟩⟩
+-  let ⟨E, θ, _, s⟩ := Envelope.exists_functorial_test (Option.rec (colimit B) B)
+-  let ε : pullbackOver q ⋙ forget _ ⟶ forget Y := .mk (fibreProd.snd _ ·.3)
+-  let p := whiskerRight (NatTrans.op (B.whiskerLeft θ)) _ ≫ e.1 ≫ D.whiskerLeft ε
+-  let K {D} o e : HasCohomDenseImage Λ (reprMap _ ≫ Iso.hom e ≫ ε D) :=
+-    hq.of_preimage_le (mapOnTests _) fun A _ ⟨_, k⟩ ↦ ((e.app _).toEquiv.surjective.comp
+-    (ULift.map_surjective.2 (s o A)) ⟨(_, _), k⟩).imp fun _ ↦ (congrArg (·.1.2) ·)
+-  let a := coneOfPreserves (toArrowFunctor (.mk p)) (reprFunctor.mapCone (cocone _).op) hc
+-  let _ m : (cech Arrow.leftToRight m).IsCorepresentable := ⟨isTerminalPUnit.from
+-    (ULift _), ⟨.mk (.mk ((cech ..).map · ⟨.up, by tauto⟩) (fun e ↦
+-    ⟨↾(e.1 ·.1), ↾fun _ ↦ _, by ext; apply e.2 _ 0⟩) (by ext; exacts [rfl, congr($(·.w) _)]))⟩⟩
+-  refine .of_cech (onTests.mapArrow.mapCone a) (K ·.1 (e.app _) |>.isCohomEquiv)
+-    ((K none ((isLimitOfPreserves _ (isColimit _).op).conePointsIsoOfNatIso (isLimitOfPreserves _
+-    (isLimitOfReflects _ hc)) e)).mono ?_).isCohomEquiv (continuousUpTo_locConstCoeff (by tauto) _)
+-    fun m ↦ ih (Over.lift (toArrowFunctor (.mk p) ⋙ cechFunctor _) (
+-    .mk (p · |> (cech.proj · _ 0)) ≫ p ≫ .mk fun _ ↦ hom _)) (raiseCone ((cechFunctor _).mapCone a))
+-    (evaluationJointlyReflectsLimits _ (let v := (evaluation ..) ·; fstSndJointlyReflectLimit
+-    (c := v.mapArrow.mapCone a) (isLimitOfPreserves (uliftCoyoneda ⋙ v) (isColimit _).op)
+-    (isLimitOfPreserves v hc) |> isLimitOfPreserves (cech ..))) (.comp ?_ <| .comp ?R <| d ·)
+-  erw [(hc.hom_ext fun _ ↦ ?_ : _ ≫ _ = reprMap (post ..) ≫ _), mapOnTests, whiskerLeft_comp]
+-  apply range_comp_le
+-  simp; erw [← ε.2, map_π_assoc, fac, ← map_comp_assoc, ← op_comp, θ.2, ← ι_post]
+-  exacts [rfl, m.rec (.of_isIso ..) fun _ h ↦ (h.comp ?R).baseChange (.flip isPullback_cech),
+-    .comp (.map uliftCoyoneda _) (.comp (.of_isIso ..) (r.baseChange isPullback_fibreProd.flip))]
++run_cmd IO.eprintln "atlas type probe: result-type command returned"
