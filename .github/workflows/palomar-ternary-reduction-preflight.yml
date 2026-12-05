@@ -1,0 +1,19 @@
+name: Palomar ternary Goldbach reduction preflight
+run-name: Palomar full preflight for 17df409
+on:
+  push:
+    branches: [codex/palomar-ternary-reduction-preflight]
+    paths: [.github/workflows/palomar-ternary-reduction-preflight.yml]
+permissions:
+  contents: read
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@c24b5f1d249c7ada417b13c4875b126a40b693eb
+    with:
+      repository: jkfarland-bot/FailingModel
+      commit: 17df409769423b168336d519d725fab518bfca50
+      pipeline_commit: c24b5f1d249c7ada417b13c4875b126a40b693eb
+      request_id: fmternredu01
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"comparator-ternary-reduction.json","formalization_metadata_path":"palomar/ternary-reduction/formalization.yaml","authorization_relationship":"I have approval from a responsible author or maintainer"}'
