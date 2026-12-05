@@ -14,3 +14,9 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+[[lean_lib]]
+name = "TernaryReductionChallenge"
+
+[[lean_lib]]
+name = "TernaryReductionSolution"

@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Countermodel and standard-model reduction for full ternary Goldbach"
+  description: >-
+    Let T be the theory of discretely ordered commutative rings with open
+    induction, the Bézout property, a prime divisor for each nonzero nonunit,
+    and cofinal positive primes. Let G be the sentence that every odd element
+    greater than five is a sum of three positive primes, with repetitions
+    allowed. A nonstandard principal ideal domain satisfies T and refutes G,
+    so T does not entail G. The standard integers satisfy T. Assuming that
+    every odd natural number greater than five is a sum of three natural
+    primes, the standard integers satisfy G, so T does not entail its
+    negation under this hypothesis. These two declarations isolate the
+    model-theoretic work in the full independence proof.
+  authors:
+    - "Farland, Joseph S."
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Farland, Joseph S."
+
+classification:
+  arxiv: ["math.LO", "math.NT"]
+  msc2020: ["03F30", "03H15", "11P32"]
+
+sources:
+  - title: "Open induction with cofinal primes does not decide Goldbach: two models, formalized in Lean"
+    authors: ["Farland, Joseph S."]
+    id: "doi:10.5281/zenodo.24851768"
+    type: "paper"
+    location: "Zenodo preprint v2.0 (2026), the failing PID and first-order independence results"
+    relationship: "formalizes"
+    note: >-
+      The audited declarations select the principal ideal domain countermodel
+      and the transfer from the natural-number ternary Goldbach theorem to the
+      standard integer model. The transfer retains the arithmetic theorem as
+      an explicit hypothesis.
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "The ternary Goldbach problem"
+    authors: ["Helfgott, Harald Andrés"]
+    id: "arXiv:1501.05438"
+    type: "book"
+    location: "2015 draft, arXiv v2"
+    relationship: "background"
+    note: "Provides mathematical background for the natural-number theorem stated as the hypothesis of the reduction."
+    license: "unknown"
+  - title: "A non-standard model for a free variable fragment of number theory"
+    authors: ["Shepherdson, J. C."]
+    type: "paper"
+    location: "Bull. Acad. Polon. Sci. Sér. Sci. Math. Astronom. Phys. 12 (1964), 79–86"
+    relationship: "background"
+    note: "The model construction uses the integer-part direction of Shepherdson's criterion for open induction."
+    license: "unknown"
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/jkfarland-bot/FailingModel/blob/689b5bb4c302af77016100476740bce3077607bd/Failing/Eventual.lean"
+    relationship: "builds-on"
+    note: "Contains the countermodel theorem not_entails_ternaryGoldbach."
+  - id: "https://github.com/jkfarland-bot/FailingModel/blob/689b5bb4c302af77016100476740bce3077607bd/Failing/StandardModel.lean"
+    relationship: "builds-on"
+    note: "Contains the proof of not_entails_not_ternaryGoldbach_of_nat and the equivalence that transfers the arithmetic sentence to the integer model."
+  - id: "https://github.com/jkfarland-bot/FailingModel/tree/8f78727a7cd597017ddcd4a820e72a15e9686c65"
+    relationship: "other"
+    note: "The separate unconditional candidate has the same theory and ordered-ring sentence and discharges the arithmetic hypothesis with the closed upstream proof."
+
+status:
+  scope: >-
+    comparator-ternary-reduction.json selects two statements. The countermodel
+    establishes unconditional non-entailment of G. The standard-model
+    theorem establishes non-entailment of the negation of G under the
+    explicit natural-number ternary Goldbach hypothesis. The Solution
+    uses FailingModel's Mathlib-based model theory and algebra.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude"]
+      framework: "Anthropic"
+      tool_setup: "AI-assisted development of the original constructions and their Lean formalization under the author's direction."
+    - method: "agent"
+      framework: "OpenAI Codex"
+      tool_setup: "AI-assisted development of the first-order proofs, the integer-model reduction, and packaging for Comparator."
+  spend_usd: "not tracked"
+  notes: >-
+    Joseph S. Farland directed the FailingModel development. Claude assisted
+    with the original constructions, and Codex assisted with the follow-up
+    formalization and verification package.
+
+fidelity:
+  divergences: >-
+    The preprint states full independence using the closed ternary Goldbach
+    theorem. This configuration compares the two semantic directions
+    separately and leaves the natural-number theorem as an explicit premise
+    in the standard-model direction. The theory and the full ternary
+    ordered-ring sentence coincide with those of the unconditional
+    candidate.
+
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: >-
+    The two selected declarations are intended for Palomar's mechanical
+    preflight. The independent stage is a capacity-request supplement for
+    the unconditional source replay.
+
+alignment:
+  namespace: "PalomarFullTernary"
+  statements:
+    - source: "Farland, Zenodo preprint v2.0, failing PID and full ternary countermodel"
+      lean: "PalomarFullTernary.ternaryCountermodel"
+      module: "TernaryReductionChallenge"
+      status: "proved"
+      note: "Reuses Failing.FirstOrder.not_entails_ternaryGoldbach."
+    - source: "Farland, Zenodo preprint v2.0, standard integer model in the full ternary independence argument"
+      lean: "PalomarFullTernary.standardModelReduction"
+      module: "TernaryReductionChallenge"
+      status: "proved"
+      note: "Reuses Failing.FirstOrder.not_entails_not_ternaryGoldbach_of_nat with the natural-number statement as a premise."
+
+acknowledgements: "Mathlib supplies ordered-ring algebra and first-order model theory."

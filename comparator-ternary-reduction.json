@@ -1,0 +1,14 @@
+{
+  "challenge_module": "TernaryReductionChallenge",
+  "solution_module": "TernaryReductionSolution",
+  "theorem_names": [
+    "PalomarFullTernary.ternaryCountermodel",
+    "PalomarFullTernary.standardModelReduction"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

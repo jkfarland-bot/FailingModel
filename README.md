@@ -59,6 +59,28 @@ lake build Solution
 lake comparator --config comparator-eventual.json
 ```
 
+## Palomar preflight for the ternary Goldbach reduction
+
+[TernaryReductionChallenge.lean](TernaryReductionChallenge.lean) uses the same
+theory and full ternary Goldbach sentence as the
+[unconditional candidate](https://github.com/jkfarland-bot/FailingModel/tree/8f78727a7cd597017ddcd4a820e72a15e9686c65).
+The [Solution](TernaryReductionSolution.lean) proves that the failing PID rules out
+entailment of that sentence. It also proves that the standard natural-number
+ternary Goldbach theorem rules out entailment of its negation, using the standard
+integer model. The natural-number theorem is an explicit premise of the second
+declaration. Both proofs use the Mathlib-based FailingModel core.
+
+The [Comparator configuration](comparator-ternary-reduction.json) selects both
+declarations in one run. Use
+[`palomar/ternary-reduction/formalization.yaml`](palomar/ternary-reduction/formalization.yaml)
+for the metadata path.
+
+```sh
+lake exe cache get Mathlib
+lake build TernaryReductionSolution
+lake comparator --config comparator-ternary-reduction.json
+```
+
 ## Closed ternary Goldbach build
 
 The commands and verification receipts in this section apply to the
