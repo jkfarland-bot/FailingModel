@@ -22,6 +22,7 @@ jobs:
           auto-config: false
           build: false
           use-mathlib-cache: false
+          use-github-cache: false
       - name: Build predecessors and benchmark Atlas
         id: bench
         run: bash .github/scripts/atlas/run.sh bench
