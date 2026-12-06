@@ -1,0 +1,47 @@
+name: Atlas NanoDa replay with larger worker stacks
+on:
+  push:
+    branches: [codex/atlas-kernel-replay]
+    paths:
+      - .github/workflows/atlas-nanoda-replay.yml
+      - .github/scripts/atlas-nanoda-replay.sh
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  nanoda:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+      - name: Set up the isolated checker and temporary swap
+        run: bash .github/scripts/atlas/setup-sandbox.sh 16G
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: atlas-exports
+          github-token: ${{ github.token }}
+          run-id: 47531313534
+          path: ${{ runner.temp }}/atlas-exports
+      - name: Replay with the bundled NanoDa revision and a larger worker stack
+        run: bash .github/scripts/atlas-nanoda-replay.sh
+      - name: Preserve the NanoDa verdict
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: atlas-nanoda-recovery-${{ github.run_attempt }}
+          path: atlas-nanoda-results/
+          if-no-files-found: ignore
