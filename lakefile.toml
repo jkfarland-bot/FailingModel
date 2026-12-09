@@ -8,8 +8,8 @@ rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 
 [[require]]
 name = "goldbach"
-git = "https://github.com/elliotglazer/ternary-goldbach.git"
-rev = "3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b"
+git = "https://github.com/jkfarland-bot/ternary-goldbach.git"
+rev = "60aab052b4e31651e296b27e8e5360b2df60c920"
 
 [[lean_lib]]
 name = "Failing"

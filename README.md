@@ -76,7 +76,8 @@ to select the core library.
 
 Run the full proof comparison on Linux with `bubblewrap`. The build uses the
 ordinary Mathlib cache and then builds the pinned Goldbach and compact RH and GRH
-Lean sources.
+Lean sources. The [verification notes](palomar/full-ternary/verification.md)
+record the pinned certificate repair and the local independent kernel verdict.
 
 ```sh
 lake exe cache get Mathlib

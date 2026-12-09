@@ -81,9 +81,9 @@ related_formalizations:
   - id: "https://github.com/jkfarland-bot/FailingModel/tree/9d388846eca87266759b0864b578523f24890107"
     relationship: "builds-on"
     note: "Contains the model construction, integer-model bridge, and original full ternary independence proof."
-  - id: "https://github.com/elliotglazer/ternary-goldbach/tree/3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b"
+  - id: "https://github.com/jkfarland-bot/ternary-goldbach/tree/60aab052b4e31651e296b27e8e5360b2df60c920"
     relationship: "builds-on"
-    note: "The Solution imports the closed standard theorem from this dependency."
+    note: "The Solution imports the closed standard theorem from this fork of the cited upstream proof. The fork includes the profile-tape certificate repair and the Atlas proof used in the earlier clean-source build."
 
 status:
   scope: >-

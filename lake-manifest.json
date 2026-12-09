@@ -3,14 +3,14 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
-      "url": "https://github.com/elliotglazer/ternary-goldbach.git",
+      "url": "https://github.com/jkfarland-bot/ternary-goldbach.git",
       "type": "git",
       "subDir": null,
       "scope": "",
-      "rev": "3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b",
+      "rev": "60aab052b4e31651e296b27e8e5360b2df60c920",
       "name": "goldbach",
       "manifestFile": "lake-manifest.json",
-      "inputRev": "3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b",
+      "inputRev": "60aab052b4e31651e296b27e8e5360b2df60c920",
       "inherited": false,
       "configFile": "lakefile.toml"
     },
