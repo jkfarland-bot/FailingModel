@@ -1,10 +1,20 @@
 name = "failing"
-defaultTargets = ["Failing"]
+defaultTargets = ["Failing", "FailingPNT"]
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+# Used only by the `FailingPNT` library (unconditional prime number theorem for the
+# Liouville function, via `mu_pnt`). The core `Failing` library imports Mathlib only.
+[[require]]
+name = "PrimeNumberTheoremAnd"
+git = "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
+rev = "471f10c8164d59ed782680c5cd5d884e632e43c9"
 
 [[lean_lib]]
 name = "Failing"
+
+[[lean_lib]]
+name = "FailingPNT"
