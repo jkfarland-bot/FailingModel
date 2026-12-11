@@ -35,3 +35,6 @@ import Failing.Eventual
 import Failing.Positive
 import Failing.MultipleRepresentations
 import Failing.StandardModel
+import Failing.Shadow
+import Failing.Parity.Barrier
+import Failing.Parity.Extensions
