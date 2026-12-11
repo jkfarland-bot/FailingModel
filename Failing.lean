@@ -35,3 +35,4 @@ import Failing.Eventual
 import Failing.Positive
 import Failing.MultipleRepresentations
 import Failing.StandardModel
+import Failing.Shadow
