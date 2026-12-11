@@ -1,5 +1,3 @@
-/FullTernaryAxioms.lean text eol=lf
-/FullTernaryIndependence.lean text eol=lf
 /lake-manifest.json text eol=lf
 /lakefile.toml text eol=lf
 /lean-toolchain text eol=lf
