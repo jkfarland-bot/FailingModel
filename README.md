@@ -27,8 +27,10 @@ of both parities for each fixed bound on how often any individual nonstandard pr
 even in sums of arbitrary finite length.
 
 Full ternary Goldbach asserts that every odd element greater than 5 is a sum of three positive
-primes. It is independent of the same theory. The failing PID provides the countermodel, and
-Elliot Glazer's closed Lean proof supplies the standard integer model.
+primes. It is independent of the same theory. The failing PID provides the countermodel, and the
+standard integers satisfy it by Helfgott's theorem. In this repository the Lean statement
+`Failing.FirstOrder.ternaryGoldbach_independent_of_nat` takes the natural-number theorem as an
+explicit hypothesis, so the library depends on Mathlib alone.
 
 The companion preprint has a separate [concept DOI](https://doi.org/10.5281/zenodo.24802899).
 The archived v1.0 is J. S. Farland, *Open induction with cofinal primes does not decide
@@ -37,69 +39,18 @@ Goldbach: two models, formalized in Lean* (Zenodo, 2026). [Preprint v1.0](https:
 ## Core build and CI
 
 `lake build` builds the `Failing` library. The normal CI workflow also runs
-`lake env lean Axioms.lean` for the core declarations. The closed ternary result has its own
-build target and audit. [Core workflow](.github/workflows/build.yml)
+`lake env lean Axioms.lean` for the core declarations. [Core workflow](.github/workflows/build.yml)
 
-## Closed ternary Goldbach build
+## Full ternary Goldbach and the v1.1.0 release
 
-This release pins Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`
-to match the source of Glazer's `CompletedGoldbach.ternary_goldbach` at
-`3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b`. The `FullTernaryIndependence` target
-uses that declaration in the integer-model argument and exports `int_ternaryGoldbach`,
-`ternaryGoldbach_independent`, and `ternaryGoldbach_unprovable_both_ways` in
-`Failing.FirstOrder`. The upstream theorem and the three declarations are audited by
-`FullTernaryAxioms.lean`. [Pinned upstream source and manifest](https://github.com/elliotglazer/ternary-goldbach/tree/3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b)
+Release v1.1.0 also built an unconditional `Failing.FirstOrder.ternaryGoldbach_independent` by
+importing Elliot Glazer's Lean formalization of ternary Goldbach, which depends on a Lean
+formalization of RH and GRH. That target and its dependency were removed from `main` so that the
+core builds on Mathlib alone. The release snapshot, its build instructions and its verification
+receipts remain available. [v1.1.0 snapshot](https://github.com/jkfarland-bot/FailingModel/tree/9d388846eca87266759b0864b578523f24890107) · [Verification record](verification/README.md) · [Upstream ternary Goldbach formalization](https://github.com/elliotglazer/ternary-goldbach)
 
-The following commands select the direct source build, which includes the upstream analytic and
-finite verification sources and the compact proofs of RH and GRH. The upstream build report
-records its resource requirements. The successful local verification used the cache route below
-after the direct compact RH and GRH source build exhausted WSL memory. [Upstream build report](https://github.com/elliotglazer/ternary-goldbach/blob/7effd3eb211cae9ad064daa1ce4cdd6d5db11ba9/research/2026-11-26/palomar/README.md)
-
-```
-lake exe cache get
-lake build FullTernaryIndependence
-lake env lean FullTernaryAxioms.lean
-```
-
-### Build with the published compact RH and GRH cache
-
-On Linux or WSL, the published compact RH and GRH cache matches the Lean and Mathlib pins.
-The cache restorer uses Python 3.11 or newer and verifies all 794 archives against the publisher's
-manifest before extraction. The following commands build Glazer's analytic and finite Goldbach
-sources locally and check the upstream theorem and the three FailingModel declarations in a
-fresh Lean environment. See the verification record for the scheduling used on the local WSL
-host. [Verification record](verification/README.md) · [Pinned compact source](https://github.com/leanprover-community/riemann-hypothesis/tree/1053c8dddfb0a168e8a60ac437d06f665fd012df/grh-compact) · [Cache record](https://rh-cache.taucetiproject.org/grh-lean/grh-compact/inputs/7da0596fd9865e4089432b38eb965923ea65a65d8cefd253cf24f3fb4511a026.json)
-
-```bash
-lake exe cache get Mathlib
-lake build +Failing.StandardModel:olean
-lake build @goldbach/+CompletedFiniteRows:olean
-
-packages="$PWD/.lake/packages"
-grh_repo=$(mktemp -d)
-git -C "$grh_repo" init -q
-git -C "$grh_repo" fetch --depth 1 https://github.com/leanprover-community/riemann-hypothesis.git \
-  1053c8dddfb0a168e8a60ac437d06f665fd012df
-git -C "$grh_repo" checkout --detach FETCH_HEAD
-grh="$grh_repo/grh-compact"
-mkdir -p "$grh/.lake"
-ln -s "$packages" "$grh/.lake/packages"
-(
-  cd "$grh"
-  # Use the current artifact URL with the historical cache restorer.
-  python3 -I - --jobs 2 <<'PY'
-import runpy
-
-restore = runpy.run_path("scripts/ci-cache-get.py")["main"]
-restore.__globals__["SCOPE"] = "leanprover-community/riemann-hypothesis-grh-lean/grh-compact"
-raise SystemExit(restore())
-PY
-)
-bash scripts/audit-cached-ternary.sh "$grh"
-```
-
-The logged core and closed-proof audits report only `propext`, `Classical.choice`, and
-`Quot.sound`. [Core audit](verification/core-axioms.log) · [Closed-proof audit](verification/closed-ternary-axioms.log)
+The logged core audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
+[Core audit](verification/core-axioms.log)
 
 ## Main results
 
@@ -127,7 +78,7 @@ The logged core and closed-proof audits report only `propext`, `Classical.choice
 | Two-sided independence of eventual Goldbach | `Failing.FirstOrder.eventualGoldbach_independent`, `Failing.FirstOrder.eventualGoldbach_unprovable` |
 | Two-sided independence of eventual ternary Goldbach | `Failing.FirstOrder.eventualTernaryGoldbach_independent` |
 | The standard integers model the theory and realize ternary Goldbach exactly when the natural-number statement holds | `Failing.FirstOrder.int_model_T`, `Failing.FirstOrder.int_realize_ternaryGoldbach_iff` |
-| Two-sided independence of full ternary Goldbach | `Failing.FirstOrder.ternaryGoldbach_independent` |
+| Two-sided independence of full ternary Goldbach, given the natural-number theorem | `Failing.FirstOrder.ternaryGoldbach_independent_of_nat` |
 
 ## Layout
 
@@ -159,8 +110,8 @@ theorem hold coordinatewise.
   exact cofinal prime patterns. It shows on paper that eventual binary Goldbach remains
   independent when full ternary Goldbach is added to the theory. The fixed-`k` extension prescribes
   cofinal minimum prime-sum lengths `k` and `k + 1` by parity for every `k ≥ 3`.
-- The standard-model bridge takes the natural-number theorem as an explicit input. The
-  `FullTernaryIndependence` target supplies it from the pinned upstream proof. The eventual
+- The standard-model bridge takes the natural-number theorem as an explicit input. Release
+  v1.1.0 supplied it from Glazer's upstream proof. The eventual
   ternary independence theorem uses the two local PID models.
 - For the UFD rung, Lean classifies the primes of `M` but does not prove that `M` is a UFD
   (existence of factorizations). The PID rung's `M` is proved to be a PID, so it is a UFD.
