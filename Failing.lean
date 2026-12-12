@@ -39,3 +39,4 @@ import Failing.Shadow
 import Failing.Parity.Barrier
 import Failing.Parity.Extensions
 import Failing.Parity.LiouvilleFromMoebius
+import Failing.Ford.Theorem
