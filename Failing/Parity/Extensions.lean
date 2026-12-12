@@ -347,7 +347,8 @@ theorem goldbach_parity_G2_l1 (N : ℕ) (U : ℕ → ℝ) (Q : Finset (ℕ × �
 /-! ## E. Headline theorems -/
 
 /-- The prime number theorem for the Liouville function: `L(y) = o(y)`. KNOWN (Landau:
-equivalent to PNT); not in Mathlib as of the pinned revision (Oct 2026). -/
+equivalent to PNT). Proved unconditionally as `Failing.Parity.liouvillePNT` in the `FailingPNT`
+library (Landau's step in `LiouvilleFromMoebius.lean` + `mu_pnt` from PrimeNumberTheoremAnd). -/
 def LiouvillePNT : Prop := ∀ ε > 0, ∃ y₀ : ℕ, PNTLiouville ε y₀
 
 /-- **Headline (Selberg's parity barrier).** Assume PNT for `λ`. For every `ε > 0` there is `y₀`

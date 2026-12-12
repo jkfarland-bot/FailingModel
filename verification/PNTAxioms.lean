@@ -1,0 +1,7 @@
+import FailingPNT
+
+-- Each should list only `propext`, `Classical.choice`, `Quot.sound`.
+#print axioms Failing.Parity.liouvillePNT_of_moebiusPNT
+#print axioms Failing.Parity.moebiusPNT
+#print axioms Failing.Parity.liouvillePNT
+#print axioms Failing.Parity.parity_barrier
