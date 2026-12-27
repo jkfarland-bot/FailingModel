@@ -1,0 +1,24 @@
+name: Palomar full ternary independence preflight
+run-name: Palomar preflight for ${{ github.sha }}
+
+# Advisory preflight with Palomar's own reusable verifier (not a registry submission).
+# It runs only on pushes to the review branch and on manual dispatch.
+on:
+  push:
+    branches: [claude/project-thread-h1ppub]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+      request_id: fmfullter436
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"comparator-full-ternary.json","formalization_metadata_path":"palomar/full-ternary/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'

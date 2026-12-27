@@ -30,7 +30,9 @@ Full ternary Goldbach asserts that every odd element greater than 5 is a sum of 
 primes. It is independent of the same theory. The failing PID provides the countermodel, and the
 standard integers satisfy it by Helfgott's theorem. In this repository the Lean statement
 `Failing.FirstOrder.ternaryGoldbach_independent_of_nat` takes the natural-number theorem as an
-explicit hypothesis, so the library depends on Mathlib alone.
+explicit hypothesis, so the core library depends on Mathlib alone. The separate
+`FullTernaryIndependence` library discharges that hypothesis with Elliot Glazer's registered Lean
+proof of ternary Goldbach (see below).
 
 The companion preprint has a separate [concept DOI](https://doi.org/10.5281/zenodo.24802899).
 The archived v1.0 is J. S. Farland, *Open induction with cofinal primes does not decide
@@ -41,13 +43,28 @@ Goldbach: two models, formalized in Lean* (Zenodo, 2026). [Preprint v1.0](https:
 `lake build` builds the `Failing` library. The normal CI workflow also runs
 `lake env lean Axioms.lean` for the core declarations. [Core workflow](.github/workflows/build.yml)
 
-## Full ternary Goldbach and the v1.1.0 release
+## Full ternary Goldbach independence (Palomar entry)
 
-Release v1.1.0 also built an unconditional `Failing.FirstOrder.ternaryGoldbach_independent` by
-importing Elliot Glazer's Lean formalization of ternary Goldbach, which depends on a Lean
-formalization of RH and GRH. That target and its dependency were removed from `main` so that the
-core builds on Mathlib alone. The release snapshot, its build instructions and its verification
-receipts remain available. [v1.1.0 snapshot](https://github.com/jkfarland-bot/FailingModel/tree/9d388846eca87266759b0864b578523f24890107) · [Verification record](verification/README.md) · [Upstream ternary Goldbach formalization](https://github.com/elliotglazer/ternary-goldbach)
+`Failing.FirstOrder.ternaryGoldbach_independent` proves, with no hypotheses, that the theory
+entails neither full ternary Goldbach nor its negation. The holding direction applies
+`PalomarTernaryGoldbach.ternary_goldbach`, Elliot Glazer's Lean proof of ternary Goldbach,
+registered on Palomar as PALOMAR-2026-12-19-000074. The dependency `GoldbachERH` is pinned to
+that registered commit (`bfc85f92`), which uses the same Lean 4.36.0 and Mathlib commit as this
+repository. Only the `FullTernary*` libraries import it. The core `Failing` library still imports
+Mathlib alone.
+
+- `FullTernaryIndependence.lean`: the unconditional theorem and its sound-calculus corollary.
+- `FullTernaryChallenge.lean`, `FullTernarySolution.lean`, `comparator-full-ternary.json`,
+  `palomar/full-ternary/formalization.yaml`: the Palomar packaging
+  (`PalomarFullTernary.fullTernaryIndependent`).
+- `FullTernaryAxioms.lean`: prints the axioms.
+
+Build: `lake exe cache get`, then `lake build FullTernarySolution FullTernaryChallenge`, then
+`lake env lean FullTernaryAxioms.lean`.
+
+Release v1.1.0 built the same theorem on an earlier, much larger version of Glazer's proof (with
+the compact RH and GRH library). That snapshot and its verification receipts remain available.
+[v1.1.0 snapshot](https://github.com/jkfarland-bot/FailingModel/tree/9d388846eca87266759b0864b578523f24890107) · [Verification record](verification/README.md) · [Upstream ternary Goldbach formalization](https://github.com/elliotglazer/ternary-goldbach)
 
 The logged core audit reports only `propext`, `Classical.choice`, and `Quot.sound`.
 [Core audit](verification/core-axioms.log)
@@ -79,6 +96,7 @@ The logged core audit reports only `propext`, `Classical.choice`, and `Quot.soun
 | Two-sided independence of eventual ternary Goldbach | `Failing.FirstOrder.eventualTernaryGoldbach_independent` |
 | The standard integers model the theory and realize ternary Goldbach exactly when the natural-number statement holds | `Failing.FirstOrder.int_model_T`, `Failing.FirstOrder.int_realize_ternaryGoldbach_iff` |
 | Two-sided independence of full ternary Goldbach, given the natural-number theorem | `Failing.FirstOrder.ternaryGoldbach_independent_of_nat` |
+| Two-sided independence of full ternary Goldbach, unconditional (uses PALOMAR-2026-12-19-000074) | `Failing.FirstOrder.ternaryGoldbach_independent` |
 
 ## Layout
 
