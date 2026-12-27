@@ -1,6 +1,10 @@
-import Failing.Shep.Syntax
-import Mathlib.ModelTheory.Algebra.Field.Basic
-import Mathlib.ModelTheory.Satisfiability
+module
+
+public import Failing.Shep.Syntax
+public import Mathlib.ModelTheory.Algebra.Field.Basic
+public import Mathlib.ModelTheory.Satisfiability
+
+@[expose] public section
 
 /-!
 # First-order Goldbach sentences for the PID model
@@ -38,8 +42,8 @@ local instance {α : Type} : Add (Lor.Term α) :=
 local instance {α : Type} : Mul (Lor.Term α) :=
   ⟨Functions.apply₂ (L := Lor) (.inl Ring.mulFunc)⟩
 
-private def two : Lor.Term α := 1 + 1
-private def five : Lor.Term α := two + two + 1
+def two : Lor.Term α := 1 + 1
+def five : Lor.Term α := two + two + 1
 
 variable {R : Type*} [Ring R] [LE R]
 
@@ -53,7 +57,7 @@ variable {R : Type*} [Ring R] [LE R]
 /-! ### Divisibility and primes -/
 
 /-- Keep the old variable indices when adding one bound variable. -/
-private def liftTerm {n : ℕ} (t : Lor.Term (α ⊕ Fin n)) : Lor.Term (α ⊕ Fin (n + 1)) :=
+def liftTerm {n : ℕ} (t : Lor.Term (α ⊕ Fin n)) : Lor.Term (α ⊕ Fin (n + 1)) :=
   t.relabel (Sum.map id Fin.castSucc)
 
 @[local simp] private theorem realize_liftTerm {n : ℕ} {t : Lor.Term (α ⊕ Fin n)}
@@ -73,7 +77,7 @@ def divides {n : ℕ} (a b : Lor.Term (α ⊕ Fin n)) : Lor.BoundedFormula α n 
     (divides a b).Realize v xs ↔ a.realize (Sum.elim v xs) ∣ b.realize (Sum.elim v xs) := by
   simp [divides, dvd_def]
 
-private def primeFormula {n : ℕ} (p : Lor.Term (α ⊕ Fin n)) : Lor.BoundedFormula α n :=
+def primeFormula {n : ℕ} (p : Lor.Term (α ⊕ Fin n)) : Lor.BoundedFormula α n :=
   let q := liftTerm (liftTerm p)
   let a : Lor.Term (α ⊕ Fin (n + 2)) := &((Fin.last n).castSucc)
   let b : Lor.Term (α ⊕ Fin (n + 2)) := &(Fin.last (n + 1))
@@ -120,7 +124,7 @@ def eventualGoldbach : Lor.Sentence :=
   ∃' ∀' (((&0).lt &1 ⊓ divides two &1) ⟹
     (∃' ∃' (positivePrimeFormula &2 ⊓ positivePrimeFormula &3 ⊓ (&1 =' (&2 + &3)))))
 
-private def oddFormula {n : ℕ} (t : Lor.Term (α ⊕ Fin n)) : Lor.BoundedFormula α n :=
+def oddFormula {n : ℕ} (t : Lor.Term (α ⊕ Fin n)) : Lor.BoundedFormula α n :=
   ∃' (liftTerm t =' (two * &(Fin.last n) + 1))
 
 @[local simp] private theorem realize_oddFormula {n : ℕ} {t : Lor.Term (α ⊕ Fin n)}
@@ -183,21 +187,21 @@ end Realization
 
 /-! ### Discretely ordered rings and open induction -/
 
-private def ringInclusion : Language.ring →ᴸ Lor := LHom.sumInl
+def ringInclusion : Language.ring →ᴸ Lor := LHom.sumInl
 
 /-- The commutative ring axioms, taken from the ring part of Mathlib's field axioms. -/
 def commRingTheory : Lor.Theory :=
   {φ | ∃ a : Field.FieldAxiom, a ≠ .existsInv ∧ φ = ringInclusion.onSentence a.toSentence}
 
-private def addOrderAxiom : Lor.Sentence :=
+def addOrderAxiom : Lor.Sentence :=
   ∀' ∀' ∀' ((&0).le &1 ⟹ Term.le (&0 + &2) (&1 + &2))
 
-private def mulOrderAxiom : Lor.Sentence :=
+def mulOrderAxiom : Lor.Sentence :=
   ∀' ∀' (((0 : Lor.Term _).lt &0 ⊓ (0 : Lor.Term _).lt &1) ⟹ (0 : Lor.Term _).lt (&0 * &1))
 
-private def zeroLtOneAxiom : Lor.Sentence := (0 : Lor.Term _).lt 1
+def zeroLtOneAxiom : Lor.Sentence := (0 : Lor.Term _).lt 1
 
-private def discretenessAxiom : Lor.Sentence :=
+def discretenessAxiom : Lor.Sentence :=
   ∀' ∼((0 : Lor.Term _).lt &0 ⊓ (&0).lt 1)
 
 /-- The first-order axioms of discretely ordered commutative rings. -/
@@ -206,7 +210,7 @@ def discreteOrderedRingTheory : Lor.Theory :=
     {addOrderAxiom, mulOrderAxiom, zeroLtOneAxiom, discretenessAxiom}
 
 /-- Universally bind just the distinguished variable `none` of an open formula. -/
-private def bindInductionVar (φ : Lor.Formula (Option α)) : Lor.Formula α :=
+def bindInductionVar (φ : Lor.Formula (Option α)) : Lor.Formula α :=
   (φ.relabel (fun | none => Sum.inr () | some a => Sum.inl a)).iAlls Unit
 
 @[local simp] private theorem realize_bindInductionVar {φ : Lor.Formula (Option α)} {v : α → R} :
@@ -227,7 +231,7 @@ private def bindInductionVar (φ : Lor.Formula (Option α)) : Lor.Formula α :=
     Formula.Realize (φ.subst f) v ↔ φ.Realize (fun i => (f i).realize v) :=
   BoundedFormula.realize_subst
 
-private def nonnegative : Lor.Formula (Option α) :=
+def nonnegative : Lor.Formula (Option α) :=
   (leSymb : Lor.Relations 2).formula₂ 0 (Term.var none)
 
 @[local simp] private theorem realize_nonnegative {v : Option α → R} :

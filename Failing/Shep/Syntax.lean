@@ -1,8 +1,12 @@
-import Failing.Shep.PidIOpen
-import Failing.Shep.UfdIOpen
-import Mathlib.ModelTheory.Algebra.Ring.Basic
-import Mathlib.ModelTheory.Order
-import Mathlib.ModelTheory.Complexity
+module
+
+public import Failing.Shep.PidIOpen
+public import Failing.Shep.UfdIOpen
+public import Mathlib.ModelTheory.Algebra.Ring.Basic
+public import Mathlib.ModelTheory.Order
+public import Mathlib.ModelTheory.Complexity
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

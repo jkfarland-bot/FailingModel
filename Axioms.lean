@@ -1,4 +1,6 @@
-import Failing
+module
+
+public import Failing
 
 /-! Prints the axioms of the main results. Each should list only `propext`, `Classical.choice`
 and `Quot.sound`. Run with `lake env lean Axioms.lean`. -/

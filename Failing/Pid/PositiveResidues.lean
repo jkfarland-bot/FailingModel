@@ -1,6 +1,10 @@
-import Failing.Pid.NoSumD
-import Failing.Pid.PositiveLift
-import Failing.Pid.Split
+module
+
+public import Failing.Pid.NoSumD
+public import Failing.Pid.PositiveLift
+public import Failing.Pid.Split
+
+@[expose] public section
 
 /-!
 # Residues for the model with eventual Goldbach
@@ -161,6 +165,7 @@ private def positiveDecision (ℓ : Nat.Primes) : Dec (ℓ : ℕ) :=
   else ⟨0, (base_point ℓ).some⟩
 
 /-- The p-adic maps used for the positive Goldbach model. -/
+@[no_expose]
 def positiveEv (ℓ : Nat.Primes) : D →+* ℚ_[ℓ] := positiveTau (positiveDecision ℓ)
 
 private lemma large_prime_unit {x : D} {i : ℕ} (hi : entry i = (x : ℝ*))

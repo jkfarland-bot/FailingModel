@@ -1,4 +1,8 @@
-import Failing.Pid.Points
+module
+
+public import Failing.Pid.Points
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

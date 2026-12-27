@@ -1,5 +1,9 @@
-import Failing.Pid.ModelR
-import Failing.Construct
+module
+
+public import Failing.Pid.ModelR
+public import Failing.Construct
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

@@ -1,6 +1,10 @@
-import Failing.Pid.Nagata
-import Failing.Pid.Order
-import Failing.Skel.Chain
+module
+
+public import Failing.Pid.Nagata
+public import Failing.Pid.Order
+public import Failing.Skel.Chain
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

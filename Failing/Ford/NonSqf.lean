@@ -1,4 +1,8 @@
-import Failing.Ford.LambdaK
+module
+
+public import Failing.Ford.LambdaK
+
+@[expose] public section
 
 /-!
 # The `Λ_k`-mass of non-squarefree integers

@@ -1,4 +1,8 @@
-import Failing.Skel.Hyper
+module
+
+public import Failing.Skel.Hyper
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

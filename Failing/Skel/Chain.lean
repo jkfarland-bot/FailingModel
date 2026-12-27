@@ -1,4 +1,10 @@
-import Failing.Skel.Step
+module
+
+public import Mathlib.RingTheory.Algebraic.Cardinality
+
+public import Failing.Skel.Step
+
+@[expose] public section
 
 /-!
 # Wilkie's chain inside `ℝ*`

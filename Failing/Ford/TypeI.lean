@@ -1,4 +1,8 @@
-import Failing.Ford.NonSqf
+module
+
+public import Failing.Ford.NonSqf
+
+@[expose] public section
 
 /-!
 # Type I sums by partial summation

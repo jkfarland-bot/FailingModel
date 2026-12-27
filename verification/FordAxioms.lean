@@ -1,4 +1,8 @@
-import FailingPNT
+module
+
+public import FailingPNT
+
+@[expose] public section
 open Failing.Ford
 #print axioms ford_positive
 #print axioms transfer

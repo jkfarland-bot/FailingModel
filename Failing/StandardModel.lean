@@ -1,4 +1,8 @@
-import Failing.Positive
+module
+
+public import Failing.Positive
+
+@[expose] public section
 
 /-!
 # Ternary Goldbach in the standard model

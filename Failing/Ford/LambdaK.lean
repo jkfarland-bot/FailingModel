@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 # The generalised von Mangoldt functions `Λ_k = μ ∗ log^k`
