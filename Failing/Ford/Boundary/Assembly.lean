@@ -70,12 +70,14 @@ def NonSqfResidual (θ : ℝ) : Prop :=
   Tendsto (fun x : ℕ => (∑ n ∈ (Ioc 0 x).filter (fun n => ¬ Squarefree n), |LamV θ n|) / x)
     atTop (𝓝 0)
 
-/-- **Theorem B at `k = 1`, given the residual.** -/
-theorem ford_boundary_k1_of_residual (c : ℕ → ℝ) (hc : ∀ n, |c n| ≤ 1) (ν : ℝ) (hν0 : 0 < ν)
-    (hν1 : ν < 1) (hR : LevelR c ν) (hH : HooleyH c (1 - ν)) (hN : NonSqfResidual ν) :
+/-- **Theorem B at `k = 1`, given the residual**, under the weak forms of `R(ν)` and `H(1 - ν)`:
+both level sums need only be `o(x / log x)`. -/
+theorem ford_boundary_k1_weak_of_residual (c : ℕ → ℝ) (hc : ∀ n, |c n| ≤ 1) (ν : ℝ) (hν0 : 0 < ν)
+    (hν1 : ν < 1) (hR : LevelW c ν) (hH : LevelW (gmu c) (1 - ν)) (hN : NonSqfResidual ν) :
     Tendsto (fun x : ℕ => (∑ n ∈ Ioc 0 x, c n * Λ n) / x) atTop (𝓝 0) := by
-  have hA := typeIVar_tendsto c hc ν hν0 hν1.le hR
-  have hB := typeIVar_tendsto (gmu c) (abs_gmu_le c hc) (1 - ν) (by linarith) (by linarith) hH
+  have hA := typeIVar_tendsto_of_levelW c hc ν hν0 hν1.le hR
+  have hB := typeIVar_tendsto_of_levelW (gmu c) (abs_gmu_le c hc) (1 - ν) (by linarith)
+    (by linarith) hH
   set E : ℕ → ℝ := fun n => if Squarefree n then 0 else c n * (LamV ν n - Λ n)
   have hE : Tendsto (fun x : ℕ => (∑ n ∈ Ioc 0 x, E n) / x) atTop (𝓝 0) := by
     have hsum := hN.add nonsqf_vonMangoldt_tendsto
@@ -101,6 +103,13 @@ theorem ford_boundary_k1_of_residual (c : ℕ → ℝ) (hc : ∀ n, |c n| ≤ 1)
   congr 1
   refine sum_congr rfl fun n _ => ?_
   rw [boundary_pointwise c ν n]
+
+/-- **Theorem B at `k = 1`, given the residual.** -/
+theorem ford_boundary_k1_of_residual (c : ℕ → ℝ) (hc : ∀ n, |c n| ≤ 1) (ν : ℝ) (hν0 : 0 < ν)
+    (hν1 : ν < 1) (hR : LevelR c ν) (hH : HooleyH c (1 - ν)) (hN : NonSqfResidual ν) :
+    Tendsto (fun x : ℕ => (∑ n ∈ Ioc 0 x, c n * Λ n) / x) atTop (𝓝 0) :=
+  ford_boundary_k1_weak_of_residual c hc ν hν0 hν1 (levelW_of_levelR c ν hR)
+    (levelW_of_levelR (gmu c) (1 - ν) hH) hN
 
 end
 

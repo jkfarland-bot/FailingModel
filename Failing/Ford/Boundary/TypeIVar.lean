@@ -195,29 +195,50 @@ theorem tendsto_rpow_neg_nat {θ : ℝ} (hθ : 0 < θ) :
     Tendsto (fun t : ℕ => (t : ℝ) ^ (-θ)) atTop (𝓝 0) :=
   (tendsto_rpow_neg_atTop hθ).comp tendsto_natCast_atTop_atTop
 
-/-- **Type I sums at a variable level are `o(x)`.** -/
-theorem typeIVar_tendsto (g : ℕ → ℝ) (hg : ∀ n, |g n| ≤ 1) (θ : ℝ) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
-    (hL : LevelR g θ) :
+/-- The weak level condition `∑_{d ≤ t^θ} |∑_{n ≤ t, d ∣ n} g(n)| = o(t / log t)`. This is all that the
+`k = 1` argument uses; `LevelR g θ` gives it with room to spare. -/
+def LevelW (g : ℕ → ℝ) (θ : ℝ) : Prop :=
+  Tendsto (fun t : ℕ => Real.log t / t * ∑ d ∈ Ioc 0 ⌊(t : ℝ) ^ θ⌋₊, |Hs g d t|) atTop (𝓝 0)
+
+theorem levelW_of_levelR (g : ℕ → ℝ) (θ : ℝ) (hL : LevelR g θ) : LevelW g θ := by
+  obtain ⟨C, t0, h⟩ := hL 2
+  refine squeeze_zero' (Eventually.of_forall fun t => mul_nonneg
+    (div_nonneg (Real.log_natCast_nonneg t) (Nat.cast_nonneg t))
+    (sum_nonneg fun _ _ => abs_nonneg _)) ?_ (tendsto_const_div_log_nat C)
+  filter_upwards [eventually_ge_atTop (max t0 2)] with t ht
+  have ht0 : t0 ≤ t := le_of_max_le_left ht
+  have ht2 : 2 ≤ t := le_of_max_le_right ht
+  have htr : (0 : ℝ) < t := by exact_mod_cast (show 0 < t by omega)
+  have hlog : 0 < Real.log t := Real.log_pos (by exact_mod_cast (show 1 < t by omega))
+  calc Real.log t / t * ∑ d ∈ Ioc 0 ⌊(t : ℝ) ^ θ⌋₊, |Hs g d t|
+      ≤ Real.log t / t * (C * t / Real.log t ^ 2) := by
+        gcongr; exact h t ht0
+    _ = C / Real.log t := by field_simp
+
+/-- **Type I sums at a variable level are `o(x)`**, under the weak level condition. -/
+theorem typeIVar_tendsto_of_levelW (g : ℕ → ℝ) (hg : ∀ n, |g n| ≤ 1) (θ : ℝ) (hθ0 : 0 < θ)
+    (hθ1 : θ ≤ 1) (hL : LevelW g θ) :
     Tendsto (fun x : ℕ => (∑ n ∈ Ioc 0 x, g n * LamV θ n) / x) atTop (𝓝 0) := by
-  obtain ⟨C1, t1, h1⟩ := hL 1
-  obtain ⟨C2, t2, h2⟩ := hL 2
+  set S : ℕ → ℝ := fun t => ∑ d ∈ Ioc 0 ⌊(t : ℝ) ^ θ⌋₊, |Hs g d t| with hS
+  set w : ℕ → ℝ := fun t => Real.log t / t * S t with hw
+  have hw0 : Tendsto w atTop (𝓝 0) := hL
   set u : ℕ → ℝ := fun t => θ / t * ∑ d ∈ Ioc 0 (⌊(t : ℝ) ^ θ⌋₊ + 1), |Hs g d t| with hu
   have hu0 : ∀ t, 0 ≤ u t := fun t =>
     mul_nonneg (div_nonneg hθ0.le (Nat.cast_nonneg t)) (sum_nonneg fun _ _ => abs_nonneg _)
-  -- `u t → 0`
   have hut : Tendsto u atTop (𝓝 0) := by
-    have hlim : Tendsto (fun t : ℕ => θ * (C1 / Real.log t) + θ * (t : ℝ) ^ (-θ)) atTop (𝓝 0) := by
-      have := ((tendsto_const_div_log_nat C1).const_mul θ).add
-        ((tendsto_rpow_neg_nat hθ0).const_mul θ)
+    have hlim : Tendsto (fun t : ℕ => θ * w t + θ * (t : ℝ) ^ (-θ)) atTop (𝓝 0) := by
+      have := (hw0.const_mul θ).add ((tendsto_rpow_neg_nat hθ0).const_mul θ)
       simpa using this
     refine squeeze_zero' (Eventually.of_forall hu0) ?_ hlim
-    filter_upwards [eventually_ge_atTop (max t1 2)] with t ht
-    have ht1 : t1 ≤ t := le_of_max_le_left ht
-    have ht2 : 2 ≤ t := le_of_max_le_right ht
+    filter_upwards [eventually_ge_atTop 3] with t ht
     have htr : (0 : ℝ) < t := by exact_mod_cast (show 0 < t by omega)
-    have hlog : 0 < Real.log t := Real.log_pos (by exact_mod_cast (show 1 < t by omega))
+    have hlog1 : 1 ≤ Real.log t := by
+      rw [Real.le_log_iff_exp_le htr]
+      have : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+      have h3 : (3 : ℝ) ≤ t := by exact_mod_cast ht
+      linarith
     set N := ⌊(t : ℝ) ^ θ⌋₊
-    have hsplit : ∑ d ∈ Ioc 0 (N + 1), |Hs g d t| = ∑ d ∈ Ioc 0 N, |Hs g d t| + |Hs g (N + 1) t| :=
+    have hsplit : ∑ d ∈ Ioc 0 (N + 1), |Hs g d t| = S t + |Hs g (N + 1) t| :=
       sum_Ioc_succ_top (Nat.zero_le _) _
     have hlast : |Hs g (N + 1) t| ≤ (t : ℝ) * (t : ℝ) ^ (-θ) := by
       refine (abs_Hs_le g hg (N + 1) t).trans ?_
@@ -226,38 +247,38 @@ theorem typeIVar_tendsto (g : ℕ → ℝ) (hg : ∀ n, |g n| ≤ 1) (θ : ℝ) 
       calc ((t / (N + 1) : ℕ) : ℝ) ≤ (t : ℝ) / (N + 1 : ℕ) := Nat.cast_div_le
         _ ≤ (t : ℝ) / (t : ℝ) ^ θ := div_le_div_of_nonneg_left htr.le hpos hN.le
         _ = (t : ℝ) * (t : ℝ) ^ (-θ) := by rw [Real.rpow_neg htr.le, div_eq_mul_inv]
-    have hmain := h1 t ht1
-    simp only [pow_one] at hmain
+    have hS0 : 0 ≤ S t := sum_nonneg fun _ _ => abs_nonneg _
+    have hSw : S t / t ≤ w t := by
+      simp only [hw]
+      rw [div_mul_eq_mul_div, le_div_iff₀ htr, div_mul_cancel₀ _ htr.ne']
+      nlinarith
     show θ / t * ∑ d ∈ Ioc 0 (N + 1), |Hs g d t| ≤ _
     rw [hsplit]
-    calc θ / t * (∑ d ∈ Ioc 0 N, |Hs g d t| + |Hs g (N + 1) t|)
-        ≤ θ / t * (C1 * t / Real.log t + (t : ℝ) * (t : ℝ) ^ (-θ)) := by
+    calc θ / t * (S t + |Hs g (N + 1) t|) ≤ θ / t * (S t + (t : ℝ) * (t : ℝ) ^ (-θ)) := by
           gcongr
-      _ = θ * (C1 / Real.log t) + θ * (t : ℝ) ^ (-θ) := by field_simp
+      _ = θ * (S t / t) + θ * (t : ℝ) ^ (-θ) := by field_simp
+      _ ≤ θ * w t + θ * (t : ℝ) ^ (-θ) := by gcongr
   have hces := hut.cesaro
-  -- the first term
-  have hfirst : Tendsto (fun x : ℕ => θ * (C2 / Real.log x)) atTop (𝓝 0) := by
-    simpa using (tendsto_const_div_log_nat C2).const_mul θ
-  have hlim := hfirst.add hces
-  rw [add_zero] at hlim
+  have hlim := (hw0.const_mul θ).add hces
+  rw [mul_zero, add_zero] at hlim
   refine squeeze_zero_norm' ?_ hlim
-  filter_upwards [eventually_ge_atTop (max t2 2)] with x hx
-  have hx2 : t2 ≤ x := le_of_max_le_left hx
-  have hx1 : 2 ≤ x := le_of_max_le_right hx
-  have hxr : (0 : ℝ) < x := by exact_mod_cast (show 0 < x by omega)
-  have hlog : 0 < Real.log x := Real.log_pos (by exact_mod_cast (show 1 < x by omega))
+  filter_upwards [eventually_ge_atTop 1] with x hx
+  have hxr : (0 : ℝ) < x := by exact_mod_cast hx
   have hb := typeIVar_bound g θ hθ0.le hθ1 x
-  have hb2 := h2 x hx2
   have hsub : ∑ t ∈ Ico 1 x, u t ≤ ∑ t ∈ range x, u t := by
     refine sum_le_sum_of_subset_of_nonneg ?_ fun t _ _ => hu0 t
     intro t ht; simp only [mem_Ico, mem_range] at ht ⊢; exact ht.2
   rw [Real.norm_eq_abs, abs_div, abs_of_pos hxr, div_le_iff₀ hxr]
-  calc |∑ n ∈ Ioc 0 x, g n * LamV θ n|
-      ≤ θ * Real.log x * ∑ d ∈ Ioc 0 ⌊(x : ℝ) ^ θ⌋₊, |Hs g d x| + ∑ t ∈ Ico 1 x, u t := hb
-    _ ≤ θ * Real.log x * (C2 * x / Real.log x ^ 2) + ∑ t ∈ range x, u t := by
-        gcongr
-    _ = (θ * (C2 / Real.log x) + (x : ℝ)⁻¹ * ∑ t ∈ range x, u t) * x := by
-        field_simp
+  calc |∑ n ∈ Ioc 0 x, g n * LamV θ n| ≤ θ * Real.log x * S x + ∑ t ∈ Ico 1 x, u t := hb
+    _ ≤ θ * Real.log x * S x + ∑ t ∈ range x, u t := by gcongr
+    _ = (θ * w x + (x : ℝ)⁻¹ * ∑ t ∈ range x, u t) * x := by
+        simp only [hw]; field_simp
+
+/-- **Type I sums at a variable level are `o(x)`** under `R(θ)`. -/
+theorem typeIVar_tendsto (g : ℕ → ℝ) (hg : ∀ n, |g n| ≤ 1) (θ : ℝ) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
+    (hL : LevelR g θ) :
+    Tendsto (fun x : ℕ => (∑ n ∈ Ioc 0 x, g n * LamV θ n) / x) atTop (𝓝 0) :=
+  typeIVar_tendsto_of_levelW g hg θ hθ0 hθ1 (levelW_of_levelR g θ hL)
 
 end
 
