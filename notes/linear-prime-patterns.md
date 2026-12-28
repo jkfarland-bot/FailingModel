@@ -112,12 +112,11 @@ In $\mathbb Z$, three-term progressions of primes were known long before Green�
   cofinally many primes lie in the class $c$ modulo $a$. Lean shows $T$ does not refute it
   (theorem 2), and that $T$ proves it for $a=1$ and for $a=2$ with $c$ odd
   (`linearPattern_shift_provable`, `linearPattern_odd_provable`). Argument 3 needs two distinct
-  forms, so it says nothing here. Whether $T$ proves it for $a\ge3$ is open. Disproving it needs a
-  model of $T$ whose large primes all avoid one class modulo $a$. Proving it by Euclid's argument
-  needs a product of all primes below a nonstandard bound, which open induction does not supply.
+  forms, so it says nothing here. Whether $T$ proves it for $a\ge3$ is open; see the next section.
 - **Nonlinear forms** (Bunyakovsky's conjecture, for example $x^2+1$). Refutation by a fixed prime
   carries over unchanged, because $f(x)\equiv f(r)\pmod\ell$ for an integer polynomial $f$. The
-  holding side would need $f(t)$ to stay prime in the tower, which has not been tried.
+  holding side would need $f(t)$ to stay prime in the tower, which has not been tried. For open
+  induction alone, Macintyre and Marker's model of Schinzel's hypothesis covers it.
 - **Patterns with several free variables or with parameters.** Binary Goldbach has the shape
   $\forall N\,\exists p\,\exists q$. It is not one of the sentences above, and the repository
   treats it separately.
@@ -125,17 +124,68 @@ In $\mathbb Z$, three-term progressions of primes were known long before Green�
   completions for shift patterns. Their analogues for linear forms and progressions are not
   formalized and have not been written out.
 
+## Dirichlet's theorem over $T$: what is known and what a countermodel needs
+
+**Prior art.** Macintyre and Marker (*Primes and their residue rings in models of open induction*,
+Ann. Pure Appl. Logic, 1989, Zbl 0675.03040) build models of open induction in which all infinite
+primes are congruent to $1$ modulo $4$, and others in which all are congruent to $3$ modulo $4$.
+The same review lists models where Schinzel's hypothesis holds and models where every infinite even
+element is a sum of two primes. If those models have cofinal primes, open induction with prime
+cofinality does not prove Dirichlet's theorem for either class modulo $4$. The paper itself was not
+readable here, so it is not checked whether their primes are cofinal or whether their models are
+Bézout domains with the prime-divisor property, that is, models of $T$. Over $T$ the question stays
+open.
+
+**A reformulation.** Let $M$ be a PID model of $T$, so that every nonzero element is $\pm1$ times a
+finite product of primes. Write $\chi$ for the nontrivial character modulo $3$. For $x\in M$ not
+divisible by $3$, the residue of $x$ modulo $3$ is $\pm1$. The following are equivalent:
+
+1. every positive nonstandard prime of $M$ is congruent to $1$ modulo $3$;
+2. for every nonzero $x\in M$ not divisible by $3$,
+   $x\equiv\operatorname{sign}(x)\prod_{\ell}\chi(\ell)^{v_\ell(x)}\pmod 3$, where the product
+   runs over the standard primes $\ell\ne3$ and $v_\ell$ is the $\ell$-adic valuation.
+
+For $M=\mathbb Z$, condition 2 is unique factorization. In a residue model on the Bézout tower,
+condition 2 is a condition on the $\ell$-adic residue maps and the order together, an analogue for
+the character modulo $3$ of the product formula. Under 1, every class $c\not\equiv1\pmod 3$ has no
+prime above $\omega$, so Dirichlet's theorem for $3x+2$ fails.
+
+**Why the existing models do not settle it.** In the residue models used here, every splitting
+generator $t$ gives the primes $t-q$ for every rational $q$, and the residues of $t$ at all
+standard primes are fixed at its stage. The normalized prime from $t-q$ then has residue
+$(\beta_3-q)\prod_{\ell\ne3}\chi(\ell)^{-v_\ell}$ modulo $3$, where $\beta_3$ is the residue of $t$
+and the valuations come from the other residues. The construction controls these only one prime
+at a time. Forcing condition 2 by choosing fresh primes in a prescribed class needs, for each
+prime of the tower, infinitely many fresh primes in that class at which it has a point. That is a
+Chebotarev-type statement for finitely generated $\mathbb Z$-algebras, and it is not available in
+Lean.
+
+**A route that avoids residue bookkeeping.** A positive element $a^2+ab+b^2$ with $3\nmid a^2+ab+b^2$ is congruent to $1$
+modulo $3$, since $a^2+ab+b^2\equiv(a-b)^2\pmod3$. Likewise an odd sum of two squares is
+congruent to $1$ modulo $4$. So a model of $T$ in which every nonstandard prime is represented by
+$x^2+xy+y^2$ (respectively $x^2+y^2$) refutes Dirichlet's theorem for $3x+2$ (respectively
+$4x+3$). Otero (*Quadratic forms in normal open induction*, J. Symbolic Logic 58, 1993) shows
+that, outside trivial cases, an element of a model of normal open induction becomes represented
+by $x^2+by^2$ in some extension that is again a model. The open step is to keep $T$ (Bézout and
+prime divisors) in a chain of such extensions while the new primes of each step are also made
+representable.
+
 ## Prior art
 
-As far as these searches reached, nothing here appears in print beyond the shift-pattern case.
+As far as these searches reached, nothing here appears in print over $T$ beyond the shift-pattern
+case. Over open induction alone, Macintyre and Marker already give models in which admissible
+families hold (Schinzel's hypothesis) and models in which one class modulo $4$ has no infinite
+prime.
 
 - The repository note [cofinal prime patterns](cofinal-prime-patterns.md) (v1.1.0) proves on
   paper the refutation of inadmissible shift patterns and exact spectra for admissible families.
 - Glivická, Sgallová and Šaroch (arXiv 2204.06866) prescribe cofinal shift tuples in PID subrings of
   $\mathbb Q[x]$, outside open induction in the ring language.
 - Berarducci and Otero attribute open-induction models with cofinal twin primes to Moniri.
-- Searches for Sophie Germain primes, Dirichlet's theorem and progressions of primes with variable
-  difference over open induction found nothing. Hetzl and Weiser (arXiv 2509.05653) study open
+- Macintyre and Marker (1989) have models of open induction whose infinite primes all lie in one
+  class modulo $4$, and models where Schinzel's hypothesis holds (see the previous section).
+- Searches for Sophie Germain primes and progressions of primes with variable difference over open
+  induction found nothing. Hetzl and Weiser (arXiv 2509.05653) study open
   induction without primes.
 
 The texts of Macintyre–Marker and of Smith were not reachable here, so a result of this kind there

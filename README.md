@@ -163,7 +163,9 @@ theorem hold coordinatewise.
   progressions of primes ([linear-pattern note](notes/linear-prime-patterns.md)). The exact
   spectra and the continuum of completions remain on paper. One case is open: a single form
   `a x + c` with `a ≥ 3` and `gcd(a, c) = 1` (Dirichlet's theorem over the theory), which Lean
-  shows the theory does not refute.
+  shows the theory does not refute. Macintyre and Marker have models of open induction alone whose
+  infinite primes all lie in one class modulo 4; the note records what a countermodel of the full
+  theory needs.
 - The [ternary model proof](notes/ternary-with-binary-failures.md) constructs a countable
   open-induction PID satisfying full ternary Goldbach with cofinal binary failures and prescribed
   exact cofinal prime patterns. It shows on paper that eventual binary Goldbach remains
