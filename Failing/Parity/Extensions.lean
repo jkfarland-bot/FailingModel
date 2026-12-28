@@ -5,7 +5,7 @@ public import Failing.Parity.Barrier
 @[expose] public section
 
 /-!
-# Parity barrier, round 2: sanity lemmas, completely multiplicative twists, G1, headlines
+# Parity barrier extensions: sanity lemmas, completely multiplicative twists, the mod-3 twist g₁, headlines
 
 * §A  hypothesis-consistency / non-triviality: the Selberg input is informative (it certifies the
   total mass to relative error `ε`), it is *not* trivially satisfied by the zero weight when
@@ -33,7 +33,7 @@ theorem one_mem_divQ {D : ℕ} (hD : 1 ≤ D) : ((1 : ℕ), (0 : ℕ)) ∈ divQ 
   simp [divQ, hD]
 
 /-- **The Selberg input is informative.** For `D ≥ 1` every consistent weight has total mass
-at least `(1 - ε) X`: the same data that cannot certify a single prime certifies the mass. -/
+at least `(1 - ε) X`, while no positive lower bound for the primes follows. -/
 theorem selbergInput_mass_lowerBound (X D : ℕ) (ε : ℝ) (hD : 1 ≤ D) :
     (selbergInput X D ε).LowerBound (fun a => ∑ n ∈ Icc 1 X, a n) ((1 - ε) * X) := by
   rintro a ⟨-, -, -, hadm⟩
@@ -157,7 +157,7 @@ theorem h3_three : h3 3 = 1 := by
   unfold h3
   rw [Nat.Prime.factorization_self Nat.prime_three]; norm_num [chi3]
 
-/-- **The G1 fake** `g₁ = λ · χ₃(3-free part)` (f1_push/FRAME.md, gate G1). -/
+/-- **The twisted weight** `g₁ = λ · χ₃(3-free part)`. -/
 def g1 (n : ℕ) : ℝ := lam n * h3 n
 
 theorem g1_mul (m n : ℕ) : g1 (m * n) = g1 m * g1 n := by
