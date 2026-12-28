@@ -8,7 +8,7 @@ and the outcome of a search for a sequence that meets both hypotheses unconditio
 
 Grades: PROVED (Lean, standard axioms), KNOWN (cited), DESK (on paper only).
 
-## 1. Theorem B at `k = 1` (PROVED, modulo the non-squarefree residual)
+## 1. Theorem B at `k = 1` (PROVED, on two classical inputs)
 
 Files: `Failing/Ford/Boundary/Identity.lean`, `TypeIVar.lean`, `Assembly.lean`.
 
@@ -28,7 +28,7 @@ Files: `Failing/Ford/Boundary/Identity.lean`, `TypeIVar.lean`, `Assembly.lean`.
 sums, not Ford's `x / log^B x` for every `B`. This sets the bar for the search in Section 3.
 
 `NonSqfResidual θ` says `Σ_{n ≤ x, n not squarefree} |Λ_V(θ)(n)| = o(x)`. It does not involve `c`.
-Its proof (Lemma N of Part III) needs two published inputs, to be stated as named hypotheses:
+Its proof (Lemma N of Part III) needs two published inputs, stated as named hypotheses:
 Dress–Iwaniec–Tenenbaum (1983), `Σ_{d1, d2 ≤ y} μ(d1)μ(d2)/[d1, d2] = O(1)`, and the
 divisor-window theorem (Tenenbaum 1984; Ford, Annals 2008): the integers with a divisor in
 `(y, Zy]` have density tending to 0 as `y → ∞` for fixed `Z`. Status: see Section 4.
@@ -85,6 +85,25 @@ bounded by some argument other than the ones that already count its primes.
 
 ## 4. Status of the Lean work
 
-- PROVED: Section 1 with `NonSqfResidual` as a hypothesis; Section 2 in full.
-- In progress: `NonSqfResidual θ` for `0 < θ < 1` from the two named inputs
-  (`Failing/Ford/Boundary/Residual.lean`).
+- PROVED: Section 1 in full on the two named inputs, and Section 2 in full. Audit:
+  `verification/FordBoundaryAxioms.lean` (22 declarations, standard axioms only).
+- `nonSqfResidual_of_inputs : DITBounded → DivisorWindow → 0 < θ → θ < 1 → NonSqfResidual θ`
+  (`Failing/Ford/Boundary/Residual/`). Route:
+  - `Pointwise.lean`: for non-squarefree `n`, `|Λ_V(θ)(n)| ≤ Λ(n) + |V(rad n, L)|` at either
+    admissible level `L`; with `rad n = p k`, `p ∤ k`, Abel summation gives
+    `|V(pk, L)| ≤ Σ_t w(t) |M_t(k)|`, `M_t(k) = Σ_{f | k, f ≤ t} μ(f)`, and the weights `w` sum to
+    at most `log p`, supported where `t < e^L < p (t + 1)`.
+  - `MeanSquare.lean`: `Σ_{K1 < k ≤ K2} M_t(k)^2 ≤ C₀ (K2 − K1) + t^2` from `DITBounded`.
+  - `Decomp.lean`: `n = s m` with `s > 1` squarefull, `m` squarefree, `(s, m) = 1`;
+    `rad(s)^2 ≤ s`; `Σ_{s squarefull} s^{−9/16} < ∞` via `s = c^2 a^3`; `φ(P) ≤ ηP` for some `P`.
+  - `Block.lean`, `PerPart.lean`: with `L_s(m) = min(θ log sm, log(rad(s) m) − θ log sm)`, the sum
+    `G_s(M)` over admissible `m ≤ M` satisfies `G_s(M) ≤ M √K_s` and `G_s(M) = o(M)`; the second
+    uses Cauchy–Schwarz on a low block `m ≤ δM` and on the `m` where `r'm` is coprime to `P` or
+    has a divisor in `(y, Zy]` (`DivisorWindow`, after `m ↦ r'm`); for all other `m` the window
+    forces `M_t(r'm) = 0`.
+  - `Final.lean`: `Σ_{n ≤ x, μ(n) = 0} g(n) ≤ Σ_s G_s(⌊x/s⌋)` for the excess
+    `g = max(|Λ_V| − Λ, 0)`; `K_s ≤ 32 (C₀ + 1) s^{3/4}`; finitely many `s` by the per-part limit,
+    the tail by `S₀^{−1/16}`.
+- `ford_boundary_k1_pnt` (FailingPNT): `∑_{n ≤ x} a(n) Λ(n) ~ x` on the line.
+- Not formalized: the two inputs themselves (Dress–Iwaniec–Tenenbaum 1983; the divisor-window
+  density), Theorem B for `k ≥ 2`, and the analytic half of Theorem C.

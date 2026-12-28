@@ -44,6 +44,16 @@ admissible shift patterns) were first audited at commit
 patterns in every model of the theory, linear patterns and progressions of primes. The v1.2.0 core
 audit `Axioms.lean` is unchanged, so the v1.2.0 checksums still pass. [Pattern audit](pattern-axioms.log)
 
+## After v1.2.0: Ford's boundary line and Lemma S
+
+These results are not part of the v1.2.0 release. `lake build Failing FailingPNT` completed
+successfully (18,435 jobs) and `lake env lean verification/FordBoundaryAxioms.lean` printed 22
+declarations, each depending only on `propext`, `Classical.choice`, and `Quot.sound`: Theorem B at
+`k = 1` (`ford_boundary_k1`, `ford_boundary_k1_weak`, `ford_boundary_k1_pnt`), its pieces, Lemma N
+(`nonSqfResidual_of_inputs`) and Lemma S. `DITBounded` and `DivisorWindow` are hypotheses of the
+statements, not axioms. The v1.2.0 core audit `Axioms.lean` is unchanged, so the v1.2.0 checksums
+still pass. [Ford boundary audit](ford-boundary-axioms.log)
+
 ## Previous record: FailingModel v1.1.0
 
 The successful verification ran on Ubuntu under WSL on 2026-12-04. The closed-proof audit
