@@ -22,3 +22,5 @@ jobs:
           build: true
       - name: Print axioms
         run: lake env lean Axioms.lean
+      - name: Print prime-pattern axioms
+        run: lake env lean verification/PatternAxioms.lean
