@@ -1,11 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "FailingModel: eventual binary and full ternary Goldbach independence in Lean"
+title: "FailingModel: Goldbach independence over open induction, with parity and asymptotic sieve results, in Lean"
 authors:
   - family-names: Farland
     given-names: Joseph S.
     orcid: "https://orcid.org/0009-0007-6809-804X"
-version: v1.1.0
+version: v1.2.0
+date-released: 2026-12-28
 doi: 10.5281/zenodo.24802868
 license: Apache-2.0
 repository-code: "https://github.com/jkfarland-bot/FailingModel"
@@ -15,14 +16,19 @@ keywords:
   - ternary Goldbach
   - first-order independence
   - models of arithmetic
+  - parity barrier
+  - asymptotic sieve
   - Lean 4
   - Mathlib
   - formal verification
 abstract: >-
   A Lean 4 and Mathlib formalization of Goldbach phenomena in models of open induction with
-  cofinal primes. Version 1.1.0 proves first-order independence of full ternary Goldbach using
-  the failing principal ideal domain and the standard integers, with the latter supplied by
-  Elliot Glazer's upstream closed Lean proof.
+  cofinal primes. It proves first-order independence of eventual binary, eventual ternary and full
+  ternary Goldbach; the standard-model side of full ternary Goldbach uses Elliot Glazer's Lean
+  proof, registered on Palomar as PALOMAR-2026-12-19-000074. The core library also formalizes
+  the shadow obstruction in split rings, Selberg's parity barrier for type I sieve data, and the
+  positive case of Ford's question on Bombieri's asymptotic sieve. Version 1.2.0 uses Lean 4.36.0
+  and the module system.
 preferred-citation:
   type: article
   title: "Eventual binary and full ternary Goldbach over open induction with cofinal primes: independence formalized in Lean"
@@ -32,4 +38,4 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0007-6809-804X"
   year: 2026
   doi: 10.5281/zenodo.24802899
-  notes: "Companion preprint. Zenodo concept DOI covering all versions."
+  notes: "Companion preprint, version 3.0 in three parts. Zenodo concept DOI covering all versions."

@@ -1,0 +1,10 @@
+# FailingModel v1.2.0 full ternary axiom audit
+# commit 18389f9e677ff6d21ed900fa47f1e1fe8e86f012
+# Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+# command: lake env lean FullTernaryAxioms.lean; then PalomarFullTernary.fullTernaryIndependent
+# run at 2026-12-28T06:40:24Z after "lake build FullTernarySolution FullTernaryChallenge": build completed successfully (20766 jobs), replaying the cached outputs of the clean build of 27 Dec 2026 (input hashes unchanged)
+'PalomarTernaryGoldbach.ternary_goldbach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.int_ternaryGoldbach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.ternaryGoldbach_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.ternaryGoldbach_unprovable_both_ways' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PalomarFullTernary.fullTernaryIndependent' depends on axioms: [propext, Classical.choice, Quot.sound]

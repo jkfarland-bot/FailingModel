@@ -8,6 +8,7 @@ open Failing.Parity
 #print axioms TypeIInput.barrier
 #print axioms no_data_decider
 #print axioms selberg_identity
+#print axioms fake_add_mirror
 #print axioms twist_barrier_pointwise
 #print axioms twist_barrier_l1
 #print axioms twist_world_pointwise
