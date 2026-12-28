@@ -61,4 +61,17 @@ theorem parity_barrier {ε : ℝ} (hε : 0 < ε) :
       ∀ c, (selbergInput X D ε).LowerBound (target (Icc 1 X) Nat.Prime) c → c ≤ 0 :=
   parity_barrier_headline liouvillePNT hε
 
+/-- **Selberg's parity barrier for odd `Ω`, unconditional.** The same input proves no positive
+lower bound for the number of `n ≤ X` with an odd number of prime factors counted with
+multiplicity, a set of density `1/2`; the primes are a special case. For the primes alone and a
+fixed `ε` an elementary witness also exists (`1_{[1,X]}` minus the primes, once `π(X) ≤ ε X` and
+`D ≤ ε X`); the weight `1 + λ` is needed for this larger target. -/
+theorem parity_barrier_oddOmega {ε : ℝ} (hε : 0 < ε) :
+    ∃ y₀ : ℕ, ∀ X D : ℕ, D * y₀ ≤ X →
+      ∀ c, (selbergInput X D ε).LowerBound
+        (target (Icc 1 X) (fun n => Odd (ArithmeticFunction.cardFactors n))) c → c ≤ 0 := by
+  obtain ⟨y₀, hy₀⟩ := liouvillePNT ε hε
+  exact ⟨y₀, fun X D hlev =>
+    (selberg_parity X D y₀ ε hε.le hlev hy₀ _ fun _ h _ => h).2.2.2⟩
+
 end Failing.Parity
