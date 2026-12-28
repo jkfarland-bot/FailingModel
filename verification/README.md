@@ -2,8 +2,11 @@
 
 ## FailingModel v1.2.0
 
-The audits ran in a Linux cloud container on 2026-12-28 at commit
-`18389f9e677ff6d21ed900fa47f1e1fe8e86f012` (the merge of PR 10).
+The audits ran in a Linux cloud container on 2026-12-28. The core-library audits (items 1 and 2)
+ran at commit `586767d5b38f58b0b03467246a1c46515569900f`, after the review corrections of the
+companion preprint. The full ternary audit (item 3) ran at commit
+`18389f9e677ff6d21ed900fa47f1e1fe8e86f012` (the merge of PR 10); since then the `FullTernary*`
+files and their dependencies are unchanged, and the core library has changed only in docstrings.
 
 | Input | Pin |
 | --- | --- |
@@ -15,9 +18,9 @@ The audits ran in a Linux cloud container on 2026-12-28 at commit
 1. `lake build Failing FailingPNT` completed successfully (18,401 jobs). The core audit
    `Axioms.lean` printed 26 declarations; the `eventualGoldbach_independent` line was added for
    this release. [Core audit](v1.2.0/core-axioms.log)
-2. The shadow, parity, prime number theorem, and Ford audits printed 5, 31, 4, and 4 declarations.
-   The shadow audit file and the `fake_add_mirror` line of the parity audit were added for this
-   release. [Shadow audit](v1.2.0/shadow-axioms.log) · [Parity audit](v1.2.0/parity-axioms.log) · [PNT audit](v1.2.0/pnt-axioms.log) · [Ford audit](v1.2.0/ford-axioms.log)
+2. The shadow, parity, prime number theorem, and Ford audits printed 5, 31, 5, and 4 declarations.
+   The shadow audit file, the `fake_add_mirror` line of the parity audit and the new theorem
+   `parity_barrier_oddOmega` in the prime number theorem audit were added for this release. [Shadow audit](v1.2.0/shadow-axioms.log) · [Parity audit](v1.2.0/parity-axioms.log) · [PNT audit](v1.2.0/pnt-axioms.log) · [Ford audit](v1.2.0/ford-axioms.log)
 3. `lake build FullTernarySolution FullTernaryChallenge` completed successfully (20,766 jobs).
    It replayed outputs from the builds of 27 December 2026 (input hashes unchanged). The audit
    printed Glazer's `PalomarTernaryGoldbach.ternary_goldbach`, the three full ternary declarations,

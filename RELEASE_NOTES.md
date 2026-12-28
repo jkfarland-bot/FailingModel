@@ -24,13 +24,16 @@ for the formal proof of ternary Goldbach belongs to these authors.
 
 The core library also contains the companion results described in Parts II and III of the
 preprint: the shadow obstruction (`Failing.Shadow`), Selberg's parity barrier for type I sieve
-data and its Goldbach variants (`Failing.Parity`), and the positive case of Ford's question on
-Bombieri's asymptotic sieve (`Failing.Ford.ford_positive`). The `FailingPNT` library discharges
-the prime number theorem inputs with PrimeNumberTheoremAnd (`471f10c8164d`).
+data and its conditional Goldbach variants (`Failing.Parity`), and the case of Bombieri's
+asymptotic sieve that Ford left open (`Failing.Ford.ford_positive`). The `FailingPNT` library
+discharges the prime number theorem inputs with PrimeNumberTheoremAnd (`471f10c8164d`); new in
+this release, `Failing.Parity.parity_barrier_oddOmega` states the unconditional barrier for the
+integers with an odd number of prime factors.
 [Companion results](README.md#companion-results)
 
-The axiom audits for this release were run on 28 December 2026 at commit `18389f9`. Every audited
-declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+The axiom audits for this release were run on 28 December 2026: the core-library audits at commit
+`586767d`, after the review corrections, and the full ternary audit at commit `18389f9`. Every
+audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
 [v1.2.0 verification record](verification/README.md)
 
 The companion preprint, version 3.0, has three parts under the preprint concept DOI. The software

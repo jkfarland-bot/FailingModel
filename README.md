@@ -112,7 +112,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 |---|---|
 | In a nonstandard split ring (a discretely ordered ring with a ring map `ε : M → ℤ` such that `x - ε x` is divisible by every nonzero integer), arbitrarily large positive even elements are not sums of two positive primes | `Failing.Shadow.goldbach_fails_cofinally` |
 | Type I sieve data cannot decide the primes: an explicit consistent weight with no mass on the target caps every lower-bound theorem | `Failing.Parity.TypeIInput.barrier`, `Failing.Parity.no_data_decider` |
-| Selberg's parity barrier with the prime number theorem for Liouville's function discharged | `Failing.Parity.parity_barrier`, `Failing.Parity.liouvillePNT` |
+| Selberg's parity barrier with the prime number theorem for Liouville's function discharged: the data certify the total mass but no positive count of integers with an odd number of prime factors, in particular of primes | `Failing.Parity.parity_barrier_oddOmega`, `Failing.Parity.parity_barrier`, `Failing.Parity.liouvillePNT` |
 | The barrier for Goldbach pairs and Chen-type targets, conditional on stated hypotheses about Liouville's function (in progressions, and on shifted primes; the second is open) | `Failing.Parity.goldbach_parity_2dim`, `Failing.Parity.goldbach_parity_G2` |
 | Ford's open case: level `ν` and Hooley's condition at level `α` with `α + ν > 1` give `∑ (a n - 1) Λ_k(n) = O(x (log x)^(k-2))` for every `k ≥ 1` | `Failing.Ford.ford_positive` |
 | The same with the prime number theorem: `∑ a n Λ(n) ~ x` | `Failing.Ford.ford_positive_k1` |

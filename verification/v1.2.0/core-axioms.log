@@ -1,7 +1,7 @@
 # FailingModel v1.2.0 axiom audit: Axioms.lean
-# commit 18389f9e677ff6d21ed900fa47f1e1fe8e86f012 (eventualGoldbach_independent line added on the release branch)
+# commit 586767d5b38f58b0b03467246a1c46515569900f
 # Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
-# command: lake env lean Axioms.lean, run at 2026-12-28T07:24:24Z after 'lake build Failing FailingPNT' succeeded
+# command: lake env lean Axioms.lean, run at 2026-12-28T07:39:04Z after 'lake build Failing FailingPNT' succeeded
 'Failing.iopen_failing_model' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.M_no_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Shep.ufd_model_IOpen' depends on axioms: [propext, Classical.choice, Quot.sound]
