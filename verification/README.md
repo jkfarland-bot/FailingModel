@@ -33,6 +33,14 @@ Every audited declaration depends only on `propext`, `Classical.choice`, and `Qu
 From the repository root, `sha256sum -c verification/v1.2.0/SHA256SUMS` checks these logs, the
 audit entry points, the Palomar packaging, and the toolchain and Lake configuration.
 
+## After v1.2.0: twin primes and prime patterns
+
+These results are not part of the v1.2.0 release. At commit
+`79b55dbc78755ba5afbbca298eae655b06e350f9`, `lake build Failing FailingPNT` completed successfully
+(18,407 jobs) and `lake env lean verification/PatternAxioms.lean` printed 11 declarations, each
+depending only on `propext`, `Classical.choice`, and `Quot.sound`. The v1.2.0 core audit
+`Axioms.lean` is unchanged, so the v1.2.0 checksums still pass. [Pattern audit](pattern-axioms.log)
+
 ## Previous record: FailingModel v1.1.0
 
 The successful verification ran on Ubuntu under WSL on 2026-12-04. The closed-proof audit
