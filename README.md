@@ -44,7 +44,9 @@ with cofinal primes does not decide Goldbach: two models, formalized in Lean* (Z
 ## Core build and CI
 
 `lake build` builds the `Failing` library. The normal CI workflow also runs
-`lake env lean Axioms.lean` for the core declarations. [Core workflow](.github/workflows/build.yml)
+`lake env lean Axioms.lean` for the core declarations and
+`lake env lean verification/PatternAxioms.lean` for the twin-prime and prime-pattern results.
+[Core workflow](.github/workflows/build.yml)
 
 ## Full ternary Goldbach independence (Palomar entry)
 
@@ -101,6 +103,9 @@ The logged core audit reports only `propext`, `Classical.choice`, and `Quot.soun
 | The standard integers model the theory and realize ternary Goldbach exactly when the natural-number statement holds | `Failing.FirstOrder.int_model_T`, `Failing.FirstOrder.int_realize_ternaryGoldbach_iff` |
 | Two-sided independence of full ternary Goldbach, given the natural-number theorem | `Failing.FirstOrder.ternaryGoldbach_independent_of_nat` |
 | Two-sided independence of full ternary Goldbach, unconditional (uses PALOMAR-2026-12-19-000074) | `Failing.FirstOrder.ternaryGoldbach_independent` |
+| Twin primes: the failing PID has no twin pair above `ω`, and a residue model on the same tower is a PID model of the theory with cofinal twin primes | `Failing.FirstOrder.pid_not_twinPrimes`, `Failing.FirstOrder.exists_twin_model` |
+| Two-sided independence of cofinal twin primes | `Failing.FirstOrder.twinPrimes_independent`, `Failing.FirstOrder.twinPrimes_unprovable` |
+| Two-sided independence of every admissible prime pattern with two distinct shifts; corollaries for prime pairs at each even gap `2k ≥ 2`, prime triplets `(0, 2, 6)` and prime quadruplets `(0, 2, 6, 8)` | `Failing.FirstOrder.primePattern_independent`, `Failing.FirstOrder.gapPairs_independent`, `Failing.FirstOrder.primeTriplets_independent`, `Failing.FirstOrder.primeQuadruplets_independent` |
 
 ## Companion results
 
@@ -126,6 +131,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | `Failing/Pid/` | The PID rung: the Bézout tower (Nagata's criterion, one Bézout step, the `ℤ`-form), Lemma R for a general skeleton (`M` is a PID), ℓ-adic points (Jacobson rings, Hensel), freezing, the no-sum step |
 | `Failing/Shep/` | The direction of Shepherdson's criterion that is used: intermediate values in `ℝ*`, open induction for an integer part, the link to Mathlib's first-order syntax |
 | `Failing/FirstOrder.lean`, `Eventual.lean`, `Positive.lean` | First-order axioms and Goldbach sentences, the negative consequences, the positive model, and independence |
+| `Failing/Pattern.lean`, `Failing/Pid/PatternLift.lean`, `Failing/Pid/PatternResidues.lean` | Prime-pattern sentences (twin primes and admissible tuples), the pattern residue model on the same tower, and two-sided independence |
 | `Failing/MultipleRepresentations.lean`, `StandardModel.lean` | First-order disjoint-pair sentences, the integer model and the bridge to natural-number ternary Goldbach |
 | `Failing/Shadow.lean`, `Failing/Parity/`, `Failing/Ford/` | The companion results: split rings, the parity barrier, and Ford's question |
 | `FailingPNT/` | The prime number theorem inputs, discharged with PrimeNumberTheoremAnd |
@@ -144,7 +150,10 @@ theorem hold coordinatewise.
   and records the earlier results attributed to Smith and Macintyre–Marker. The [prime-pattern
   proof](notes/cofinal-prime-patterns.md) prescribes the exact cofinal tuple and gap spectra of
   countable open-induction PIDs with cofinal bounded-sum failures. It gives continuum many complete
-  theories distinguished by their cofinal even-gap sentences.
+  theories distinguished by their cofinal even-gap sentences. Lean proves the two-sided independence of each
+  admissible pattern with at least two distinct shifts (`Failing/Pattern.lean`), by a simpler
+  holding model without bounded-sum failures. The exact spectra, the refutation of inadmissible
+  patterns, and the continuum of completions remain on paper.
 - The [ternary model proof](notes/ternary-with-binary-failures.md) constructs a countable
   open-induction PID satisfying full ternary Goldbach with cofinal binary failures and prescribed
   exact cofinal prime patterns. It shows on paper that eventual binary Goldbach remains
