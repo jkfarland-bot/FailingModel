@@ -33,13 +33,16 @@ Every audited declaration depends only on `propext`, `Classical.choice`, and `Qu
 From the repository root, `sha256sum -c verification/v1.2.0/SHA256SUMS` checks these logs, the
 audit entry points, the Palomar packaging, and the toolchain and Lake configuration.
 
-## After v1.2.0: twin primes and prime patterns
+## After v1.2.0: prime patterns, linear patterns and progressions
 
 These results are not part of the v1.2.0 release. At commit
-`79b55dbc78755ba5afbbca298eae655b06e350f9`, `lake build Failing FailingPNT` completed successfully
-(18,407 jobs) and `lake env lean verification/PatternAxioms.lean` printed 11 declarations, each
-depending only on `propext`, `Classical.choice`, and `Quot.sound`. The v1.2.0 core audit
-`Axioms.lean` is unchanged, so the v1.2.0 checksums still pass. [Pattern audit](pattern-axioms.log)
+`2a3e4b341609bd839c352eade202e05d7135da38`, `lake build Failing FailingPNT` completed successfully
+(18,413 jobs) and `lake env lean verification/PatternAxioms.lean` printed 30 declarations, each
+depending only on `propext`, `Classical.choice`, and `Quot.sound`. The first 11 (twin primes and
+admissible shift patterns) were first audited at commit
+`79b55dbc78755ba5afbbca298eae655b06e350f9`. The other 19 cover the refutation of inadmissible
+patterns in every model of the theory, linear patterns and progressions of primes. The v1.2.0 core
+audit `Axioms.lean` is unchanged, so the v1.2.0 checksums still pass. [Pattern audit](pattern-axioms.log)
 
 ## Previous record: FailingModel v1.1.0
 
