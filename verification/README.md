@@ -13,7 +13,8 @@ The audits ran in a Linux cloud container on 2026-12-28 at commit
 | Elliot Glazer's ternary Goldbach development (`FullTernary*` only) | `bfc85f92f9b4bb369dd488316342444b3da4a666` |
 
 1. `lake build Failing FailingPNT` completed successfully (18,401 jobs). The core audit
-   `Axioms.lean` printed 25 declarations. [Core audit](v1.2.0/core-axioms.log)
+   `Axioms.lean` printed 26 declarations; the `eventualGoldbach_independent` line was added for
+   this release. [Core audit](v1.2.0/core-axioms.log)
 2. The shadow, parity, prime number theorem, and Ford audits printed 5, 31, 4, and 4 declarations.
    The shadow audit file and the `fake_add_mirror` line of the parity audit were added for this
    release. [Shadow audit](v1.2.0/shadow-axioms.log) · [Parity audit](v1.2.0/parity-axioms.log) · [PNT audit](v1.2.0/pnt-axioms.log) · [Ford audit](v1.2.0/ford-axioms.log)

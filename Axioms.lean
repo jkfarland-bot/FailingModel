@@ -29,6 +29,7 @@ and `Quot.sound`. Run with `lake env lean Axioms.lean`. -/
 #print axioms Failing.FirstOrder.positive_infinite_even_sum
 #print axioms Failing.FirstOrder.positive_infinite_even_disjoint_pairs
 #print axioms Failing.FirstOrder.eventualDisjointPrimePairs_independent
+#print axioms Failing.FirstOrder.eventualGoldbach_independent
 #print axioms Failing.FirstOrder.eventualGoldbach_unprovable
 #print axioms Failing.FirstOrder.int_model_T
 #print axioms Failing.FirstOrder.int_realize_ternaryGoldbach_iff

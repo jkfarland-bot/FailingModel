@@ -36,7 +36,7 @@ proof of ternary Goldbach (see below).
 
 The companion preprint has a separate [concept DOI](https://doi.org/10.5281/zenodo.24802899).
 Version 3.0 has three parts: Part I is the independence paper; Part II covers the shadow
-obstruction and the parity barrier; Part III covers Ford's question on the asymptotic sieve
+obstruction and the parity barrier; Part III settles a case of the asymptotic sieve that Ford left open
 ([companion results](#companion-results)). The archived v1.0 is J. S. Farland, *Open induction
 with cofinal primes does not decide Goldbach: two models, formalized in Lean* (Zenodo, 2026).
 [Preprint v1.0](https://doi.org/10.5281/zenodo.24802900)
@@ -53,7 +53,8 @@ entails neither full ternary Goldbach nor its negation. The holding direction ap
 `PalomarTernaryGoldbach.ternary_goldbach`, Elliot Glazer's Lean proof of ternary Goldbach,
 registered on Palomar as PALOMAR-2026-12-19-000074. The dependency `GoldbachERH` is pinned to
 that registered commit (`bfc85f92`), which uses the same Lean 4.36.0 and Mathlib commit as this
-repository. Only the `FullTernary*` libraries import it. The core `Failing` library still imports
+repository. `FullTernaryIndependence` and `FullTernarySolution` import it; `FullTernaryChallenge`
+restates the theorem with Mathlib alone for the registry's comparator. The core `Failing` library still imports
 Mathlib alone.
 
 - `FullTernaryIndependence.lean`: the unconditional theorem and its sound-calculus corollary.
@@ -112,8 +113,8 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | In a nonstandard split ring (a discretely ordered ring with a ring map `ε : M → ℤ` such that `x - ε x` is divisible by every nonzero integer), arbitrarily large positive even elements are not sums of two positive primes | `Failing.Shadow.goldbach_fails_cofinally` |
 | Type I sieve data cannot decide the primes: an explicit consistent weight with no mass on the target caps every lower-bound theorem | `Failing.Parity.TypeIInput.barrier`, `Failing.Parity.no_data_decider` |
 | Selberg's parity barrier with the prime number theorem for Liouville's function discharged | `Failing.Parity.parity_barrier`, `Failing.Parity.liouvillePNT` |
-| The barrier for Goldbach pairs and Chen-type targets | `Failing.Parity.goldbach_parity_2dim`, `Failing.Parity.goldbach_parity_G2` |
-| Ford's question, positive case: level `ν` and Hooley's condition at level `α` with `α + ν > 1` give `∑ (a n - 1) Λ_k(n) = O(x (log x)^(k-2))` for every `k ≥ 1` | `Failing.Ford.ford_positive` |
+| The barrier for Goldbach pairs and Chen-type targets, conditional on stated hypotheses about Liouville's function (in progressions, and on shifted primes; the second is open) | `Failing.Parity.goldbach_parity_2dim`, `Failing.Parity.goldbach_parity_G2` |
+| Ford's open case: level `ν` and Hooley's condition at level `α` with `α + ν > 1` give `∑ (a n - 1) Λ_k(n) = O(x (log x)^(k-2))` for every `k ≥ 1` | `Failing.Ford.ford_positive` |
 | The same with the prime number theorem: `∑ a n Λ(n) ~ x` | `Failing.Ford.ford_positive_k1` |
 
 ## Layout
