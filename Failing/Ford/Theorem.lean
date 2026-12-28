@@ -1,4 +1,8 @@
-import Failing.Ford.Main
+module
+
+public import Failing.Ford.Main
+
+@[expose] public section
 
 /-!
 # Ford's open case `α + ν > 1`: the positive theorem

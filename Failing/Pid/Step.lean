@@ -1,4 +1,8 @@
-import Failing.PortImports
+module
+
+public import Failing.PortImports
+
+@[expose] public section
 set_option linter.unnecessarySimpa false
 set_option linter.unusedSectionVars false
 

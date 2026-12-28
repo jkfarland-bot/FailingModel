@@ -1,4 +1,8 @@
-import Failing.Pid.Freeze
+module
+
+public import Failing.Pid.Freeze
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

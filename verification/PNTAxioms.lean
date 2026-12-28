@@ -1,4 +1,8 @@
-import FailingPNT
+module
+
+public import FailingPNT
+
+@[expose] public section
 
 -- Each should list only `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms Failing.Parity.liouvillePNT_of_moebiusPNT

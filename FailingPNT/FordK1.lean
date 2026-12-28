@@ -1,5 +1,9 @@
-import PrimeNumberTheoremAnd.Consequences
-import Failing.Ford.Theorem
+module
+
+public import PrimeNumberTheoremAnd.Consequences
+public import Failing.Ford.Theorem
+
+@[expose] public section
 
 /-!
 # Ford's open case at `k = 1`, in Ford's own form

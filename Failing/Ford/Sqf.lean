@@ -1,6 +1,10 @@
-import Failing.Ford.Tail
-import Mathlib.Data.Nat.Factorization.Root
-import Mathlib.NumberTheory.Harmonic.Bounds
+module
+
+public import Failing.Ford.Tail
+public import Mathlib.Data.Nat.Factorization.Root
+public import Mathlib.NumberTheory.Harmonic.Bounds
+
+@[expose] public section
 
 /-!
 # Divisor-sum tools and the squarefree transfer `R(ν) ⇒ R♭(ν♭)`

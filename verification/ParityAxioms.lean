@@ -1,5 +1,9 @@
-import Failing.Parity.Barrier
-import Failing.Parity.Extensions
+module
+
+public import Failing.Parity.Barrier
+public import Failing.Parity.Extensions
+
+@[expose] public section
 open Failing.Parity
 #print axioms TypeIInput.barrier
 #print axioms no_data_decider

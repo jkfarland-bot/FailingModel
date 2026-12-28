@@ -1,5 +1,9 @@
-import PrimeNumberTheoremAnd.Consequences
-import Failing.Parity.LiouvilleFromMoebius
+module
+
+public import PrimeNumberTheoremAnd.Consequences
+public import Failing.Parity.LiouvilleFromMoebius
+
+@[expose] public section
 
 /-!
 # Discharging the prime number theorem hypothesis

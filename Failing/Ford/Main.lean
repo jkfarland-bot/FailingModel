@@ -1,4 +1,8 @@
-import Failing.Ford.Sqf
+module
+
+public import Failing.Ford.Sqf
+
+@[expose] public section
 
 /-!
 # Assembly: the decomposition `Λ_k = (Type I, d ≤ D) + (squarefree tail) + (non-squarefree)`

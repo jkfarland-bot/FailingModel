@@ -13,8 +13,25 @@ name = "PrimeNumberTheoremAnd"
 git = "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
 rev = "471f10c8164d59ed782680c5cd5d884e632e43c9"
 
+# Used only by the `FullTernary*` libraries: Elliot Glazer's ternary Goldbach proof, registered
+# on Palomar as PALOMAR-2026-12-19-000074 at this commit. The core `Failing` library imports
+# Mathlib only.
+[[require]]
+name = "GoldbachERH"
+git = "https://github.com/elliotglazer/ternary-goldbach"
+rev = "bfc85f92f9b4bb369dd488316342444b3da4a666"
+
 [[lean_lib]]
 name = "Failing"
 
 [[lean_lib]]
 name = "FailingPNT"
+
+[[lean_lib]]
+name = "FullTernaryIndependence"
+
+[[lean_lib]]
+name = "FullTernaryChallenge"
+
+[[lean_lib]]
+name = "FullTernarySolution"

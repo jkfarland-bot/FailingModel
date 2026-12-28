@@ -1,4 +1,8 @@
-import Failing.Pid.Lift
+module
+
+public import Failing.Pid.Lift
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false

@@ -1,4 +1,8 @@
-import Failing.Pid.OrderD
+module
+
+public import Failing.Pid.OrderD
+
+@[expose] public section
 
 /-! For each fixed multiplicity bound on nonstandard positive primes, the PID has
 cofinally many even and odd counterexamples to representation by finite prime lists.

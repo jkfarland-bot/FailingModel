@@ -1,4 +1,8 @@
-import Failing.Parity.Barrier
+module
+
+public import Failing.Parity.Barrier
+
+@[expose] public section
 
 /-!
 # Parity barrier, round 2: sanity lemmas, completely multiplicative twists, G1, headlines

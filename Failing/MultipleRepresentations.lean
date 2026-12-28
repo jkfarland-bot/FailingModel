@@ -1,4 +1,8 @@
-import Failing.Positive
+module
+
+public import Failing.Positive
+
+@[expose] public section
 
 /-!
 # First-order independence with several disjoint Goldbach representations
@@ -20,12 +24,12 @@ attribute [local instance] orderedRingStructure
 local instance (R : Type*) [Ring R] [LE R] : Lor.OrderedStructure R :=
   ⟨fun _ => Iff.rfl⟩
 
-private abbrev PairIndex (k : ℕ) := Fin k × Bool
+abbrev PairIndex (k : ℕ) := Fin k × Bool
 
-private def addTerm {α : Type} (a b : Lor.Term α) : Lor.Term α :=
+def addTerm {α : Type} (a b : Lor.Term α) : Lor.Term α :=
   Functions.apply₂ (L := Lor) (.inl Ring.addFunc) a b
 
-private def twoTerm {α : Type} : Lor.Term α :=
+def twoTerm {α : Type} : Lor.Term α :=
   let one : Lor.Term α := Constants.term (.inl Ring.oneFunc)
   addTerm one one
 
@@ -44,7 +48,7 @@ private def twoTerm {α : Type} : Lor.Term α :=
       0 < p.realize v ∧ Prime (p.realize v) := by
   simp [Formula.Realize, realize_positivePrimeFormula, Term.realize_relabel, Function.comp_def]
 
-private def familyMatrix (k : ℕ) : Lor.Formula (Unit ⊕ PairIndex k) :=
+def familyMatrix (k : ℕ) : Lor.Formula (Unit ⊕ PairIndex k) :=
   let p (i : PairIndex k) : Lor.Term (Unit ⊕ PairIndex k) := Term.var (Sum.inr i)
   let x : Lor.Term (Unit ⊕ PairIndex k) := Term.var (Sum.inl ())
   (Formula.iInf fun ij : {v : PairIndex k × PairIndex k // v.1 ≠ v.2} =>
@@ -52,7 +56,7 @@ private def familyMatrix (k : ℕ) : Lor.Formula (Unit ⊕ PairIndex k) :=
   (Formula.iInf fun i : PairIndex k => positivePrimeFormula ((p i).relabel Sum.inl)) ⊓
   (Formula.iInf fun i : Fin k => Term.equal x (addTerm (p (i, false)) (p (i, true))))
 
-private def familyFormula (k : ℕ) : Lor.Formula Unit := (familyMatrix k).iExs (PairIndex k)
+def familyFormula (k : ℕ) : Lor.Formula Unit := (familyMatrix k).iExs (PairIndex k)
 
 private theorem realize_familyFormula (R : Type*) [CommRing R] [LinearOrder R] (k : ℕ)
     (v : Unit → R) :
@@ -73,7 +77,7 @@ private theorem realize_familyFormula (R : Type*) [CommRing R] [LinearOrder R] (
       exact ij.2 (h he)
   rw [hd]
 
-private def thresholdBody (k : ℕ) : Lor.Formula (Unit ⊕ Unit) :=
+def thresholdBody (k : ℕ) : Lor.Formula (Unit ⊕ Unit) :=
   let b : Lor.Term ((Unit ⊕ Unit) ⊕ Fin 0) := Term.var (.inl (.inl ()))
   let x : Lor.Term ((Unit ⊕ Unit) ⊕ Fin 0) := Term.var (.inl (.inr ()))
   (Term.lt b x ⊓ divides twoTerm x).imp ((familyFormula k).relabel (fun _ => Sum.inr ()))

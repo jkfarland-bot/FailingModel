@@ -1,5 +1,9 @@
-import Failing.Eventual
-import Failing.Pid.PositiveResidues
+module
+
+public import Failing.Eventual
+public import Failing.Pid.PositiveResidues
+
+@[expose] public section
 
 /-!
 # A PID model of eventual Goldbach

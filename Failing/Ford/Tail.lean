@@ -1,4 +1,8 @@
-import Failing.Ford.TypeI
+module
+
+public import Failing.Ford.TypeI
+
+@[expose] public section
 
 /-!
 # The Hooley tail: block decomposition

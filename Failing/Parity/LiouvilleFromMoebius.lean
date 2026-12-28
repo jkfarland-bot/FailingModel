@@ -1,5 +1,9 @@
-import Mathlib
-import Failing.Parity.Extensions
+module
+
+public import Mathlib
+public import Failing.Parity.Extensions
+
+@[expose] public section
 
 /-!
 # PNT for the Liouville function from PNT for the Möbius function

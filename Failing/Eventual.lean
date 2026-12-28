@@ -1,5 +1,9 @@
-import Failing.FirstOrder
-import Failing.Pid.BoundedSums
+module
+
+public import Failing.FirstOrder
+public import Failing.Pid.BoundedSums
+
+@[expose] public section
 
 /-! First-order consequences of the cofinal counterexamples in the PID. -/
 
