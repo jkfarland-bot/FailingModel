@@ -38,6 +38,9 @@ public import Failing.Positive
 public import Failing.Pid.PatternLift
 public import Failing.Pid.PatternResidues
 public import Failing.Pattern
+public import Failing.ModelsT
+public import Failing.Linear
+public import Failing.Progression
 public import Failing.MultipleRepresentations
 public import Failing.StandardModel
 public import Failing.Shadow

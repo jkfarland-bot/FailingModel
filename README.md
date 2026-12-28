@@ -45,7 +45,8 @@ with cofinal primes does not decide Goldbach: two models, formalized in Lean* (Z
 
 `lake build` builds the `Failing` library. The normal CI workflow also runs
 `lake env lean Axioms.lean` for the core declarations and
-`lake env lean verification/PatternAxioms.lean` for the twin-prime and prime-pattern results.
+`lake env lean verification/PatternAxioms.lean` for the prime-pattern, linear-pattern and
+progression results.
 [Core workflow](.github/workflows/build.yml)
 
 ## Full ternary Goldbach independence (Palomar entry)
@@ -106,6 +107,10 @@ The logged core audit reports only `propext`, `Classical.choice`, and `Quot.soun
 | Twin primes: the failing PID has no twin pair above `ω`, and a residue model on the same tower is a PID model of the theory with cofinal twin primes | `Failing.FirstOrder.pid_not_twinPrimes`, `Failing.FirstOrder.exists_twin_model` |
 | Two-sided independence of cofinal twin primes | `Failing.FirstOrder.twinPrimes_independent`, `Failing.FirstOrder.twinPrimes_unprovable` |
 | Two-sided independence of every admissible prime pattern with two distinct shifts; corollaries for prime pairs at each even gap `2k ≥ 2`, prime triplets `(0, 2, 6)` and prime quadruplets `(0, 2, 6, 8)` | `Failing.FirstOrder.primePattern_independent`, `Failing.FirstOrder.gapPairs_independent`, `Failing.FirstOrder.primeTriplets_independent`, `Failing.FirstOrder.primeQuadruplets_independent` |
+| Every model of the theory refutes every inadmissible prime pattern, shift patterns and linear forms `a x + c` alike (division with remainder from one open-induction instance, proved inside an arbitrary first-order model) | `Failing.FirstOrder.primePattern_refuted`, `Failing.FirstOrder.linearPattern_refuted`, `Failing.FirstOrder.models_of_rings` |
+| The dichotomy for shift patterns: the theory proves a cofinal pattern exactly when all its shifts are equal, refutes it exactly when it is inadmissible, and leaves every other pattern independent | `Failing.FirstOrder.primePattern_provable_iff`, `Failing.FirstOrder.primePattern_refutable_iff`, `Failing.FirstOrder.primePattern_settled_iff` |
+| Linear patterns (Dickson's conjecture over the theory): the theory refutes a cofinal pattern of forms `a x + c` exactly when it is inadmissible, and with two distinct forms decides it only then; Sophie Germain primes and Cunningham chains of each length `k ≥ 2` are independent | `Failing.FirstOrder.linearPattern_refutable_iff`, `Failing.FirstOrder.linearPattern_settled_iff`, `Failing.FirstOrder.sophieGermain_independent`, `Failing.FirstOrder.cunninghamChain_independent` |
+| Progressions of primes: the failing PID has no three-term progression of primes above `ω`; the theory proves cofinal `k`-term progressions exactly for `k ≤ 2` and refutes none | `Failing.FirstOrder.pid_no_threeAP`, `Failing.FirstOrder.primeAP_provable_iff`, `Failing.FirstOrder.primeAP_not_refutable`, `Failing.FirstOrder.primeAP_independent` |
 
 ## Companion results
 
@@ -132,6 +137,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | `Failing/Shep/` | The direction of Shepherdson's criterion that is used: intermediate values in `ℝ*`, open induction for an integer part, the link to Mathlib's first-order syntax |
 | `Failing/FirstOrder.lean`, `Eventual.lean`, `Positive.lean` | First-order axioms and Goldbach sentences, the negative consequences, the positive model, and independence |
 | `Failing/Pattern.lean`, `Failing/Pid/PatternLift.lean`, `Failing/Pid/PatternResidues.lean` | Prime-pattern sentences (twin primes and admissible tuples), the pattern residue model on the same tower, and two-sided independence |
+| `Failing/ModelsT.lean`, `Linear.lean`, `Progression.lean` | Reasoning inside an arbitrary model of the theory, linear prime patterns and their dichotomy, progressions of primes |
 | `Failing/MultipleRepresentations.lean`, `StandardModel.lean` | First-order disjoint-pair sentences, the integer model and the bridge to natural-number ternary Goldbach |
 | `Failing/Shadow.lean`, `Failing/Parity/`, `Failing/Ford/` | The companion results: split rings, the parity barrier, and Ford's question |
 | `FailingPNT/` | The prime number theorem inputs, discharged with PrimeNumberTheoremAnd |
@@ -152,8 +158,12 @@ theorem hold coordinatewise.
   countable open-induction PIDs with cofinal bounded-sum failures. It gives continuum many complete
   theories distinguished by their cofinal even-gap sentences. Lean proves the two-sided independence of each
   admissible pattern with at least two distinct shifts (`Failing/Pattern.lean`), by a simpler
-  holding model without bounded-sum failures. The exact spectra, the refutation of inadmissible
-  patterns, and the continuum of completions remain on paper.
+  holding model without bounded-sum failures. Lean also proves the refutation of inadmissible
+  patterns in every model of the theory, and extends the dichotomy to linear forms and to
+  progressions of primes ([linear-pattern note](notes/linear-prime-patterns.md)). The exact
+  spectra and the continuum of completions remain on paper. One case is open: a single form
+  `a x + c` with `a ≥ 3` and `gcd(a, c) = 1` (Dirichlet's theorem over the theory), which Lean
+  shows the theory does not refute.
 - The [ternary model proof](notes/ternary-with-binary-failures.md) constructs a countable
   open-induction PID satisfying full ternary Goldbach with cofinal binary failures and prescribed
   exact cofinal prime patterns. It shows on paper that eventual binary Goldbach remains
@@ -184,8 +194,8 @@ theorem hold coordinatewise.
 
 Joseph S. Farland directed the companion release and developed its constructions and Lean code
 with Claude (Anthropic). The v1.1.0 follow-up proofs and Lean changes were developed with OpenAI
-Codex. The v1.2.0 update (Glazer's registered proof, the module system, the Palomar entry) was
-developed with Claude. No external human reviewer has checked the mathematics or the
+Codex. The v1.2.0 update (Glazer's registered proof, the module system, the Palomar entry) and the later
+prime-pattern, linear-pattern and progression results were developed with Claude. No external human reviewer has checked the mathematics or the
 formalization.
 Lean checks the formalized proofs in its kernel. The code is released under the Apache License 2.0
 (`LICENSE`).

@@ -289,6 +289,27 @@ private theorem model_discreteOrderedRingTheory (R : Type*) [CommRing R] [Linear
     Theory.model_singleton_iff]
   exact ⟨⟨model_commRingTheory R, horder⟩, hadd, hmul, h01, hd⟩
 
+section AxiomRealization
+
+variable (R : Type*) [CommRing R] [LinearOrder R]
+
+theorem realize_addOrderAxiom :
+    R ⊨ addOrderAxiom ↔ ∀ a b c : R, a ≤ b → a + c ≤ b + c := by
+  simp [addOrderAxiom, Sentence.Realize, Formula.Realize, Fin.snoc]
+
+theorem realize_mulOrderAxiom :
+    R ⊨ mulOrderAxiom ↔ ∀ a b : R, 0 < a ∧ 0 < b → 0 < a * b := by
+  simp [mulOrderAxiom, Sentence.Realize, Formula.Realize, Fin.snoc]
+
+theorem realize_zeroLtOneAxiom : R ⊨ zeroLtOneAxiom ↔ (0 : R) < 1 := by
+  simp [zeroLtOneAxiom, Sentence.Realize, Formula.Realize]
+
+theorem realize_discretenessAxiom :
+    R ⊨ discretenessAxiom ↔ ∀ x : R, ¬ (0 < x ∧ x < 1) := by
+  simp [discretenessAxiom, Sentence.Realize, Formula.Realize, Fin.snoc]
+
+end AxiomRealization
+
 /-! ### Models of `theoryT` -/
 
 private theorem realizes_inductionAxiom {n : ℕ} {φ : Lor.Formula (Option (Fin n))}
@@ -311,6 +332,31 @@ private theorem realizes_inductionAxiom {n : ℕ} {φ : Lor.Formula (Option (Fin
     cases i <;> rfl
   · intro y hy hpy
     have hstep := h.2 y hy hpy
+    convert hstep using 1
+    funext i
+    cases i <;> rfl
+
+/-- In a model of one open-induction axiom, the induction principle holds for that formula. -/
+theorem induction_of_realize {n : ℕ} {φ : Lor.Formula (Option (Fin n))} (h : R ⊨ inductionAxiom φ)
+    (v : Fin n → R) (hzero : φ.Realize (fun i => i.elim 0 v))
+    (hsucc : ∀ x : R, 0 ≤ x → φ.Realize (fun i => i.elim x v) →
+      φ.Realize (fun i => i.elim (x + 1) v)) :
+    ∀ x : R, 0 ≤ x → φ.Realize (fun i => i.elim x v) := by
+  rw [inductionAxiom, Sentence.Realize, Formula.realize_iAlls] at h
+  have h := h v
+  rw [Formula.realize_relabel] at h
+  have hv : (Sum.elim (default : Empty → R) v ∘ Sum.inr) = v := rfl
+  rw [hv] at h
+  simp only [Formula.realize_imp, Formula.realize_inf, realize_bindInductionVar, realize_nonnegative,
+    realize_formula_subst] at h
+  intro x hx
+  have key := h ⟨?_, ?_⟩ x hx
+  · convert key using 1
+  · convert hzero using 1
+    funext i
+    cases i <;> rfl
+  · intro y hy hpy
+    have hstep := hsucc y hy (by convert hpy using 1)
     convert hstep using 1
     funext i
     cases i <;> rfl
