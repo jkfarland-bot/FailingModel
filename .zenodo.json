@@ -1,5 +1,5 @@
 {
-  "title": "FailingModel: eventual binary and full ternary Goldbach independence in Lean",
+  "title": "FailingModel: Goldbach independence over open induction, with parity and asymptotic sieve results, in Lean",
   "upload_type": "software",
   "creators": [
     {
@@ -17,10 +17,12 @@
     "first-order independence",
     "models of arithmetic",
     "Shepherdson's criterion",
+    "parity barrier",
+    "asymptotic sieve",
     "formal verification"
   ],
-  "description": "Lean 4 and Mathlib formalization of Goldbach phenomena in discretely ordered rings with open induction and cofinal primes. The software formalizes two failing models, including a principal ideal domain, and a positive principal ideal domain for eventual binary Goldbach. It proves first-order independence of eventual binary Goldbach, eventual ternary Goldbach, and full ternary Goldbach over discretely ordered rings with open induction and the Bézout, prime-divisor, and prime-cofinality axioms. The full ternary result combines a failing principal ideal domain with the standard integers, using Elliot Glazer's upstream closed ternary Goldbach proof. The formal development also includes cofinal failures for bounded prime sums and disjoint-pair representations in the positive model. Research notes provide additional paper proofs about prescribed prime patterns. The release includes a dated Lean verification receipt for the core library and the full ternary result.",
-  "version": "v1.1.0",
+  "description": "Lean 4 and Mathlib formalization of Goldbach phenomena in discretely ordered rings with open induction and cofinal primes. The software formalizes two failing models, including a principal ideal domain, and a positive principal ideal domain for eventual binary Goldbach. It proves first-order independence of eventual binary Goldbach, eventual ternary Goldbach and full ternary Goldbach over discretely ordered rings with open induction and the Bézout, prime-divisor and prime-cofinality axioms. The core library depends on Mathlib alone and states full ternary independence with the natural-number theorem as a hypothesis. The separate FullTernary libraries discharge it with Elliot Glazer's Lean proof of ternary Goldbach, registered on Palomar as PALOMAR-2026-12-19-000074 (commit bfc85f92). That proof builds on C. Reams's formalization of Helfgott's work and uses the Riemann hypothesis and GRH for Dirichlet characters as proved Lean theorems from OpenAI's development, through M. V. Prizmic's port to Lean 4.36. The core library also formalizes the shadow obstruction (Goldbach fails cofinally in nonstandard split rings), Selberg's parity barrier for type I sieve data and its Goldbach variants, and the positive case of Ford's question on Bombieri's asymptotic sieve: a level of distribution and Hooley's condition at levels summing to more than 1 force the asymptotic for every generalized von Mangoldt function. The FailingPNT library discharges the prime number theorem inputs with PrimeNumberTheoremAnd. Version 1.2.0 uses Lean 4.36.0 and Mathlib fc4f59e5, converts every source file to the module system, and adds a Palomar entry for full ternary independence.",
+  "version": "v1.2.0",
   "related_identifiers": [
     {
       "identifier": "10.5281/zenodo.24802899",
@@ -35,11 +37,17 @@
       "resource_type": "software"
     },
     {
-      "identifier": "https://github.com/elliotglazer/ternary-goldbach/tree/3ca2fcf7e3dd1897ff242d8e482aa7f82abe263b",
+      "identifier": "https://github.com/elliotglazer/ternary-goldbach/tree/bfc85f92f9b4bb369dd488316342444b3da4a666",
+      "relation": "requires",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/tree/471f10c8164d59ed782680c5cd5d884e632e43c9",
       "relation": "requires",
       "scheme": "url",
       "resource_type": "software"
     }
   ],
-  "notes": "Joseph S. Farland directed and takes responsibility for this work. Claude (Anthropic) assisted with the original constructions and formalization. OpenAI Codex assisted with the follow-up proofs, Lean development, and integration of the upstream closed proof. The accompanying Lean audit reports only propext, Classical.choice, and Quot.sound for the four declarations in the closed ternary audit. The companion preprint has its own Zenodo record under concept DOI 10.5281/zenodo.24802899."
+  "notes": "Joseph S. Farland directed and takes responsibility for this work. Claude (Anthropic) assisted with the original constructions and formalization, the companion results, and the v1.2.0 update. OpenAI Codex assisted with the v1.1.0 follow-up proofs, Lean development and integration of an earlier upstream proof. The credit for the formal proof of ternary Goldbach belongs to Elliot Glazer, C. Reams, H. A. Helfgott and the authors of the RH and GRH formalization. The logged audits report only propext, Classical.choice and Quot.sound. No external human reviewer has checked the mathematics or the formalization. The companion preprint has its own Zenodo record under concept DOI 10.5281/zenodo.24802899."
 }

@@ -6,7 +6,7 @@ Cite Joseph S. Farland, *FailingModel*, Zenodo. The software concept DOI is
 [10.5281/zenodo.24802868](https://doi.org/10.5281/zenodo.24802868). The version DOI for software
 v1.0 is [10.5281/zenodo.24802869](https://doi.org/10.5281/zenodo.24802869).
 
-[v1.1.0 release notes](RELEASE_NOTES.md) · [Lean verification record](verification/README.md)
+[v1.2.0 release notes](RELEASE_NOTES.md) · [Lean verification record](verification/README.md)
 
 Lean 4 / Mathlib formalization of two models of open induction (IOpen) with cofinal primes in
 which Goldbach's conjecture fails: in each, no element `2x₀ + 2k` (`k ∈ ℤ`, `x₀` infinite) is a
@@ -35,8 +35,11 @@ explicit hypothesis, so the core library depends on Mathlib alone. The separate
 proof of ternary Goldbach (see below).
 
 The companion preprint has a separate [concept DOI](https://doi.org/10.5281/zenodo.24802899).
-The archived v1.0 is J. S. Farland, *Open induction with cofinal primes does not decide
-Goldbach: two models, formalized in Lean* (Zenodo, 2026). [Preprint v1.0](https://doi.org/10.5281/zenodo.24802900)
+Version 3.0 has three parts: Part I is the independence paper; Part II covers the shadow
+obstruction and the parity barrier; Part III settles a case of the asymptotic sieve that Ford left open
+([companion results](#companion-results)). The archived v1.0 is J. S. Farland, *Open induction
+with cofinal primes does not decide Goldbach: two models, formalized in Lean* (Zenodo, 2026).
+[Preprint v1.0](https://doi.org/10.5281/zenodo.24802900)
 
 ## Core build and CI
 
@@ -50,7 +53,8 @@ entails neither full ternary Goldbach nor its negation. The holding direction ap
 `PalomarTernaryGoldbach.ternary_goldbach`, Elliot Glazer's Lean proof of ternary Goldbach,
 registered on Palomar as PALOMAR-2026-12-19-000074. The dependency `GoldbachERH` is pinned to
 that registered commit (`bfc85f92`), which uses the same Lean 4.36.0 and Mathlib commit as this
-repository. Only the `FullTernary*` libraries import it. The core `Failing` library still imports
+repository. `FullTernaryIndependence` and `FullTernarySolution` import it; `FullTernaryChallenge`
+restates the theorem with Mathlib alone for the registry's comparator. The core `Failing` library still imports
 Mathlib alone.
 
 - `FullTernaryIndependence.lean`: the unconditional theorem and its sound-calculus corollary.
@@ -98,6 +102,21 @@ The logged core audit reports only `propext`, `Classical.choice`, and `Quot.soun
 | Two-sided independence of full ternary Goldbach, given the natural-number theorem | `Failing.FirstOrder.ternaryGoldbach_independent_of_nat` |
 | Two-sided independence of full ternary Goldbach, unconditional (uses PALOMAR-2026-12-19-000074) | `Failing.FirstOrder.ternaryGoldbach_independent` |
 
+## Companion results
+
+These results are in the core library and are described in Parts II and III of the preprint.
+The prime number theorem steps are in the `FailingPNT` library, which also requires
+PrimeNumberTheoremAnd. [Verification record](verification/README.md)
+
+| Result | Declaration |
+|---|---|
+| In a nonstandard split ring (a discretely ordered ring with a ring map `ε : M → ℤ` such that `x - ε x` is divisible by every nonzero integer), arbitrarily large positive even elements are not sums of two positive primes | `Failing.Shadow.goldbach_fails_cofinally` |
+| Type I sieve data cannot decide the primes: an explicit consistent weight with no mass on the target caps every lower-bound theorem | `Failing.Parity.TypeIInput.barrier`, `Failing.Parity.no_data_decider` |
+| Selberg's parity barrier with the prime number theorem for Liouville's function discharged: the data certify the total mass but no positive count of integers with an odd number of prime factors, in particular of primes | `Failing.Parity.parity_barrier_oddOmega`, `Failing.Parity.parity_barrier`, `Failing.Parity.liouvillePNT` |
+| The barrier for Goldbach pairs and Chen-type targets, conditional on stated hypotheses about Liouville's function (in progressions, and on shifted primes; the second is open) | `Failing.Parity.goldbach_parity_2dim`, `Failing.Parity.goldbach_parity_G2` |
+| Ford's open case: level `ν` and Hooley's condition at level `α` with `α + ν > 1` give `∑ (a n - 1) Λ_k(n) = O(x (log x)^(k-2))` for every `k ≥ 1` | `Failing.Ford.ford_positive` |
+| The same with the prime number theorem: `∑ a n Λ(n) ~ x` | `Failing.Ford.ford_positive_k1` |
+
 ## Layout
 
 | Directory | Contents |
@@ -108,6 +127,9 @@ The logged core audit reports only `propext`, `Classical.choice`, and `Quot.soun
 | `Failing/Shep/` | The direction of Shepherdson's criterion that is used: intermediate values in `ℝ*`, open induction for an integer part, the link to Mathlib's first-order syntax |
 | `Failing/FirstOrder.lean`, `Eventual.lean`, `Positive.lean` | First-order axioms and Goldbach sentences, the negative consequences, the positive model, and independence |
 | `Failing/MultipleRepresentations.lean`, `StandardModel.lean` | First-order disjoint-pair sentences, the integer model and the bridge to natural-number ternary Goldbach |
+| `Failing/Shadow.lean`, `Failing/Parity/`, `Failing/Ford/` | The companion results: split rings, the parity barrier, and Ford's question |
+| `FailingPNT/` | The prime number theorem inputs, discharged with PrimeNumberTheoremAnd |
+| `FullTernary*.lean` | Full ternary independence from Glazer's registered proof and the Palomar packaging |
 
 Mathlib has no real closures or Puiseux series, so the real closed fields are built inside the
 hyperreals (`Mathlib.Analysis.Real.Hyperreal`), where real closedness and the intermediate value
@@ -128,8 +150,8 @@ theorem hold coordinatewise.
   exact cofinal prime patterns. It shows on paper that eventual binary Goldbach remains
   independent when full ternary Goldbach is added to the theory. The fixed-`k` extension prescribes
   cofinal minimum prime-sum lengths `k` and `k + 1` by parity for every `k ≥ 3`.
-- The standard-model bridge takes the natural-number theorem as an explicit input. Release
-  v1.1.0 supplied it from Glazer's upstream proof. The eventual
+- The standard-model bridge takes the natural-number theorem as an explicit input. The
+  `FullTernary*` libraries supply it from Glazer's registered proof. The eventual
   ternary independence theorem uses the two local PID models.
 - For the UFD rung, Lean classifies the primes of `M` but does not prove that `M` is a UFD
   (existence of factorizations). The PID rung's `M` is proved to be a PID, so it is a UFD.
@@ -138,6 +160,9 @@ theorem hold coordinatewise.
 
 - J. S. Farland, *Open induction with cofinal primes does not decide Goldbach: two models,
   formalized in Lean* (preprint v1.0, Zenodo, 2026). [Preprint v1.0](https://doi.org/10.5281/zenodo.24802900)
+- J. S. Farland, *Eventual binary and full ternary Goldbach over open induction with cofinal
+  primes: independence formalized in Lean*, with companion Parts II and III (preprint v3.0,
+  Zenodo, 2026). [All versions](https://doi.org/10.5281/zenodo.24802899)
 
 - J. C. Shepherdson, *A non-standard model for a free variable fragment of number theory*, Bull.
   Acad. Polon. Sci. 12 (1964), 79–86.
@@ -149,6 +174,9 @@ theorem hold coordinatewise.
 ## Authorship, AI assistance and licence
 
 Joseph S. Farland directed the companion release and developed its constructions and Lean code
-with Claude (Anthropic). The follow-up proofs and Lean changes were developed with OpenAI Codex.
+with Claude (Anthropic). The v1.1.0 follow-up proofs and Lean changes were developed with OpenAI
+Codex. The v1.2.0 update (Glazer's registered proof, the module system, the Palomar entry) was
+developed with Claude. No external human reviewer has checked the mathematics or the
+formalization.
 Lean checks the formalized proofs in its kernel. The code is released under the Apache License 2.0
 (`LICENSE`).

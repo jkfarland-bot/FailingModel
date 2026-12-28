@@ -1,0 +1,9 @@
+# FailingModel v1.2.0 axiom audit: verification/PNTAxioms.lean
+# commit 586767d5b38f58b0b03467246a1c46515569900f
+# Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+# command: lake env lean verification/PNTAxioms.lean, run at 2026-12-28T07:39:20Z after 'lake build Failing FailingPNT' succeeded
+'Failing.Parity.liouvillePNT_of_moebiusPNT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Parity.moebiusPNT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Parity.liouvillePNT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Parity.parity_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Parity.parity_barrier_oddOmega' depends on axioms: [propext, Classical.choice, Quot.sound]

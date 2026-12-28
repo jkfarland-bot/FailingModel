@@ -1,0 +1,8 @@
+# FailingModel v1.2.0 axiom audit: verification/FordAxioms.lean
+# commit 586767d5b38f58b0b03467246a1c46515569900f
+# Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+# command: lake env lean verification/FordAxioms.lean, run at 2026-12-28T07:39:25Z after 'lake build Failing FailingPNT' succeeded
+'Failing.Ford.ford_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Ford.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Ford.nonsqf_mass_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Ford.ford_positive_k1' depends on axioms: [propext, Classical.choice, Quot.sound]

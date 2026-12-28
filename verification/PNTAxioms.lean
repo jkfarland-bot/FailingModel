@@ -9,3 +9,4 @@ public import FailingPNT
 #print axioms Failing.Parity.moebiusPNT
 #print axioms Failing.Parity.liouvillePNT
 #print axioms Failing.Parity.parity_barrier
+#print axioms Failing.Parity.parity_barrier_oddOmega

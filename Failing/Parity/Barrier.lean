@@ -8,7 +8,7 @@ public import Mathlib
 # A machine-checked parity barrier for sieve proofs
 
 The abstract framework, Selberg's parity example and the Goldbach instances.
-See `report.md` in the run folder for the plain-language statements.
+See `notes/parity-barrier.md` and Part II of the companion preprint for the statements.
 -/
 
 open Finset ArithmeticFunction
@@ -315,7 +315,7 @@ def selbergInput (X D : ℕ) (ε : ℝ) : TypeIInput :=
 
 /-- The hypothesis "PNT for `λ`" in effective form: `|L(y)| ≤ ε y` for `y ≥ y₀`.
 For every `ε > 0` such a `y₀` exists (Landau: equivalent to the prime number theorem);
-this is a cited input, not proved here. -/
+this is proved as `Failing.Parity.liouvillePNT` in `FailingPNT/Discharge.lean`. -/
 def PNTLiouville (ε : ℝ) (y₀ : ℕ) : Prop := ∀ y : ℕ, y₀ ≤ y → |L y| ≤ ε * y
 
 /-- The remainder bound behind Selberg's example: true remainder `0`, twisted data
@@ -478,7 +478,9 @@ elements of `[2, X]` are exactly the primes in `(z, X]`). Consider any lower-bou
 theorem of the form: for every `BoundingSieve` with support `[1, X]`, sifting primes `z#`,
 density `ν(d) = 1/d`, total mass `X`, weights `≤ 2`, and remainders `|rem d| ≤ 1 + ε X/d` for
 `d ∣ z#`, `d ≤ D`, the sifted sum is `≥ c`. If `|L(y)| ≤ ε y` for `y ≥ y₀` and `D y₀ ≤ X`,
-then `c ≤ 2`: the sieve cannot certify even one prime in `(z, X]` beyond the element `1`. -/
+then `c ≤ 2`. The value `2` is the weight that `1 + λ` puts on the sifted element `1`; it puts
+weight `0` on every prime in `(z, X]`. (Lowering the weight at `1` to `1` gives `c ≤ 1`; that
+sharpening is not formalized.) -/
 theorem boundingSieve_parity (X z D y₀ : ℕ) (ε : ℝ) (hε : 0 ≤ ε) (hX : 1 ≤ X)
     (hz : X ≤ z * z) (hlev : D * y₀ ≤ X) (hPNT : PNTLiouville ε y₀) (c : ℝ)
     (hLB : ∀ s : BoundingSieve, s.support = Icc 1 X → s.prodPrimes = primorial z →
@@ -666,8 +668,7 @@ theorem abs_L_le (y : ℕ) : |L y| ≤ y := by
 theorem pntLiouville_one : PNTLiouville 1 0 := fun y _ => by rw [one_mul]; exact abs_L_le y
 
 /-- Unconditional instance (tolerance `X/d`, i.e. 100% relative error, at every level `D`):
-proved with no cited input. The strength of `selberg_parity` comes from shrinking `ε`, which
-is exactly where PNT enters. **Caveat (round-2 critic):** at `ε = 1` the zero weight is already
+proved with no cited input. **Caveat:** at `ε = 1` the zero weight is already
 consistent (`zero_consistent_of_one_le` in `Extensions.lean`), so this instance has no parity
 content. The non-trivial unconditional instance is `classBlind_barrier` (`Extensions.lean`). -/
 theorem selberg_parity_unconditional (X D : ℕ) :

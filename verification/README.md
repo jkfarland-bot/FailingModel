@@ -1,4 +1,39 @@
-# Lean verification for FailingModel v1.1.0
+# Lean verification for FailingModel
+
+## FailingModel v1.2.0
+
+The audits ran in a Linux cloud container on 2026-12-28. The core-library audits (items 1 and 2)
+ran at commit `586767d5b38f58b0b03467246a1c46515569900f`, after the review corrections of the
+companion preprint. The full ternary audit (item 3) ran at commit
+`18389f9e677ff6d21ed900fa47f1e1fe8e86f012` (the merge of PR 10); since then the `FullTernary*`
+files and their dependencies are unchanged, and the core library has changed only in docstrings.
+
+| Input | Pin |
+| --- | --- |
+| Lean | `leanprover/lean4:v4.36.0` |
+| Mathlib | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
+| PrimeNumberTheoremAnd (`FailingPNT` only) | `471f10c8164d59ed782680c5cd5d884e632e43c9` |
+| Elliot Glazer's ternary Goldbach development (`FullTernary*` only) | `bfc85f92f9b4bb369dd488316342444b3da4a666` |
+
+1. `lake build Failing FailingPNT` completed successfully (18,401 jobs). The core audit
+   `Axioms.lean` printed 26 declarations; the `eventualGoldbach_independent` line was added for
+   this release. [Core audit](v1.2.0/core-axioms.log)
+2. The shadow, parity, prime number theorem, and Ford audits printed 5, 31, 5, and 4 declarations.
+   The shadow audit file, the `fake_add_mirror` line of the parity audit and the new theorem
+   `parity_barrier_oddOmega` in the prime number theorem audit were added for this release. [Shadow audit](v1.2.0/shadow-axioms.log) · [Parity audit](v1.2.0/parity-axioms.log) · [PNT audit](v1.2.0/pnt-axioms.log) · [Ford audit](v1.2.0/ford-axioms.log)
+3. `lake build FullTernarySolution FullTernaryChallenge` completed successfully (20,766 jobs).
+   It replayed outputs from the builds of 27 December 2026 (input hashes unchanged). The audit
+   printed Glazer's `PalomarTernaryGoldbach.ternary_goldbach`, the three full ternary declarations,
+   and the Palomar statement. [Full ternary audit](v1.2.0/full-ternary-axioms.log)
+4. The official Palomar preflight workflow (profile `palomar-standard-v1`) passed on the PR 10
+   branch on 27 December 2026.
+
+Every audited declaration depends only on `propext`, `Classical.choice`, and `Quot.sound`.
+
+From the repository root, `sha256sum -c verification/v1.2.0/SHA256SUMS` checks these logs, the
+audit entry points, the Palomar packaging, and the toolchain and Lake configuration.
+
+## Previous record: FailingModel v1.1.0
 
 The successful verification ran on Ubuntu under WSL on 2026-12-04. The closed-proof audit
 exited successfully at 23:38:39 UTC. This timestamp records the build.
@@ -34,6 +69,6 @@ The direct compact RH and GRH source build exhausted WSL memory. The release's r
 instructions document the cache route used for the successful check. The normal CI workflow builds
 the core library and runs its audit. [Build instructions](../README.md#build-with-the-published-compact-rh-and-grh-cache) · [Core workflow](../.github/workflows/build.yml)
 
-From the repository root, `sha256sum -c verification/SHA256SUMS` checks the captured logs,
+At the v1.1.0 tag, `sha256sum -c verification/SHA256SUMS` checks the captured logs,
 the two closed-proof entry points, and the audited toolchain and Lake configurations.
 [Checksum manifest](SHA256SUMS)
