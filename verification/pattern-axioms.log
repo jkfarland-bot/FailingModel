@@ -1,7 +1,7 @@
 # Prime-pattern axiom audit: verification/PatternAxioms.lean
-# commit 79b55dbc78755ba5afbbca298eae655b06e350f9
+# commit 2a3e4b341609bd839c352eade202e05d7135da38
 # Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
-# command: lake env lean verification/PatternAxioms.lean, run at 2026-12-28T09:38:12Z after 'lake build Failing FailingPNT' succeeded
+# command: lake env lean verification/PatternAxioms.lean, run at 2026-12-28T17:49:30Z after 'lake build Failing FailingPNT' succeeded (18,413 jobs)
 'Failing.FirstOrder.pid_not_primePattern' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.FirstOrder.pid_not_twinPrimes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.FirstOrder.patternModel_T' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -13,3 +13,22 @@
 'Failing.FirstOrder.gapPairs_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.FirstOrder.primeTriplets_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.FirstOrder.primeQuadruplets_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.models_of_rings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.primePattern_refuted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.linearPattern_refuted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.pid_not_linearPattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.linearModel_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.linearModel_linearPattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.linearPattern_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.linearPattern_refutable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.linearPattern_settled_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.sophieGermain_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.cunninghamChain_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.primePattern_refutable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.primePattern_provable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.primePattern_settled_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.pid_no_threeAP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.pid_not_primeAP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.primeAP_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.primeAP_provable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.FirstOrder.primeAP_not_refutable' depends on axioms: [propext, Classical.choice, Quot.sound]
