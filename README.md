@@ -46,7 +46,8 @@ with cofinal primes does not decide Goldbach: two models, formalized in Lean* (Z
 `lake build` builds the `Failing` library. The normal CI workflow also runs
 `lake env lean Axioms.lean` for the core declarations and
 `lake env lean verification/PatternAxioms.lean` for the prime-pattern, linear-pattern and
-progression results.
+progression results, `lake env lean verification/FordBoundaryAxioms.lean` for Ford's boundary
+line, and `lake env lean verification/HybridAxioms.lean` for the hybrid models.
 [Core workflow](.github/workflows/build.yml)
 
 ## Full ternary Goldbach independence (Palomar entry)
@@ -111,6 +112,9 @@ The logged core audit reports only `propext`, `Classical.choice`, and `Quot.soun
 | The dichotomy for shift patterns: the theory proves a cofinal pattern exactly when all its shifts are equal, refutes it exactly when it is inadmissible, and leaves every other pattern independent | `Failing.FirstOrder.primePattern_provable_iff`, `Failing.FirstOrder.primePattern_refutable_iff`, `Failing.FirstOrder.primePattern_settled_iff` |
 | Linear patterns (Dickson's conjecture over the theory): the theory refutes a cofinal pattern of forms `a x + c` exactly when it is inadmissible, and with two distinct forms decides it only then; Sophie Germain primes and Cunningham chains of each length `k ≥ 2` are independent | `Failing.FirstOrder.linearPattern_refutable_iff`, `Failing.FirstOrder.linearPattern_settled_iff`, `Failing.FirstOrder.sophieGermain_independent`, `Failing.FirstOrder.cunninghamChain_independent` |
 | Progressions of primes: the failing PID has no three-term progression of primes above `ω`; the theory proves cofinal `k`-term progressions exactly for `k ≤ 2` and refutes none | `Failing.FirstOrder.pid_no_threeAP`, `Failing.FirstOrder.primeAP_provable_iff`, `Failing.FirstOrder.primeAP_not_refutable`, `Failing.FirstOrder.primeAP_independent` |
+| Hybrid models: for every set `S` of hyperreals, a PID model of the theory in which no positive non-integer element of `S ∩ ℤ[ω]` is a sum of two primes (of any signs), every other positive infinite even element is a sum of two positive primes, and a positive infinite even element `x` with no `x / q` (`q` an odd prime) in `S` is `p + q r` with `p, q, r` positive primes | `Failing.FirstOrder.hybridModel_T`, `Failing.FirstOrder.hybridModel_no_sum`, `Failing.FirstOrder.hybridModel_goldbach`, `Failing.FirstOrder.hybridModel_chen` |
+| Eventual Chen ("above some threshold every even element is `p + q` or `p + q r`") does not give eventual Goldbach: in the model for `S = {2 ω^d : d ≥ 1}` the first holds and the second fails | `Failing.FirstOrder.chen_not_entails_eventualGoldbach`, `Failing.FirstOrder.pow_eventualChen`, `Failing.FirstOrder.pow_not_eventualGoldbach` |
+| Eventual Goldbach does not give Goldbach: in the model for `S = {2 ω}`, Goldbach fails at `2 ω` and holds at every other positive infinite even element | `Failing.FirstOrder.eventualGoldbach_not_entails_goldbach`, `Failing.FirstOrder.one_goldbach`, `Failing.FirstOrder.one_not_goldbach` |
 
 ## Companion results
 
@@ -121,6 +125,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | Result | Declaration |
 |---|---|
 | In a nonstandard split ring (a discretely ordered ring with a ring map `ε : M → ℤ` such that `x - ε x` is divisible by every nonzero integer), arbitrarily large positive even elements are not sums of two positive primes | `Failing.Shadow.goldbach_fails_cofinally` |
+| Split rings have no Dirichlet theorem: in a nonstandard split ring every infinite positive prime is `±1` modulo every nonzero integer, so no infinite prime is `2` modulo `5` (the step of Carl's Lemma 7, arXiv:1605.09222) | `Failing.Shadow.prime_congr_pm_one`, `Failing.Shadow.primes_two_mod_five_bounded` |
 | Type I sieve data cannot decide the primes: an explicit consistent weight with no mass on the target caps every lower-bound theorem | `Failing.Parity.TypeIInput.barrier`, `Failing.Parity.no_data_decider` |
 | Selberg's parity barrier with the prime number theorem for Liouville's function discharged: the data certify the total mass but no positive count of integers with an odd number of prime factors, in particular of primes | `Failing.Parity.parity_barrier_oddOmega`, `Failing.Parity.parity_barrier`, `Failing.Parity.liouvillePNT` |
 | The barrier for Goldbach pairs and Chen-type targets, conditional on stated hypotheses about Liouville's function (in progressions, and on shifted primes; the second is open) | `Failing.Parity.goldbach_parity_2dim`, `Failing.Parity.goldbach_parity_G2` |
@@ -139,6 +144,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | `Failing/Shep/` | The direction of Shepherdson's criterion that is used: intermediate values in `ℝ*`, open induction for an integer part, the link to Mathlib's first-order syntax |
 | `Failing/FirstOrder.lean`, `Eventual.lean`, `Positive.lean` | First-order axioms and Goldbach sentences, the negative consequences, the positive model, and independence |
 | `Failing/Pattern.lean`, `Failing/Pid/PatternLift.lean`, `Failing/Pid/PatternResidues.lean` | Prime-pattern sentences (twin primes and admissible tuples), the pattern residue model on the same tower, and two-sided independence |
+| `Failing/Hybrid.lean`, `Failing/Pid/HybridLift.lean`, `Failing/Pid/HybridFreeze.lean`, `Failing/Pid/HybridSum.lean` | Hybrid models: every prime is frozen except chosen splitting pairs, so Goldbach fails exactly on a chosen set; the Chen and single-exception corollaries |
 | `Failing/ModelsT.lean`, `Linear.lean`, `Progression.lean` | Reasoning inside an arbitrary model of the theory, linear prime patterns and their dichotomy, progressions of primes |
 | `Failing/MultipleRepresentations.lean`, `StandardModel.lean` | First-order disjoint-pair sentences, the integer model and the bridge to natural-number ternary Goldbach |
 | `Failing/Shadow.lean`, `Failing/Parity/`, `Failing/Ford/` | The companion results: split rings, the parity barrier, and Ford's question |
@@ -168,6 +174,10 @@ theorem hold coordinatewise.
   shows the theory does not refute. Macintyre and Marker have models of open induction alone whose
   infinite primes all lie in one class modulo 4; the note records what a countermodel of the full
   theory needs.
+- The [hybrid-model note](notes/hybrid-models.md) climbs above the theory. Lean proves that split
+  rings cannot satisfy Dirichlet's theorem, and that the theory with eventual Chen does not prove
+  eventual Goldbach, nor the theory with eventual Goldbach prove Goldbach. Adding Dirichlet's
+  theorem, Bertrand's postulate and prime `k`-tuples to the same models remains on paper.
 - The [ternary model proof](notes/ternary-with-binary-failures.md) constructs a countable
   open-induction PID satisfying full ternary Goldbach with cofinal binary failures and prescribed
   exact cofinal prime patterns. It shows on paper that eventual binary Goldbach remains
