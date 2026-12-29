@@ -48,5 +48,7 @@ public import Failing.Parity.Barrier
 public import Failing.Parity.Extensions
 public import Failing.Parity.LiouvilleFromMoebius
 public import Failing.Ford.Theorem
+public import Failing.Ford.Boundary.Residual.Final
+public import Failing.Ford.Sharp.LemmaS
 
 @[expose] public section

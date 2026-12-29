@@ -126,6 +126,8 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | The barrier for Goldbach pairs and Chen-type targets, conditional on stated hypotheses about Liouville's function (in progressions, and on shifted primes; the second is open) | `Failing.Parity.goldbach_parity_2dim`, `Failing.Parity.goldbach_parity_G2` |
 | Ford's open case: level `ν` and Hooley's condition at level `α` with `α + ν > 1` give `∑ (a n - 1) Λ_k(n) = O(x (log x)^(k-2))` for every `k ≥ 1` | `Failing.Ford.ford_positive` |
 | The same with the prime number theorem: `∑ a n Λ(n) ~ x` | `Failing.Ford.ford_positive_k1` |
+| Ford's boundary line `α + ν = 1` at `k = 1`: level `ν` and Hooley's condition at level `1 - ν` give `∑ (a n - 1) Λ(n) = o(x)`, hence `∑ a n Λ(n) ~ x`; two classical inputs are hypotheses (the Dress–Iwaniec–Tenenbaum bound and the density of integers with a divisor in `(y, Zy]`) | `Failing.Ford.ford_boundary_k1`, `Failing.Ford.ford_boundary_k1_pnt` |
+| Lemma S, the algebraic core of Ford's counterexamples for `α + ν < 1`: conjugation-closed sets of roots of unity with the required power-series coefficients exist for every admissible pair of levels | `Failing.Ford.Sharp.lemmaS_params`, `Failing.Ford.Sharp.lemmaS` |
 
 ## Layout
 
@@ -163,7 +165,9 @@ theorem hold coordinatewise.
   progressions of primes ([linear-pattern note](notes/linear-prime-patterns.md)). The exact
   spectra and the continuum of completions remain on paper. One case is open: a single form
   `a x + c` with `a ≥ 3` and `gcd(a, c) = 1` (Dirichlet's theorem over the theory), which Lean
-  shows the theory does not refute.
+  shows the theory does not refute. Macintyre and Marker have models of open induction alone whose
+  infinite primes all lie in one class modulo 4; the note records what a countermodel of the full
+  theory needs.
 - The [ternary model proof](notes/ternary-with-binary-failures.md) constructs a countable
   open-induction PID satisfying full ternary Goldbach with cofinal binary failures and prescribed
   exact cofinal prime patterns. It shows on paper that eventual binary Goldbach remains
