@@ -54,6 +54,18 @@ declarations, each depending only on `propext`, `Classical.choice`, and `Quot.so
 statements, not axioms. The v1.2.0 core audit `Axioms.lean` is unchanged, so the v1.2.0 checksums
 still pass. [Ford boundary audit](ford-boundary-axioms.log)
 
+## After v1.2.0: hybrid models and split rings
+
+These results are not part of the v1.2.0 release. `lake build Failing FailingPNT` completed
+successfully (18,443 jobs) and `lake env lean verification/HybridAxioms.lean` printed 25
+declarations, each depending only on `propext`, `Classical.choice`, and `Quot.sound`: the
+Dirichlet obstruction for split rings (`Failing/Shadow.lean`), the hybrid PID (finite valuation
+support, the PID property, the classification of its primes, Lemmas A, B and C, cofinal primes)
+and the first-order corollaries `chen_not_entails_eventualGoldbach` and
+`eventualGoldbach_not_entails_goldbach`. The v1.2.0 core audit `Axioms.lean` and the v1.2.0 shadow
+audit `verification/ShadowAxioms.lean` are unchanged, so the v1.2.0 checksums still pass.
+[Hybrid audit](hybrid-axioms.log)
+
 ## Previous record: FailingModel v1.1.0
 
 The successful verification ran on Ubuntu under WSL on 2026-12-04. The closed-proof audit

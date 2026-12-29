@@ -26,3 +26,5 @@ jobs:
         run: lake env lean verification/PatternAxioms.lean
       - name: Print Ford boundary-line axioms
         run: lake env lean verification/FordBoundaryAxioms.lean
+      - name: Print hybrid-model axioms
+        run: lake env lean verification/HybridAxioms.lean

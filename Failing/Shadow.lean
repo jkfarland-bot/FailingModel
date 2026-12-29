@@ -155,4 +155,77 @@ theorem goldbach_fails_cofinally (S : Split M) (hd : Discrete M) {m : M}
   · apply not_sum_two_primes S hd
     simp [map_sub, map_mul, map_ofNat, hεj]
 
+/-! ### Infinite primes have shadow `±1`, so Dirichlet's theorem fails in split rings -/
+
+/-- An infinite positive prime of a split ring has shadow `1` or `-1`. -/
+theorem shadow_eq_one_or_neg_one (S : Split M) (hd : Discrete M) {p : M}
+    (hp : Prime p) (hpos : 0 < p) (hinf : ∀ n : ℕ, (n : M) < p) :
+    S.ε p = 1 ∨ S.ε p = -1 := by
+  have hlow := neg_one_le_shadow_of_prime S hd hp hpos
+  set c := S.ε p with hc
+  -- a factorization `p = d * y` with `d` a non-unit integer forces `p = ±d`
+  have key : ∀ (d : ℤ) (y : M), p = (d : M) * y → d ≠ 1 → d ≠ -1 → False := by
+    intro d y hpy hd1 hdm1
+    rcases hp.irreducible.isUnit_or_isUnit hpy with h | h
+    · rcases intCast_isUnit_iff hd h with h' | h' <;> contradiction
+    · have hdp : (d.natAbs : M) < p := hinf d.natAbs
+      rcases isUnit_iff hd h with h' | h'
+      · rw [h', mul_one] at hpy
+        have : (d : M) ≤ (d.natAbs : M) := by
+          rw [Nat.cast_natAbs, Int.cast_abs]; exact le_abs_self _
+        linarith
+      · rw [h', mul_neg_one] at hpy
+        have : -(d : M) ≤ (d.natAbs : M) := by
+          rw [Nat.cast_natAbs, Int.cast_abs]; exact neg_le_abs _
+        linarith
+  by_cases h0 : c = 0
+  · obtain ⟨y, hy⟩ := S.dvd p 2 (by norm_num)
+    rw [← hc, h0] at hy
+    exact (key 2 y (by simpa using hy) (by norm_num) (by norm_num)).elim
+  · obtain ⟨y, hy⟩ := S.dvd p c h0
+    have hfac : p = (c : M) * (1 + y) := by rw [mul_add, mul_one, ← hy]; ring
+    by_cases h1 : c = 1
+    · exact Or.inl h1
+    · by_cases hm1 : c = -1
+      · exact Or.inr hm1
+      · exact (key c (1 + y) hfac h1 hm1).elim
+
+/-- Every infinite positive prime of a split ring is congruent to `±1` modulo every non-zero
+integer. -/
+theorem prime_congr_pm_one (S : Split M) (hd : Discrete M) {p : M}
+    (hp : Prime p) (hpos : 0 < p) (hinf : ∀ n : ℕ, (n : M) < p) (m : ℤ) (hm : m ≠ 0) :
+    (∃ y : M, p = 1 + (m : M) * y) ∨ ∃ y : M, p = -1 + (m : M) * y := by
+  obtain ⟨y, hy⟩ := S.dvd p m hm
+  rcases shadow_eq_one_or_neg_one S hd hp hpos hinf with h | h
+  · left; refine ⟨y, ?_⟩; rw [h] at hy; push_cast at hy; linear_combination hy
+  · right; refine ⟨y, ?_⟩; rw [h] at hy; push_cast at hy; linear_combination hy
+
+/-- **Dirichlet fails in split rings.** If `b` is congruent to neither `1` nor `-1` modulo `m`,
+then no infinite positive prime of a split ring is congruent to `b` modulo `m`. For example, a
+nonstandard split ring has no infinite prime congruent to `2` modulo `5`, so its primes in that
+class are bounded (this is the step of Carl, arXiv 1605.09222, Lemma 7, that excludes split
+models of `IE₂`). -/
+theorem no_infinite_prime_in_class (S : Split M) (hd : Discrete M) {m b : ℤ} (hm : m ≠ 0)
+    (hb : ∀ k : ℤ, b ≠ 1 + m * k ∧ b ≠ -1 + m * k) {p : M}
+    (hp : Prime p) (hpos : 0 < p) (hinf : ∀ n : ℕ, (n : M) < p) :
+    ¬ ∃ y : M, p = (b : M) + (m : M) * y := by
+  rintro ⟨y, hy⟩
+  rcases prime_congr_pm_one S hd hp hpos hinf m hm with ⟨z, hz⟩ | ⟨z, hz⟩
+  · have e : ((b : ℤ) : M) = (1 : ℤ) + (m : M) * (z - y) := by push_cast; linear_combination hz - hy
+    have := congrArg S.ε e
+    rw [map_add, map_mul, map_sub, map_intCast, map_intCast, map_intCast] at this
+    exact (hb (S.ε z - S.ε y)).1 this
+  · have e : ((b : ℤ) : M) = (-1 : ℤ) + (m : M) * (z - y) := by push_cast; linear_combination hz - hy
+    have := congrArg S.ε e
+    rw [map_add, map_mul, map_sub, map_intCast, map_intCast, map_intCast] at this
+    exact (hb (S.ε z - S.ε y)).2 this
+
+/-- In a nonstandard split ring the primes congruent to `2` modulo `5` are bounded. -/
+theorem primes_two_mod_five_bounded (S : Split M) (hd : Discrete M) {p : M}
+    (hp : Prime p) (hpos : 0 < p) (hinf : ∀ n : ℕ, (n : M) < p) :
+    ¬ ∃ y : M, p = 2 + 5 * y := by
+  have h := no_infinite_prime_in_class S hd (m := 5) (b := 2) (by norm_num)
+    (fun k => ⟨by omega, by omega⟩) hp hpos hinf
+  simpa using h
+
 end Failing.Shadow
