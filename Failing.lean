@@ -48,6 +48,7 @@ public import Failing.Pid.HybridLift
 public import Failing.Pid.HybridFreeze
 public import Failing.Pid.HybridSum
 public import Failing.Hybrid
+public import Failing.HybridMore
 public import Failing.Parity.Barrier
 public import Failing.Parity.Extensions
 public import Failing.Parity.LiouvilleFromMoebius

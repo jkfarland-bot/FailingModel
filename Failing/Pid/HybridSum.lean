@@ -15,7 +15,7 @@ set_option linter.unnecessarySimpa false
 
 * `MH_isPID`: `MH S` is a principal ideal domain.
 * `classify_h`: a prime of `MH S` is standard, frozen (`r · T n`), or special (a rational multiple
-  of a splitting generator, or of the partner of a stage whose target is outside `S`).
+  of a splitting generator, or of the partner of a plain stage whose target is outside `S`).
 * `no_sum_S` (Lemma A): an element of `S ∩ ℤ[ω]` that is not an integer and is positive is not a
   sum of two primes of `MH S`, whatever their signs.
 * `hybrid_pair` (Lemma B): a positive infinite even element outside `S` is a sum of two positive
@@ -23,6 +23,8 @@ set_option linter.unnecessarySimpa false
 * `hybrid_chen` (Lemma C): a positive infinite even element `s`, and an odd prime `q` with
   `s` a unit at `q` and `s / q ∉ S`, give `s = p + q r` with `p, r` positive primes.
 * `hybrid_cofinal`: positive primes are cofinal.
+* `hybrid_dirichlet`: for `1 < m` and `b` prime to `m`, positive primes `≡ b` mod `m` are
+  cofinal.
 -/
 
 namespace Failing.Pid
@@ -60,10 +62,10 @@ def FrozenP (n : ℕ) (a : ℝ*) : Prop :=
     a = (r : ℝ*) * T n
 
 /-- Special nonstandard primes: a rational multiple of the generator of stage `m`, or of its
-partner when the target is outside `S`. -/
+partner when the stage is plain and the target is outside `S`. -/
 def SpecialP (m : ℕ) (a : ℝ*) : Prop :=
   ∃ hs : IsSplitStage m, ∃ r : ℚ, ∃ y : D,
-    (y = splitGenD hs ∨ (splitTarget m ∉ S ∧ y = splitTargetD hs - splitGenD hs)) ∧
+    (y = splitGenD hs ∨ (PartnerSp S m ∧ y = splitTargetD hs - splitGenD hs)) ∧
     (∀ ℓ : Nat.Primes, ‖(r : ℚ_[ℓ])‖ * ‖hev S ℓ y‖ = 1) ∧ a = (r : ℝ*) * (y : ℝ*)
 
 lemma assoc_rat {u y : D} (h : Associated u y) : ∃ q : ℚ, q ≠ 0 ∧ u = algebraMap ℚ D q * y := by
@@ -171,7 +173,7 @@ lemma rat_mem_DQ (k : ℕ) (r : ℚ) : (r : ℝ*) ∈ DQ (G k) := by
 
 lemma special_r_ne {m : ℕ} {a : ℝ*} (h : SpecialP S m a) :
     ∃ hs : IsSplitStage m, ∃ r : ℚ, ∃ y : D, r ≠ 0 ∧
-      (y = splitGenD hs ∨ (splitTarget m ∉ S ∧ y = splitTargetD hs - splitGenD hs)) ∧
+      (y = splitGenD hs ∨ (PartnerSp S m ∧ y = splitTargetD hs - splitGenD hs)) ∧
       (∀ ℓ : Nat.Primes, ‖(r : ℚ_[ℓ])‖ * ‖hev S ℓ y‖ = 1) ∧ a = (r : ℝ*) * (y : ℝ*) := by
   obtain ⟨hs, r, y, hy, hr, ha⟩ := h
   refine ⟨hs, r, y, ?_, hy, hr, ha⟩
@@ -306,14 +308,14 @@ private lemma same_gen {m : ℕ} (_hs : IsSplitStage m) {r r' : ℚ} {y : ℝ*}
     rw [e]; exact mul_mem (rat_mem_DQ _ _) (s_level hsS hs0 hsZ hpos hnz m)
 
 /-- The mixed same-stage case: generator plus partner. -/
-private lemma same_mixed {m : ℕ} (hs : IsSplitStage m) (hS : splitTarget m ∉ S) {r r' : ℚ}
+private lemma same_mixed {m : ℕ} (hs : IsSplitStage m) (hS : PartnerSp S m) {r r' : ℚ}
     (hr : ∀ ℓ : Nat.Primes, ‖(r : ℚ_[ℓ])‖ * ‖hev S ℓ (splitGenD hs)‖ = 1)
     (h : (r : ℝ*) * splitGen m + (r' : ℝ*) * (splitTarget m - splitGen m) = s) : False := by
   by_cases hrr : r = r'
   · subst hrr
     have hsx : s = (r : ℝ*) * splitTarget m := by rw [← h]; ring
     rcases gen_coeff S hs hr with rfl | rfl
-    · apply hS
+    · apply hS.1
       have e : splitTarget m = s := by rw [hsx, Rat.cast_one, one_mul]
       rw [e]; exact hsS
     · have hx := (splitGen_pos_lt hs).1.trans (splitGen_pos_lt hs).2
@@ -378,12 +380,12 @@ theorem no_sum_S {s : ℝ*} (hsS : s ∈ S) (hs0 : s ∈ DZ (G 0)) (hpos : 0 < s
 /-! ### Lemma B: Goldbach off `S` -/
 
 /-- **Lemma B.** A positive infinite even element of `MH S` outside `S` is a sum of two positive
-primes, the generator and the partner of a splitting stage of the target. -/
+primes, the generator and the partner of a plain splitting stage of the target. -/
 theorem hybrid_pair {x y : MH S} (hxy : (x : D) = 2 * (y : D)) (hpos : 0 < ((x : D) : ℝ*))
     (hinf : ¬ Bdd ((x : D) : ℝ*)) (hS : ((x : D) : ℝ*) ∉ S) :
     ∃ n, ∃ hs : IsSplitStage n, ∃ p q : MH S, Prime p ∧ Prime q ∧ x = p + q ∧
       (p : D) = splitGenD hs ∧ (q : D) = splitTargetD hs - splitGenD hs := by
-  obtain ⟨n, hs, ht⟩ := split_stage_exists (mem_D.mp (x : D).2) hpos hinf
+  obtain ⟨n, -, hs, ht, hpl⟩ := plain_stage_exists_ge 0 (mem_D.mp (x : D).2) hpos hinf
   have htD : splitTargetD hs = (x : D) := Subtype.ext ht
   have hloc (ℓ : Nat.Primes) : ‖hev S ℓ (splitTargetD hs) / 2‖ ≤ 1 := by
     rw [htD, hxy, map_mul, map_ofNat, mul_comm (2 : ℚ_[ℓ]),
@@ -391,7 +393,7 @@ theorem hybrid_pair {x y : MH S} (hxy : (x : D) = 2 * (y : D)) (hpos : 0 < ((x :
     exact y.2 ℓ
   have h1 : FailingR.UnitValR (hev S) (splitGenD hs) := fun ℓ => hev_gen_unit S ℓ hs
   have h2 : FailingR.UnitValR (hev S) (splitTargetD hs - splitGenD hs) :=
-    fun ℓ => hev_other_unit S ℓ hs (by rw [ht]; exact hS) (hloc ℓ)
+    fun ℓ => hev_other_unit S ℓ hs ⟨by rw [ht]; exact hS, hpl⟩ (hloc ℓ)
   refine ⟨n, hs, ⟨_, FailingR.unitVal_mem _ h1⟩, ⟨_, FailingR.unitVal_mem _ h2⟩,
     FailingR.unitVal_prime _ h1 (splitGen_prime hs),
     FailingR.unitVal_prime _ h2 (splitOther_prime hs), ?_, rfl, rfl⟩
@@ -403,7 +405,7 @@ theorem hybrid_pair {x y : MH S} (hxy : (x : D) = 2 * (y : D)) (hpos : 0 < ((x :
 
 /-- **Lemma C.** Let `s ∈ MH S` be positive, infinite and even, and `q` an odd prime with
 `‖τ_q s‖ = 1` and `s / q ∉ S`. Then `s = p + q r` with `p = s - q u` and `r = u` primes of `MH S`,
-where `u` is the generator of a splitting stage of the target `s / q`. -/
+where `u` is the generator of a plain splitting stage of the target `s / q`. -/
 theorem hybrid_chen {s y : MH S} (hsy : (s : D) = 2 * (y : D)) (hpos : 0 < ((s : D) : ℝ*))
     (hinf : ¬ Bdd ((s : D) : ℝ*)) (q : Nat.Primes) (hq2 : (q : ℕ) ≠ 2)
     (hqs : ‖hev S q (s : D)‖ = 1) (hS : ((1 / (q : ℚ) : ℚ) : ℝ*) * ((s : D) : ℝ*) ∉ S) :
@@ -428,7 +430,7 @@ theorem hybrid_chen {s y : MH S} (hsy : (s : D) = 2 * (y : D)) (hpos : 0 < ((s :
       rw [haval, hc, ← mul_assoc]; push_cast; field_simp
     rw [e, abs_mul, abs_of_pos hqpos]; push_cast
     exact mul_le_mul_of_nonneg_left hk hqpos.le
-  obtain ⟨n, hs, ht⟩ := split_stage_exists (mem_D.mp aD.2) hapos hainf
+  obtain ⟨n, -, hs, ht, hpl⟩ := plain_stage_exists_ge 0 (mem_D.mp aD.2) hapos hainf
   have htD : splitTargetD hs = aD := Subtype.ext ht
   have hgen : FailingR.UnitValR (hev S) (splitGenD hs) := fun ℓ => hev_gen_unit S ℓ hs
   set P : D := splitTargetD hs - splitGenD hs with hP
@@ -459,7 +461,7 @@ theorem hybrid_chen {s y : MH S} (hsy : (s : D) = 2 * (y : D)) (hpos : 0 < ((s :
             div_one]
         rw [e, norm_mul, hcn, one_mul]; exact y.2 ℓ
       rw [hpD, map_mul, norm_mul, map_natCast, hℓq, one_mul]
-      exact hev_other_unit S ℓ hs (by rw [ht, haval]; exact hS) hloc
+      exact hev_other_unit S ℓ hs ⟨by rw [ht, haval]; exact hS, hpl⟩ hloc
   have hPprime : Prime P := splitOther_prime hs
   have hpprime : Prime pD := by
     have hu : IsUnit ((q : ℕ) : D) := by
@@ -517,6 +519,80 @@ theorem hybrid_cofinal (b : MH S) : ∃ p : MH S, Prime p ∧ ((b : D) : ℝ*) <
   rw [splitGen, ht, hxdef, ← mul_assoc]
   calc ((b : D) : ℝ*) < y := hby
     _ ≤ ((δ : ℝ*) * ω) * y := le_mul_of_one_le_left (zero_le_one.trans hy1) hδω
+
+/-! ### Dirichlet -/
+
+/-- **Dirichlet in `MH S`.** For `1 < m` and `b` prime to `m`, the generators of the Dirichlet
+stages of type `(m, b)` for the targets `ω y` are cofinal positive primes `≡ b` mod `m`. -/
+theorem hybrid_dirichlet {m b : ℕ} (hm : 1 < m) (hb : Nat.Coprime b m) (c : MH S) :
+    ∃ p k : MH S, Prime p ∧ ((c : D) : ℝ*) < ((p : D) : ℝ*) ∧ 0 < ((p : D) : ℝ*) ∧
+      p = (b : MH S) + (m : MH S) * k := by
+  classical
+  -- a stage beyond the decisions at the primes dividing `m`
+  obtain ⟨N, hN⟩ : ∃ N, ∀ ℓ : Nat.Primes, (ℓ : ℕ) ∣ m → (hdec S ℓ).N ≤ N := by
+    have hfin : {ℓ : Nat.Primes | (ℓ : ℕ) ∣ m}.Finite :=
+      ((Set.finite_le_nat m).preimage Subtype.val_injective.injOn).subset
+        (fun ℓ hℓ => Nat.le_of_dvd (by omega) hℓ)
+    obtain ⟨N, hN⟩ := (hfin.image (fun ℓ => (hdec S ℓ).N)).bddAbove
+    exact ⟨N, fun ℓ hℓ => hN ⟨ℓ, hℓ, rfl⟩⟩
+  set y : ℝ* := max ((c : D) : ℝ*) 0 + 1 with hydef
+  have hy1 : (1 : ℝ*) ≤ y := le_add_of_nonneg_left (le_max_right _ _)
+  have hcy : ((c : D) : ℝ*) < y := (le_max_left _ _).trans_lt (lt_add_one _)
+  have hyD : y ∈ D := by
+    have hmax : max ((c : D) : ℝ*) 0 ∈ D := by
+      rcases le_total ((c : D) : ℝ*) 0 with h | h
+      · rw [max_eq_right h]; exact zero_mem _
+      · rw [max_eq_left h]; exact (c : D).2
+    exact add_mem hmax (one_mem _)
+  set x : ℝ* := ω * y with hxdef
+  have hxD : x ∈ D := mul_mem omega_mem_D hyD
+  have hxpos : 0 < x := mul_pos omega_pos' (zero_lt_one.trans_le hy1)
+  have hωx : ω ≤ x := le_mul_of_one_le_right omega_pos'.le hy1
+  have hxinf : ¬ Bdd x := by
+    intro hb
+    obtain ⟨k, hk⟩ := bdd_iff.mp hb
+    exact (not_lt_of_ge ((le_abs_self _).trans hk)) ((natCast_lt_omega k).trans_le hωx)
+  obtain ⟨n, hn, hs, ht, hty⟩ := dir_stage_exists_ge N hm hb (mem_D.mp hxD) hxpos hxinf
+  have hgen : FailingR.UnitValR (hev S) (splitGenD hs) := fun ℓ => hev_gen_unit S ℓ hs
+  have hm0 : (m : ℚ) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
+  set kD : D := algebraMap ℚ D (1 / (m : ℚ)) * (splitGenD hs - (b : D)) with hkD
+  have hk : kD ∈ MH S := by
+    intro ℓ
+    have e : hev S ℓ kD = (hev S ℓ (splitGenD hs) - b) / m := by
+      rw [hkD, map_mul, hev_rat, map_sub, map_natCast]; push_cast; ring
+    rw [e]
+    by_cases hℓ : (hdec S ℓ).N ≤ n
+    · exact hev_dir S ℓ hs hℓ hty
+    · have hℓm : ¬ (ℓ : ℕ) ∣ m := fun h => hℓ ((hN ℓ h).trans hn)
+      have hm1 : ‖(m : ℚ_[ℓ])‖ = 1 :=
+        Padic.norm_natCast_eq_one_iff.2 ((Nat.Prime.coprime_iff_not_dvd ℓ.2).2 hℓm)
+      rw [norm_div, hm1, div_one, sub_eq_add_neg]
+      refine (Padic.nonarchimedean _ _).trans (max_le (hgen ℓ).le ?_)
+      rw [norm_neg]
+      simpa using Padic.norm_int_le_one (p := ℓ) (b : ℤ)
+  refine ⟨⟨_, FailingR.unitVal_mem _ hgen⟩, ⟨kD, hk⟩,
+    FailingR.unitVal_prime _ hgen (splitGen_prime hs), ?_, (splitGen_pos_lt hs).1, ?_⟩
+  · obtain ⟨hδ0, -, -⟩ := dlt_spec (RQ (G n)) (rq_countable (linv_all n).fin)
+    set δ : ℝ := dlt (RQ (G n)) with hδdef
+    obtain ⟨k, hk⟩ := exists_nat_gt (1 / δ)
+    have hkω : ((k : ℝ) : ℝ*) < ω := by exact_mod_cast natCast_lt_omega k
+    have h1 : ((1 / δ : ℝ) : ℝ*) < ω := (coe_lt_coe.2 hk).trans hkω
+    have hδω : (1 : ℝ*) ≤ (δ : ℝ*) * ω := by
+      have he : (δ : ℝ*) * ((1 / δ : ℝ) : ℝ*) = 1 := by
+        rw [← coe_mul, mul_one_div_cancel hδ0.ne', coe_one]
+      rw [← he]
+      exact mul_le_mul_of_nonneg_left h1.le (coe_pos.2 hδ0).le
+    change ((c : D) : ℝ*) < splitGen n
+    rw [splitGen, ht, hxdef, ← mul_assoc]
+    calc ((c : D) : ℝ*) < y := hcy
+      _ ≤ ((δ : ℝ*) * ω) * y := le_mul_of_one_le_left (zero_le_one.trans hy1) hδω
+  · apply Subtype.ext
+    change splitGenD hs = ((b : MH S) : D) + ((m : MH S) : D) * kD
+    have h1 : (m : D) * algebraMap ℚ D (1 / (m : ℚ)) = 1 := by
+      rw [← map_natCast (algebraMap ℚ D), ← map_mul, mul_one_div_cancel hm0, map_one]
+    push_cast
+    rw [hkD, ← mul_assoc, h1, one_mul]
+    ring
 
 end
 
