@@ -47,14 +47,15 @@ audit `Axioms.lean` is unchanged, so the v1.2.0 checksums still pass. [Pattern a
 ## After v1.2.0: Ford's boundary line and Lemma S
 
 These results are not part of the v1.2.0 release. `lake build Failing FailingPNT` completed
-successfully (18,445 jobs) and `lake env lean verification/HybridAxioms.lean` printed 44
+successfully (18,447 jobs) and `lake env lean verification/HybridAxioms.lean` printed 59
 declarations, each depending only on `propext`, `Classical.choice`, and `Quot.sound`: the
 Dirichlet obstruction for split rings (`Failing/Shadow.lean`), the hybrid PID (finite valuation
 support, the PID property, the classification of its primes, Lemmas A, B and C, cofinal primes,
-primes in every coprime class, prime patterns), the first-order corollaries
-`chen_not_entails_eventualGoldbach` and `eventualGoldbach_not_entails_goldbach`, and their
+primes in every coprime class, linear prime patterns), the first-order corollaries
+`chen_not_entails_eventualGoldbach` and `eventualGoldbach_not_entails_goldbach`, their
 strengthenings with Bertrand's postulate, Dirichlet's theorem and prime `k`-tuples
-(`Failing/HybridMore.lean`). The v1.2.0 core audit `Axioms.lean` and the v1.2.0 shadow
+(`Failing/HybridMore.lean`), and with Dickson's conjecture, ternary Goldbach and lacunary
+exceptions (`Failing/HybridDickson.lean`). The v1.2.0 core audit `Axioms.lean` and the v1.2.0 shadow
 audit `verification/ShadowAxioms.lean` are unchanged, so the v1.2.0 checksums still pass.
 [Hybrid audit](hybrid-axioms.log)
 

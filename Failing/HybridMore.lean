@@ -19,7 +19,7 @@ The hybrid models of `Failing/Hybrid.lean` satisfy more of prime number theory.
 * Dirichlet's theorem for every class `b` mod `m` with `b` prime to `m` (`hybridModel_dirichlet`):
   the generators of the Dirichlet stages of type `(m, b)` (`Pid/HybridLift.lean`).
 * The prime `k`-tuples conjecture for every admissible pattern (`hybridModel_patterns`): the
-  generators of the pattern stages, whose shifts are kept prime.
+  generators of the linear stages for the shift forms `x + h`, which are kept prime.
 
 `primeAxioms` collects these three. With the natural-number theorems as hypotheses, the models also
 satisfy Chen's theorem with its standard threshold and, for `S = {2 ω}`, the statement that
@@ -353,18 +353,31 @@ theorem hybridModel_dirichlet : hybridModel S ⊨ dirichletAxioms := by
 
 /-! ### Prime `k`-tuples -/
 
-/-- **The prime `k`-tuples conjecture in every hybrid model.** -/
+/-- **The prime `k`-tuples conjecture in every hybrid model**: the shifts `x + h` form an eligible
+linear system. -/
 theorem hybridModel_patterns : hybridModel S ⊨ patternAxioms := by
   refine ⟨fun φ hφ => ?_⟩
   obtain ⟨H, h0, hH, rfl⟩ := hφ
   rw [realize_primePattern]
   intro c
-  obtain ⟨p, hcp, hp⟩ := Failing.Pid.hybrid_pattern S h0 hH ((hybridEquiv S).symm c)
+  have hel : LEligible (H.map fun h : ℕ => ((1 : ℕ), (h : ℤ))) := by
+    refine ⟨List.mem_map.2 ⟨0, h0, rfl⟩, ?_, fun ℓ hℓ => ?_⟩
+    · intro f hf
+      obtain ⟨h, -, rfl⟩ := List.mem_map.1 hf
+      exact one_pos
+    · obtain ⟨b, hb⟩ := hH ℓ hℓ
+      refine ⟨b, fun f hf => ?_⟩
+      obtain ⟨h, hh, rfl⟩ := List.mem_map.1 hf
+      simpa using hb h hh
+  obtain ⟨p, hcp, hp⟩ := Failing.Pid.hybrid_linear S hel ((hybridEquiv S).symm c)
   refine ⟨hybridEquiv S p, ?_, fun h hh => ?_⟩
   · change (c : ℝ*) < ((p : D) : ℝ*)
     rw [coe_hybridEquiv_symm] at hcp
     exact hcp
-  · obtain ⟨hpr, hpos⟩ := hp h hh
+  · obtain ⟨hpr, hpos⟩ := hp (1, h) (List.mem_map.2 ⟨h, hh, rfl⟩)
+    have e1 : (((1 : ℕ) : MH S) * p + ((h : ℤ) : MH S)) = p + (h : MH S) := by
+      rw [Nat.cast_one, one_mul, Int.cast_natCast]
+    rw [e1] at hpr hpos
     have e : hybridEquiv S p + (h : hybridModel S) = hybridEquiv S (p + (h : MH S)) := by
       apply Subtype.ext
       rw [Subring.coe_add, coe_hybridEquiv, coe_hybridEquiv]

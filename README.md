@@ -117,6 +117,9 @@ The logged core audit reports only `propext`, `Classical.choice`, and `Quot.soun
 | Eventual Goldbach does not give Goldbach: in the model for `S = {2 ω}`, Goldbach fails at `2 ω` and holds at every other positive infinite even element | `Failing.FirstOrder.eventualGoldbach_not_entails_goldbach`, `Failing.FirstOrder.one_goldbach`, `Failing.FirstOrder.one_not_goldbach` |
 | The hybrid models also satisfy Bertrand's postulate (when `2 y` and `2 y + 2` are never both in `S`), Dirichlet's theorem for every class `b` mod `m` with `gcd(b, m) = 1`, and the prime `k`-tuples conjecture for every admissible pattern | `Failing.FirstOrder.hybridModel_bertrand`, `Failing.FirstOrder.hybridModel_dirichlet`, `Failing.FirstOrder.hybridModel_patterns`, `Failing.FirstOrder.hybridModel_T_prime` |
 | Adding Bertrand, Dirichlet and prime `k`-tuples to the theory changes neither result: with eventual Chen it does not prove eventual Goldbach, and with eventual Goldbach it does not prove Goldbach. If Chen's theorem holds in `ℕ` above `c`, the same holds with Chen's threshold `c`; if Goldbach holds in `ℕ`, "Goldbach has at most one exception" does not give Goldbach | `Failing.FirstOrder.prime_chen_not_entails_eventualGoldbach`, `Failing.FirstOrder.prime_eventualGoldbach_not_entails_goldbach`, `Failing.FirstOrder.prime_chenFrom_not_entails_eventualGoldbach`, `Failing.FirstOrder.atMostOne_not_entails_goldbach` |
+| The hybrid models satisfy Dickson's conjecture for every admissible system of linear forms `a x + c` with `a ≥ 1` (so also `k`-tuples in a fixed residue class, Sophie Germain primes and Cunningham chains), and eventual ternary Goldbach; with ternary Goldbach in `ℕ` (Helfgott) they satisfy the full ternary sentence | `Failing.FirstOrder.hybridModel_dickson`, `Failing.FirstOrder.hybridModel_eventualTernary`, `Failing.FirstOrder.hybridModel_ternary` |
+| Adding Dickson's conjecture and ternary Goldbach changes neither result: with eventual Chen and eventual ternary Goldbach the theory does not prove eventual Goldbach, and with eventual Goldbach it does not prove Goldbach; the same with Chen's threshold and full ternary Goldbach given both in `ℕ`, and with "at most one exception" given Goldbach in `ℕ` | `Failing.FirstOrder.dickson_not_entails_eventualGoldbach`, `Failing.FirstOrder.dickson_std_not_entails_eventualGoldbach`, `Failing.FirstOrder.dickson_eventualGoldbach_not_entails_goldbach`, `Failing.FirstOrder.dickson_atMostOne_not_entails_goldbach` |
+| Lacunary exceptions: the scheme "if `x < y` are Goldbach exceptions then `k x < y`" (every `k`) gives eventual Goldbach in `ℤ`, but if Goldbach holds in `ℕ` it does not over the theory, even with Dickson, ternary Goldbach and Chen | `Failing.FirstOrder.int_lacunary_eventualGoldbach`, `Failing.FirstOrder.lacunary_not_entails_eventualGoldbach` |
 
 ## Companion results
 
@@ -146,7 +149,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | `Failing/Shep/` | The direction of Shepherdson's criterion that is used: intermediate values in `ℝ*`, open induction for an integer part, the link to Mathlib's first-order syntax |
 | `Failing/FirstOrder.lean`, `Eventual.lean`, `Positive.lean` | First-order axioms and Goldbach sentences, the negative consequences, the positive model, and independence |
 | `Failing/Pattern.lean`, `Failing/Pid/PatternLift.lean`, `Failing/Pid/PatternResidues.lean` | Prime-pattern sentences (twin primes and admissible tuples), the pattern residue model on the same tower, and two-sided independence |
-| `Failing/Hybrid.lean`, `Failing/HybridMore.lean`, `Failing/Pid/HybridLift.lean`, `Failing/Pid/HybridFreeze.lean`, `Failing/Pid/HybridSum.lean` | Hybrid models: every prime is frozen except chosen splitting pairs, so Goldbach fails exactly on a chosen set; typed stages add Dirichlet's theorem and prime `k`-tuples, and Bertrand's postulate holds; the Chen and single-exception corollaries |
+| `Failing/Hybrid.lean`, `Failing/HybridMore.lean`, `Failing/HybridDickson.lean`, `Failing/Pid/HybridLift.lean`, `Failing/Pid/HybridFreeze.lean`, `Failing/Pid/HybridSum.lean` | Hybrid models: every prime is frozen except chosen splitting pairs, so Goldbach fails exactly on a chosen set; typed stages add Dirichlet's theorem and linear prime patterns (Dickson's conjecture), and Bertrand's postulate and ternary Goldbach hold; the Chen, single-exception and lacunary-exception corollaries |
 | `Failing/ModelsT.lean`, `Linear.lean`, `Progression.lean` | Reasoning inside an arbitrary model of the theory, linear prime patterns and their dichotomy, progressions of primes |
 | `Failing/MultipleRepresentations.lean`, `StandardModel.lean` | First-order disjoint-pair sentences, the integer model and the bridge to natural-number ternary Goldbach |
 | `Failing/Shadow.lean`, `Failing/Parity/`, `Failing/Ford/` | The companion results: split rings, the parity barrier, and Ford's question |
@@ -179,7 +182,9 @@ theorem hold coordinatewise.
 - The [hybrid-model note](notes/hybrid-models.md) climbs above the theory. Lean proves that split
   rings cannot satisfy Dirichlet's theorem, and that the theory with eventual Chen does not prove
   eventual Goldbach, nor the theory with eventual Goldbach prove Goldbach, and that both stay true
-  after adding Bertrand's postulate, Dirichlet's theorem and the prime `k`-tuples conjecture.
+  after adding Bertrand's postulate, Dirichlet's theorem, Dickson's conjecture for linear forms
+  and ternary Goldbach. Exceptions that are lacunary at every ratio, which in `ℤ` force eventual
+  Goldbach, do not force it over the theory.
 - The [ternary model proof](notes/ternary-with-binary-failures.md) constructs a countable
   open-induction PID satisfying full ternary Goldbach with cofinal binary failures and prescribed
   exact cofinal prime patterns. It shows on paper that eventual binary Goldbach remains
