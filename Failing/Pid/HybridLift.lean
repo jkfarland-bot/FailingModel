@@ -10,13 +10,146 @@ public import Failing.Pid.PositiveLift
 As for the positive model (`PositiveLift.lean`), the front of a decision realizes a given finite
 residue point, and at later splitting steps an even integral target gets two unit-valued summands.
 In addition the new generator is a unit at every later splitting step, whatever the target.
+
+Splitting stages carry a type, read off their level index (`stageCode`). A *Dirichlet* stage of
+type `(m, b)`, with `b` prime to `m`, sends its generator into the class `b` mod `m` at every prime
+`ℓ ∣ m` (`dirType`, `hybridTau_split`); there the partner gets no unit condition. All other stages
+are *plain*. Every target is split at stages of every type arbitrarily far along the tower
+(`typed_stage_exists_ge`).
 -/
 
 namespace Failing.Pid
 
-open Polynomial Hyperreal IntermediateField
+open Polynomial Hyperreal IntermediateField Failing.Skel
 
 noncomputable section
+
+/-! ### Stage types -/
+
+/-- The type code of stage `n`: the first coordinate of its level index. -/
+def stageCode (n : ℕ) : ℕ := (n / 2).unpair.1.unpair.1
+
+open Classical in
+/-- The Dirichlet type of stage `n`. An odd code `2 ⟪m, b⟫ + 1` with `1 < m` and `b` prime to `m`
+gives `some (m, b)`: the stage puts its generator in the class `b` mod `m`. -/
+def dirType (n : ℕ) : Option (ℕ × ℕ) :=
+  if stageCode n % 2 = 1 ∧ 1 < (stageCode n / 2).unpair.1 ∧
+      Nat.Coprime (stageCode n / 2).unpair.2 (stageCode n / 2).unpair.1
+  then some (stageCode n / 2).unpair else none
+
+/-- An admissible pattern: at every prime some residue class avoids every shift. -/
+def PAdmissible (H : List ℕ) : Prop :=
+  ∀ ℓ : ℕ, ℓ.Prime → ∃ b : ZMod ℓ, ∀ h ∈ H, b + (h : ZMod ℓ) ≠ 0
+
+open Classical in
+/-- The pattern type of stage `n`. An even code `2 (j + 1)`, where `j` encodes an admissible list
+`H` containing `0`, gives `some H`: the stage makes every shift `u + h` (`h ∈ H`) of its generator
+a unit. -/
+def patType (n : ℕ) : Option (List ℕ) :=
+  if stageCode n % 2 = 0 ∧ stageCode n ≠ 0 then
+    (Encodable.decode (α := List ℕ) (stageCode n / 2 - 1)).bind
+      (fun H => if 0 ∈ H ∧ PAdmissible H then some H else none)
+  else none
+
+/-- A plain stage: no congruence or pattern condition on the generator. -/
+def IsPlain (n : ℕ) : Prop := dirType n = none ∧ patType n = none
+
+/-- The shifts of the generator of stage `n` that are made units: the pattern of a pattern stage,
+and `[0]` otherwise. -/
+def shifts (n : ℕ) : List ℕ := (patType n).getD [0]
+
+lemma dirType_spec {n m b : ℕ} (h : dirType n = some (m, b)) : 1 < m ∧ Nat.Coprime b m := by
+  unfold dirType at h
+  split_ifs at h with hc
+  simp only [Option.some.injEq] at h
+  obtain ⟨-, h1, h2⟩ := hc
+  rw [h] at h1 h2
+  exact ⟨h1, h2⟩
+
+lemma patType_spec {n : ℕ} {H : List ℕ} (h : patType n = some H) :
+    0 ∈ H ∧ PAdmissible H ∧ stageCode n % 2 = 0 := by
+  unfold patType at h
+  split_ifs at h with hc
+  obtain ⟨H', -, hH'⟩ := Option.bind_eq_some_iff.1 h
+  split_ifs at hH' with hc'
+  simp only [Option.some.injEq] at hH'
+  subst hH'
+  exact ⟨hc'.1, hc'.2, hc.1⟩
+
+lemma dirType_odd {n : ℕ} {t : ℕ × ℕ} (h : dirType n = some t) : stageCode n % 2 = 1 := by
+  unfold dirType at h
+  split_ifs at h with hc
+  exact hc.1
+
+lemma not_dir_pat {n : ℕ} {t : ℕ × ℕ} {H : List ℕ} (h1 : dirType n = some t)
+    (h2 : patType n = some H) : False := by
+  have := dirType_odd h1
+  have := (patType_spec h2).2.2
+  omega
+
+lemma zero_mem_shifts (n : ℕ) : 0 ∈ shifts n := by
+  unfold shifts
+  cases h : patType n with
+  | none => simp
+  | some H => exact (patType_spec h).1
+
+lemma shifts_plain {n k : ℕ} (hp : IsPlain n) (hk : k ∈ shifts n) : k = 0 := by
+  simpa [shifts, hp.2] using hk
+
+/-- Every eligible target is split at stages of every type code, arbitrarily far along. -/
+lemma typed_stage_exists_ge (N c : ℕ) {a : ℝ*} (hmem : ∃ m, a ∈ DQ (G m))
+    (hpos : 0 < a) (hinf : ¬ Bdd a) :
+    ∃ n, N ≤ n ∧ IsSplitStage n ∧ splitTarget n = a ∧ stageCode n = c := by
+  obtain ⟨m, hm⟩ := hmem
+  set M := Nat.pair c (max N m) with hMdef
+  have hM : max N m ≤ M := Nat.right_le_pair c _
+  have haM := dq_mono (G_mono ((le_max_right N m).trans hM)) hm
+  obtain ⟨k, hk⟩ := enum_surj _ (rq_countable (linv_all M).fin) (dq_le_rq _ _ haM)
+  set n := 2 * Nat.pair M k
+  have hn2 : n / 2 = Nat.pair M k := by omega
+  have hlev : (n / 2).unpair.1 = M := by rw [hn2, Nat.unpair_pair]
+  have hMn : M ≤ n := hlev ▸ lvl_le n
+  have ht : splitTarget n = a := by
+    simp only [splitTarget, tgt, hn2, Nat.unpair_pair]
+    exact hk
+  refine ⟨n, ((le_max_left N m).trans hM).trans hMn, ⟨by omega, ?_⟩, ht, ?_⟩
+  · show IsSplitTarget (G n) (splitTarget n)
+    rw [ht]
+    exact ⟨dq_mono (G_mono hMn) haM, hpos, hinf⟩
+  · simp only [stageCode, hlev, hMdef, Nat.unpair_pair]
+
+/-- Every eligible target is split at plain stages arbitrarily far along. -/
+lemma plain_stage_exists_ge (N : ℕ) {a : ℝ*} (hmem : ∃ m, a ∈ DQ (G m))
+    (hpos : 0 < a) (hinf : ¬ Bdd a) :
+    ∃ n, N ≤ n ∧ IsSplitStage n ∧ splitTarget n = a ∧ IsPlain n := by
+  obtain ⟨n, hN, hs, ht, hc⟩ := typed_stage_exists_ge N 0 hmem hpos hinf
+  refine ⟨n, hN, hs, ht, ?_, ?_⟩
+  · simp [dirType, hc]
+  · simp [patType, hc]
+
+/-- Every eligible target is split at Dirichlet stages of each type, arbitrarily far along. -/
+lemma dir_stage_exists_ge (N : ℕ) {m b : ℕ} (hm : 1 < m) (hb : Nat.Coprime b m) {a : ℝ*}
+    (hmem : ∃ k, a ∈ DQ (G k)) (hpos : 0 < a) (hinf : ¬ Bdd a) :
+    ∃ n, N ≤ n ∧ IsSplitStage n ∧ splitTarget n = a ∧ dirType n = some (m, b) := by
+  obtain ⟨n, hN, hs, ht, hc⟩ := typed_stage_exists_ge N (2 * Nat.pair m b + 1) hmem hpos hinf
+  refine ⟨n, hN, hs, ht, ?_⟩
+  have h1 : stageCode n % 2 = 1 := by omega
+  have h2 : stageCode n / 2 = Nat.pair m b := by omega
+  simp [dirType, h1, h2, Nat.unpair_pair, hm, hb]
+
+/-- Every eligible target is split at pattern stages of each admissible pattern containing `0`,
+arbitrarily far along. -/
+lemma pattern_stage_exists_ge (N : ℕ) {H : List ℕ} (h0 : 0 ∈ H) (hH : PAdmissible H) {a : ℝ*}
+    (hmem : ∃ k, a ∈ DQ (G k)) (hpos : 0 < a) (hinf : ¬ Bdd a) :
+    ∃ n, N ≤ n ∧ IsSplitStage n ∧ splitTarget n = a ∧ patType n = some H := by
+  classical
+  obtain ⟨n, hN, hs, ht, hc⟩ :=
+    typed_stage_exists_ge N (2 * (Encodable.encode H + 1)) hmem hpos hinf
+  refine ⟨n, hN, hs, ht, ?_⟩
+  have h1 : stageCode n % 2 = 0 ∧ stageCode n ≠ 0 := by omega
+  have h2 : stageCode n / 2 - 1 = Encodable.encode H := by omega
+  simp only [patType, h1, h2, Encodable.encodek, ne_eq, not_false_eq_true, and_self, ↓reduceIte,
+    Option.bind_some, h0, hH]
 
 variable {ℓ : ℕ} [Fact ℓ.Prime]
 
@@ -75,6 +208,97 @@ private lemma hybrid_split_value {F : Type*} [Field F] [Countable F]
     exact ⟨w, hw, hwb.norm_eq_one one_ne_zero, fun hx' => (hx hx').elim⟩
 
 
+/-- The value of a new generator: generic, a unit, with the partner condition at plain stages
+and the congruence `w ≡ b` mod `m` at Dirichlet stages of type `(m, b)`. -/
+private lemma dir_split_value {F : Type*} [Field F] [Countable F]
+    (σ : F →+* ℚ_[ℓ]) (x : ℚ_[ℓ]) (t : Option (ℕ × ℕ))
+    (ht : ∀ m b, t = some (m, b) → 1 < m ∧ Nat.Coprime b m) :
+    ∃ w : ℤ_[ℓ], (∀ g : F[X], g ≠ 0 → g.eval₂ σ (w : ℚ_[ℓ]) ≠ 0) ∧ ‖(w : ℚ_[ℓ])‖ = 1 ∧
+      (t = none → ‖x / 2‖ ≤ 1 → ‖x - w‖ = 1) ∧
+      (∀ m b, t = some (m, b) → ‖((w : ℚ_[ℓ]) - b) / m‖ ≤ 1) := by
+  classical
+  by_cases hd : ∃ m b, t = some (m, b) ∧ ℓ ∣ m
+  · obtain ⟨m, b, rfl, hℓm⟩ := hd
+    obtain ⟨hm, hb⟩ := ht m b rfl
+    obtain ⟨w', -, hw'⟩ := exists_generic ℓ σ 0
+    have hm0 : (m : ℚ_[ℓ]) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
+    have hmF : (m : F) ≠ 0 := fun h => hm0 (by rw [← map_natCast σ, h, map_zero])
+    have e : (((b : ℤ_[ℓ]) + (m : ℤ_[ℓ]) * w' : ℤ_[ℓ]) : ℚ_[ℓ]) =
+        (b : ℚ_[ℓ]) + (m : ℚ_[ℓ]) * (w' : ℚ_[ℓ]) := by push_cast; ring
+    refine ⟨(b : ℤ_[ℓ]) + (m : ℤ_[ℓ]) * w', ?_, ?_, fun h => (Option.some_ne_none _ h).elim, ?_⟩
+    · intro g hg
+      have hq : (C (b : F) + C (m : F) * X : F[X]) ≠ C ((C (b : F) + C (m : F) * X).coeff 0) := by
+        intro h
+        have h1 := congrArg (fun p : F[X] => p.coeff 1) h
+        simp only [coeff_add, coeff_C_mul_X, coeff_C, one_ne_zero, ite_false, zero_add] at h1
+        exact hmF h1
+      have hcomp : g.comp (C (b : F) + C (m : F) * X) ≠ 0 := by
+        rw [Ne, comp_eq_zero_iff, not_or]
+        exact ⟨hg, fun h => hq h.2⟩
+      have := hw' _ hcomp
+      rw [eval₂_comp, eval₂_add, eval₂_C, eval₂_mul, eval₂_C, eval₂_X, map_natCast,
+        map_natCast] at this
+      rwa [e]
+    · have hb1 : ‖(b : ℚ_[ℓ])‖ = 1 :=
+        Padic.norm_natCast_eq_one_iff.2 (Nat.Coprime.coprime_dvd_left hℓm hb.symm)
+      have hm1 : ‖(m : ℚ_[ℓ])‖ < 1 := Padic.norm_natCast_lt_one_iff.2 hℓm
+      have hmw : ‖(m : ℚ_[ℓ]) * (w' : ℚ_[ℓ])‖ < 1 := by
+        rw [norm_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _) w'.2) hm1
+      rw [e, Padic.add_eq_max_of_ne (by rw [hb1]; exact hmw.ne'), hb1, max_eq_left hmw.le]
+    · intro m' b' h
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      have e' : ((b : ℚ_[ℓ]) + (m : ℚ_[ℓ]) * (w' : ℚ_[ℓ]) - b) / m = w' := by
+        field_simp; ring
+      rw [e, e']
+      exact w'.2
+  · obtain ⟨w, hw, hunit, hpart⟩ := hybrid_split_value σ x
+    refine ⟨w, hw, hunit, fun _ => hpart, fun m b hmb => ?_⟩
+    have hℓm : ¬ ℓ ∣ m := fun h => hd ⟨m, b, hmb, h⟩
+    have hm1 : ‖(m : ℚ_[ℓ])‖ = 1 :=
+      Padic.norm_natCast_eq_one_iff.2 ((Nat.Prime.coprime_iff_not_dvd Fact.out).2 hℓm)
+    rw [norm_div, hm1, div_one, sub_eq_add_neg]
+    refine (Padic.nonarchimedean _ _).trans (max_le hunit.le ?_)
+    rw [norm_neg]
+    simpa using Padic.norm_int_le_one (p := ℓ) (b : ℤ)
+
+/-- The value of the generator of stage `n`: generic, a unit, with the partner condition at plain
+stages, the congruence at Dirichlet stages, and every shift a unit at pattern stages. -/
+private lemma stage_value {F : Type*} [Field F] [Countable F] (σ : F →+* ℚ_[ℓ]) (x : ℚ_[ℓ])
+    (n : ℕ) :
+    ∃ w : ℤ_[ℓ], (∀ g : F[X], g ≠ 0 → g.eval₂ σ (w : ℚ_[ℓ]) ≠ 0) ∧ ‖(w : ℚ_[ℓ])‖ = 1 ∧
+      (IsPlain n → ‖x / 2‖ ≤ 1 → ‖x - w‖ = 1) ∧
+      (∀ m b, dirType n = some (m, b) → ‖((w : ℚ_[ℓ]) - b) / m‖ ≤ 1) ∧
+      (∀ k ∈ shifts n, ‖(w : ℚ_[ℓ]) + k‖ = 1) := by
+  classical
+  cases hp : patType n with
+  | none =>
+    obtain ⟨w, hw, hunit, hpart, hdir⟩ :=
+      dir_split_value σ x (dirType n) (fun m b h => dirType_spec h)
+    refine ⟨w, hw, hunit, fun h => hpart h.1, hdir, fun k hk => ?_⟩
+    have hk0 : k = 0 := by simpa [shifts, hp] using hk
+    rw [hk0, Nat.cast_zero, add_zero]
+    exact hunit
+  | some H =>
+    obtain ⟨h0, hH, -⟩ := patType_spec hp
+    obtain ⟨b, hb⟩ := hH ℓ Fact.out
+    obtain ⟨c, hc⟩ := lift_res ℓ b
+    obtain ⟨w, hwr, hw⟩ := exists_generic ℓ σ c
+    have hwb : HasRes ℓ (w : ℚ_[ℓ]) b := by
+      rw [← hwr.trans hc]
+      exact HasRes.padicInt w
+    have hsh : ∀ k ∈ H, ‖(w : ℚ_[ℓ]) + k‖ = 1 := by
+      intro k hk
+      have hkr : HasRes ℓ (k : ℚ_[ℓ]) (k : ZMod ℓ) := by exact_mod_cast HasRes.int ℓ (k : ℤ)
+      exact (hwb.add hkr).norm_eq_one (hb k hk)
+    have hunit : ‖(w : ℚ_[ℓ])‖ = 1 := by simpa using hsh 0 h0
+    refine ⟨w, hw, hunit, fun h => ?_, fun m b' h => (not_dir_pat h hp).elim, ?_⟩
+    · rw [IsPlain, hp] at h
+      exact absurd h.2 (by simp)
+    · intro k hk
+      simp only [shifts, hp, Option.getD_some] at hk
+      exact hsh k hk
+
 private lemma splitTarget_mem_fq {n : ℕ} (hs : IsSplitStage n) :
     splitTarget n ∈ FQ (G n) :=
   dq_le_fq _ _ (splitTarget_mem hs)
@@ -89,7 +313,8 @@ private structure HybridStep (d : Dec ℓ) (n : ℕ) (σ : FQ (G n) →+* ℚ_[�
   tail_split : ∀ (hs : IsSplitStage n), d.N ≤ n →
     let x := σ ⟨splitTarget n, splitTarget_mem_fq hs⟩
     let y := σ' ⟨splitGen n, Subfield.subset_closure (splitGen_mem_generators hs)⟩
-    ‖y‖ = 1 ∧ (‖x / 2‖ ≤ 1 → ‖x - y‖ = 1)
+    ‖y‖ = 1 ∧ (IsPlain n → ‖x / 2‖ ≤ 1 → ‖x - y‖ = 1) ∧
+      (∀ m b, dirType n = some (m, b) → ‖(y - b) / m‖ ≤ 1) ∧ (∀ k ∈ shifts n, ‖y + k‖ = 1)
 
 private lemma exists_hybrid_step (d : Dec ℓ) (n : ℕ) (σ : FQ (G n) →+* ℚ_[ℓ])
     (hσ : ∀ h : n ≤ d.N, GenRes ℓ h σ d.ρ) :
@@ -102,14 +327,18 @@ private lemma exists_hybrid_step (d : Dec ℓ) (n : ℕ) (σ : FQ (G n) →+* �
     have hle : ∀ y ∈ FQ (G (n + 1)), y ∈ (FQ (G n))⟮splitGen n⟯ := by
       rw [splitGen_shape hs, Set.insert_eq]
       exact fq_le_adj (by rintro y rfl; exact mem_adjoin_simple_self _ _)
-    obtain ⟨w, hw, hunit⟩ := hybrid_split_value σ x
+    obtain ⟨w, hw, hunit⟩ := stage_value σ x n
     obtain ⟨σ', hcompat, hval⟩ := extend_level σ (transc_fq (splitGen_good hs))
       hle (w : ℚ_[ℓ]) hw
     refine ⟨σ', hcompat, fun h => (Nat.not_succ_le_self n (h.trans hn)).elim, ?_⟩
     intro hs' _
     change ‖σ' ⟨splitGen n, Subfield.subset_closure (splitGen_mem_generators hs')⟩‖ = 1 ∧
-      (‖x / 2‖ ≤ 1 →
-        ‖x - σ' ⟨splitGen n, Subfield.subset_closure (splitGen_mem_generators hs')⟩‖ = 1)
+      (IsPlain n → ‖x / 2‖ ≤ 1 →
+        ‖x - σ' ⟨splitGen n, Subfield.subset_closure (splitGen_mem_generators hs')⟩‖ = 1) ∧
+      (∀ m b, dirType n = some (m, b) →
+        ‖(σ' ⟨splitGen n, Subfield.subset_closure (splitGen_mem_generators hs')⟩ - b) / m‖ ≤ 1) ∧
+      (∀ k ∈ shifts n,
+        ‖σ' ⟨splitGen n, Subfield.subset_closure (splitGen_mem_generators hs')⟩ + k‖ = 1)
     have hy := hval (Subfield.subset_closure (splitGen_mem_generators hs'))
     simpa only [hy] using hunit
   · obtain ⟨σ', hcompat, hprescribed⟩ := step_hom ℓ n d.N d.ρ σ
@@ -190,12 +419,15 @@ lemma hybridTau_res (d : Dec ℓ) (x : ℝ*) (hx : x ∈ DZ (G d.N)) :
   rw [hybridTauFun_eq d _ (dz_le_fq _ x hx)]
   exact h
 
-/-- At a splitting step after the residue prefix, the generator is a unit, and an even integral
-target splits into units. -/
+/-- At a splitting step after the residue prefix, the generator is a unit; at a plain stage an
+even integral target splits into units; at a Dirichlet stage of type `(m, b)` the generator is
+`b` mod `m`; at a pattern stage every shift of the generator is a unit. -/
 lemma hybridTau_split (d : Dec ℓ) {n : ℕ} (hs : IsSplitStage n) (hn : d.N ≤ n) :
     ‖hybridTau d (splitGenD hs)‖ = 1 ∧
-      (‖hybridTau d (splitTargetD hs) / 2‖ ≤ 1 →
-        ‖hybridTau d (splitTargetD hs - splitGenD hs)‖ = 1) := by
+      (IsPlain n → ‖hybridTau d (splitTargetD hs) / 2‖ ≤ 1 →
+        ‖hybridTau d (splitTargetD hs - splitGenD hs)‖ = 1) ∧
+      (∀ m b, dirType n = some (m, b) → ‖(hybridTau d (splitGenD hs) - b) / m‖ ≤ 1) ∧
+      (∀ k ∈ shifts n, ‖hybridTau d (splitGenD hs + (k : D))‖ = 1) := by
   have hx : hybridTau d (splitTargetD hs) =
       (hybridSig d n).1 ⟨splitTarget n, splitTarget_mem_fq hs⟩ :=
     hybridTauFun_eq d _ (splitTarget_mem_fq hs)
@@ -204,7 +436,8 @@ lemma hybridTau_split (d : Dec ℓ) {n : ℕ} (hs : IsSplitStage n) (hn : d.N �
         ⟨splitGen n, Subfield.subset_closure (splitGen_mem_generators hs)⟩ :=
     hybridTauFun_eq d (splitGenD hs) (n := n + 1)
       (Subfield.subset_closure (splitGen_mem_generators hs))
-  rw [map_sub, hx, hy]
+  simp only [map_sub, map_add, map_natCast]
+  rw [hx, hy]
   exact (hybridSig_step d n).tail_split hs hn
 
 end
