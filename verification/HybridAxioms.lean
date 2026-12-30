@@ -2,6 +2,7 @@ module
 
 public import Failing.Hybrid
 public import Failing.HybridMore
+public import Failing.HybridDickson
 public import Failing.Shadow
 
 @[expose] public section
@@ -25,9 +26,9 @@ open Failing.FirstOrder Failing.Pid Failing.Shadow
 #print axioms hybrid_chen
 #print axioms hybrid_cofinal
 #print axioms hev_dir
-#print axioms hev_shift_unit
+#print axioms hev_form_unit
 #print axioms hybrid_dirichlet
-#print axioms hybrid_pattern
+#print axioms hybrid_linear
 -- First-order statements
 #print axioms hybridModel_T
 #print axioms hybridModel_no_sum
@@ -59,3 +60,19 @@ open Failing.FirstOrder Failing.Pid Failing.Shadow
 #print axioms prime_eventualGoldbach_not_entails_goldbach
 #print axioms one_atMostOneException
 #print axioms atMostOne_not_entails_goldbach
+-- Dickson's conjecture, ternary Goldbach, lacunary exceptions
+#print axioms hybridModel_linear
+#print axioms exists_good
+#print axioms eligible_of_good
+#print axioms hybridModel_dickson
+#print axioms hybridModel_eventualTernary
+#print axioms hybridModel_ternary
+#print axioms hybridModel_dicksonTheory
+#print axioms realize_lacunary
+#print axioms int_lacunary_eventualGoldbach
+#print axioms pow_lacunary
+#print axioms dickson_not_entails_eventualGoldbach
+#print axioms dickson_std_not_entails_eventualGoldbach
+#print axioms dickson_eventualGoldbach_not_entails_goldbach
+#print axioms dickson_atMostOne_not_entails_goldbach
+#print axioms lacunary_not_entails_eventualGoldbach

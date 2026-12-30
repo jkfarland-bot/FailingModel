@@ -1,10 +1,11 @@
-# Stronger theories: Chen, Dirichlet and a single Goldbach exception over $T$
+# Stronger theories: Chen, Dirichlet, Dickson, ternary Goldbach and a single exception over $T$
 
 This note climbs above the theory $T$ of the repository (open induction for discretely ordered
 rings, Bézout, prime divisors, cofinal primes). It adds true statements about primes to $T$ and
 asks whether Goldbach then follows. It does not, even when the added statements are Chen's theorem,
-Dirichlet's theorem, Bertrand's postulate and the prime $k$-tuple conjecture, or a statement that
-Goldbach fails at most once.
+Dirichlet's theorem, Bertrand's postulate, Dickson's conjecture for linear forms (which contains the
+prime $k$-tuple conjecture), ternary Goldbach, a statement that Goldbach fails at most once, or a
+statement that its exceptions are lacunary at every ratio.
 
 The tool is a *hybrid* of the two residue models of the repository. The failing PID freezes every
 prime of the tower at a fresh standard prime. The positive PID keeps the two summands of every
@@ -18,6 +19,7 @@ splitting step as units. The hybrid keeps chosen summands as units and freezes e
 | $T$ | unknown | independent (repository, Lean) |
 | $T$ + Dirichlet for one class $b\not\equiv\pm1 \pmod m$ | none (Theorem 1 below) | still independent (Theorem 2) |
 | $T$ + Chen + Dirichlet + Bertrand + $k$-tuples | none | still independent (Theorems 2–3) |
+| $T$ + Chen + Bertrand + Dickson + ternary Goldbach | none | still independent (Theorem 4) |
 | $I\!E_1$ | open (Carl's question) | open |
 | $I\!E_2$ | none (Carl, Theorem 4) | open |
 
@@ -164,7 +166,8 @@ arbitrarily far along (`typed_stage_exists_ge`).
   $u\equiv b\pmod m$ (`hybrid_dirichlet`). Targets $\omega y$ make these primes cofinal.
 - *Pattern stages* of an admissible $H\ni0$. The generator's residue at $\ell$ avoids $-H$, every
   shift $u+h$ is special (protected below the decision level, a unit beyond it) and prime in $D$,
-  so it is a positive prime of $M_S$ (`hybrid_pattern`). Lemma A gains one case: if
+  so it is a positive prime of $M_S$. In Lean these are now the linear stages of §6 for the forms
+  $x+h$ (`hybrid_linear`). Lemma A gains one case: if
   $r(u+h)+r'(u+h')=s\in S$, then $r+r'=0$ (otherwise $u$ lies in the lower level), so $s=r(h-h')$
   is rational; a rational element of $\mathbb Z[\omega]$ is an integer (`rat_DZω_int`), which the
   choice of $s$ excludes.
@@ -184,15 +187,81 @@ is $\mathbb Z$, so statements about $\mathbb N$ transfer, entering as hypotheses
   $T+\text{primeAxioms}+\text{eventual Goldbach}+$ "Goldbach has at most one exception" $\nvdash$
   Goldbach. In the model for $\{2\omega\}$ the only exception is $2\omega$.
 
-Still on paper: short-interval primes $(y,y+s)$ for infinite $s$ (specials $y+u_n$ at targets
-$s$), and $k$-tuples combined with congruence conditions (one stage type carrying both).
+$k$-tuples combined with congruence conditions are now part of Theorem 4. Short-interval primes are
+discussed at the end of §6.
 
-**Status.** Theorems 1, 2 and 3 are in Lean (`Failing/Shadow.lean`, `Failing/Pid/HybridLift.lean`,
-`HybridFreeze.lean`, `HybridSum.lean`, `Failing/Hybrid.lean`, `Failing/HybridMore.lean`). The audit
-`verification/HybridAxioms.lean` prints 44 declarations, each depending only on `propext`,
-`Classical.choice` and `Quot.sound`.
+## 6. Theorem 4: Dickson's conjecture, ternary Goldbach and lacunary exceptions
 
-## 6. Prior art
+Let *dicksonAxioms* be Dickson's conjecture for linear forms: for every list $\Psi$ of forms
+$ax+c$ ($a\ge1$, $c\in\mathbb Z$) that is admissible (at every prime $\ell$ some residue class
+keeps every form nonzero mod $\ell$), "above every element there is $x$ with every $ax+c\in\Psi$ a
+positive prime". It contains the $k$-tuples conjecture ($x+h$), Dirichlet ($mx+b$), $k$-tuples in a
+fixed class (twin primes $4x+1,4x+3$), Sophie Germain primes ($x,2x+1$) and Cunningham chains. Let
+*dicksonTheory* be $T+\text{primeAxioms}+\text{dicksonAxioms}$.
+
+**Theorem 4** (Lean: `Failing/HybridDickson.lean`; linear stages in `Failing/Pid/HybridLift.lean`).
+
+1. Every hybrid model satisfies dicksonAxioms (`hybridModel_dickson`), and so
+   $M_S\models\text{dicksonTheory}$ when $2y$ and $2y+2$ are never both in $S$.
+2. Under the same condition $M_S$ satisfies eventual ternary Goldbach
+   (`hybridModel_eventualTernary`), and the full ternary sentence (every odd $x>5$ is a sum of three
+   positive primes) if it holds in $\mathbb N$, as Helfgott proved (`hybridModel_ternary`).
+3. Hence
+   $$\text{dicksonTheory}+\text{eventual Chen}+\text{eventual ternary Goldbach}\ \nvdash\
+   \text{eventual Goldbach}$$
+   (`dickson_not_entails_eventualGoldbach`, no hypothesis), and the same with Chen's standard
+   threshold and the full ternary sentence, given both in $\mathbb N$
+   (`dickson_std_not_entails_eventualGoldbach`). With eventual Goldbach added, Goldbach still does
+   not follow (`dickson_eventualGoldbach_not_entails_goldbach`, no hypothesis); if Goldbach holds in
+   $\mathbb N$, it does not follow even with ternary Goldbach and "at most one exception" added
+   (`dickson_atMostOne_not_entails_goldbach`).
+4. **Lacunary exceptions.** Let $\lambda_k$ say "if $x<y$ are even, above $2$ and not sums of two
+   positive primes, then $kx<y$". In $\mathbb Z$ the scheme $\{\lambda_k\}$ allows at most one
+   exception (take $k=y$), so it gives eventual Goldbach (`int_lacunary_eventualGoldbach`). Over
+   $T$ it does not: if Goldbach holds in $\mathbb N$, then
+   $$\text{dicksonTheory}+\text{ternary Goldbach}+\text{Chen from }2+\{\lambda_k:k\in\mathbb N\}\
+   \nvdash\ \text{eventual Goldbach}$$
+   (`lacunary_not_entails_eventualGoldbach`). In the model for $S=\{2\omega^d\}$ the exceptions are
+   exactly the $2\omega^d$, and consecutive ones differ by the infinite factor $\omega$.
+
+*Linear stages.* The pattern stages of §5 become stages carrying a list $\Psi$ of forms that contains
+$x$, has positive leading coefficients and is admissible. Beyond the decision level at $\ell$ the
+generator gets a generic $\ell$-adic value whose residue keeps every form nonzero, so every
+$au+c$ is a unit there; below it, $au+c$ lies in the protected set, which fresh and filler points
+make a unit. Each $au+c$ is prime in $D$ (`splitGen_form_prime`) and positive because $u$ is
+infinite, so it is a positive prime of $M_S$ (`hybrid_linear`). Lemma A's same-stage case becomes
+$r(au+c)+r'(a'u+c')=s$: if $ra+r'a'\neq0$ then $u$ lies in the lower level; otherwise $s=rc+r'c'$
+is rational, hence an integer, which the choice of $s$ excludes. The $k$-tuples of §5 are the lists
+$x+h$.
+
+*Systems without the form $x$.* A stage needs $u$ itself to be a unit, so its list must contain $x$
+and stay admissible. Every admissible $\Psi$ reduces to such a list by substitution. For a prime
+$\ell$, pick $r$ with every $ar+c\not\equiv0 \pmod\ell$ and put $x=\ell y+r$; the new forms
+$a\ell\,y+(ar+c)$ are nonzero mod $\ell$ for every $y$, admissibility at the other primes survives
+because $\ell$ is invertible there, and a pattern for the new list gives one for the old. After
+doing this for every prime $\ell\le|\Psi|+1$ (`exists_good`), adding the form $y$ keeps the list
+admissible: at those primes take $y\equiv1$, and at larger $\ell$ at most $|\Psi|+1$ residues are
+excluded (`eligible_of_good`).
+
+*Ternary Goldbach.* An infinite odd $x$ has $x-3$ or $x-5$ outside $S$, since they are $2y+2$ and
+$2y$ for $y=(x-5)/2$. That element is even, positive and infinite, so it is a sum of two primes by
+Lemma B, and $x$ is $3$ or $5$ plus that sum. Finite elements are integers, where the theorem in
+$\mathbb N$ applies.
+
+*Short-interval primes are not reached.* The model's infinite primes are the forms $au+c$ and the
+partners $x-u$ of splitting generators $u=\delta_n x$, where $\delta_n\in(0,1)$ is the real chosen
+generically at stage $n$ of the tower. The tower fixes $\delta_n$ before any residue choice, with no
+control of its size, so nothing forces a prime into $(y,(1+1/k)y)$ for every infinite $y$; Bertrand
+works only because one of $u$, $x-u$ is at least $x/2$. Two routes remain open on paper: a tower
+whose $\delta_n$ lies in a window chosen by the stage type, or special elements $bx-au$ with
+$b-a\delta_n\in(1,1+1/k)$ (Kronecker), which fail at primes dividing $a$ where $x$ is not a unit.
+
+**Status.** Theorems 1–4 are in Lean (`Failing/Shadow.lean`, `Failing/Pid/HybridLift.lean`,
+`HybridFreeze.lean`, `HybridSum.lean`, `Failing/Hybrid.lean`, `Failing/HybridMore.lean`,
+`Failing/HybridDickson.lean`). The audit `verification/HybridAxioms.lean` prints 59 declarations,
+each depending only on `propext`, `Classical.choice` and `Quot.sound`.
+
+## 7. Prior art
 
 - Macintyre and Marker (*Primes and their residue rings in models of open induction*, APAL 43,
   1989) build normal models of open induction where every infinite even element is a sum of two
@@ -204,4 +273,7 @@ $s$), and $k$-tuples combined with congruence conditions (one stage type carryin
   That is the same "keep a few, kill the rest" idea, in rings that are not models of open induction
   and with no sums of primes.
 - Carl (arXiv 1605.09222) excludes split models of $I\!E_2$; Theorem 1 isolates his Dirichlet step.
+- Kaplan and Shelah (arXiv 1601.07099) assume Dickson's conjecture in $\mathbb N$ to show that
+  $\mathrm{Th}(\mathbb Z,+,1,0,\mathrm{Pr})$ is decidable. That is Dickson as a hypothesis about
+  $\mathbb Z$ in a language without multiplication, not as axioms over open induction.
 - Searches for Goldbach together with Chen, Dirichlet or Bertrand over open induction found nothing.

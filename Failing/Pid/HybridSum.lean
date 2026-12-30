@@ -25,8 +25,9 @@ set_option linter.unnecessarySimpa false
 * `hybrid_cofinal`: positive primes are cofinal.
 * `hybrid_dirichlet`: for `1 < m` and `b` prime to `m`, positive primes `≡ b` mod `m` are
   cofinal.
-* `hybrid_pattern`: for an admissible pattern `H ∋ 0`, cofinally many `p` have every `p + h`
-  (`h ∈ H`) a positive prime.
+* `hybrid_linear`: for an eligible system `Ψ` of forms (it contains `x`, has positive leading
+  coefficients and is admissible), cofinally many `p` have every `a p + c` (`(a, c) ∈ Ψ`) a
+  positive prime.
 -/
 
 namespace Failing.Pid
@@ -63,12 +64,12 @@ def FrozenP (n : ℕ) (a : ℝ*) : Prop :=
   ∃ r : ℚ, Frozen S n ∧ (∀ ℓ : Nat.Primes, ‖(r : ℚ_[ℓ])‖ * ‖hev S ℓ ⟨T n, T_mem_D n⟩‖ = 1) ∧
     a = (r : ℝ*) * T n
 
-/-- Special nonstandard primes: a rational multiple of a shift `u + h` (`h ∈ shifts m`) of the
+/-- Special nonstandard primes: a rational multiple of a form `a u + c` (`(a, c) ∈ forms m`) of the
 generator `u` of stage `m`, or of its partner when the stage is plain and the target is outside
 `S`. -/
 def SpecialP (m : ℕ) (a : ℝ*) : Prop :=
   ∃ hs : IsSplitStage m, ∃ r : ℚ, ∃ y : D,
-    ((∃ h ∈ shifts m, y = splitGenD hs + (h : D)) ∨
+    ((∃ f ∈ forms m, y = (f.1 : D) * splitGenD hs + (f.2 : D)) ∨
       (PartnerSp S m ∧ y = splitTargetD hs - splitGenD hs)) ∧
     (∀ ℓ : Nat.Primes, ‖(r : ℚ_[ℓ])‖ * ‖hev S ℓ y‖ = 1) ∧ a = (r : ℝ*) * (y : ℝ*)
 
@@ -177,7 +178,7 @@ lemma rat_mem_DQ (k : ℕ) (r : ℚ) : (r : ℝ*) ∈ DQ (G k) := by
 
 lemma special_r_ne {m : ℕ} {a : ℝ*} (h : SpecialP S m a) :
     ∃ hs : IsSplitStage m, ∃ r : ℚ, ∃ y : D, r ≠ 0 ∧
-      ((∃ h ∈ shifts m, y = splitGenD hs + (h : D)) ∨
+      ((∃ f ∈ forms m, y = (f.1 : D) * splitGenD hs + (f.2 : D)) ∨
       (PartnerSp S m ∧ y = splitTargetD hs - splitGenD hs)) ∧
       (∀ ℓ : Nat.Primes, ‖(r : ℚ_[ℓ])‖ * ‖hev S ℓ y‖ = 1) ∧ a = (r : ℝ*) * (y : ℝ*) := by
   obtain ⟨hs, r, y, hy, hr, ha⟩ := h
@@ -188,8 +189,8 @@ lemma special_level {m : ℕ} {a : ℝ*} (h : SpecialP S m a) : a ∈ DQ (G (m +
   obtain ⟨hs, r, y, hy, -, rfl⟩ := h
   refine mul_mem (rat_mem_DQ _ r) ?_
   have hg := splitGen_mem_level hs
-  rcases hy with ⟨k, -, rfl⟩ | ⟨-, rfl⟩
-  · exact add_mem hg (natCast_mem _ k)
+  rcases hy with ⟨f, -, rfl⟩ | ⟨-, rfl⟩
+  · exact add_mem (mul_mem (natCast_mem _ _) hg) (intCast_mem _ _)
   · exact sub_mem (dqG_mono (Nat.le_succ m) (splitTarget_mem hs)) hg
 
 lemma special_not_level {m : ℕ} {a : ℝ*} (h : SpecialP S m a) : a ∉ DQ (G m) := by
@@ -198,12 +199,8 @@ lemma special_not_level {m : ℕ} {a : ℝ*} (h : SpecialP S m a) : a ∉ DQ (G 
   have hy' : (y : ℝ*) ∈ DQ (G m) := by
     have := mul_mem (rat_mem_DQ m r⁻¹) hmem
     rwa [← mul_assoc, ← Rat.cast_mul, inv_mul_cancel₀ hr0, Rat.cast_one, one_mul] at this
-  rcases hy with ⟨k, -, rfl⟩ | ⟨-, rfl⟩
-  · apply splitGen_not_mem_level hs
-    have e : splitGen m = ((splitGenD hs + (k : D) : D) : ℝ*) - k := by
-      simp [splitGenD]
-    rw [e]
-    exact sub_mem hy' (natCast_mem _ k)
+  rcases hy with ⟨f, hf, rfl⟩ | ⟨-, rfl⟩
+  · exact splitGen_form_not_mem_level hs (forms_pos hf).ne' f.2 (by simpa [splitGenD] using hy')
   · exact splitOther_not_mem_level hs hy'
 
 lemma mem_W_mul {ℓ : ℕ} (hℓ : ℓ.Prime) {c : ℚ} (hc : ¬ ℓ ∣ c.den) {x : ℝ*} (hx : x ∈ W ℓ hℓ) :
@@ -220,8 +217,8 @@ lemma special_good {m n : ℕ} (hmn : m < Nlev n) {b : ℝ*} (h : SpecialP S m b
     b ∈ W (hℓs S n) (hℓs_prime S n) := by
   obtain ⟨hs, r, y, hy, hr, rfl⟩ := h
   have hyP : (y : ℝ*) ∈ protSet S (Nlev n) := by
-    rcases hy with ⟨k, hk, rfl⟩ | ⟨hS, rfl⟩
-    · exact splitGenShift_mem_protSet S hs hmn hk
+    rcases hy with ⟨f, hf, rfl⟩ | ⟨hS, rfl⟩
+    · simpa [splitGenD] using splitGenForm_mem_protSet S hs hmn hf
     · exact splitOther_mem_protSet S hs hmn hS
   have hyn : ‖hev S ⟨hℓs S n, hℓs_prime S n⟩ y‖ = 1 := by
     have := hev_fresh_prot S n hyP
@@ -336,30 +333,33 @@ private lemma same_gen {m : ℕ} (_hs : IsSplitStage m) {r r' : ℚ} {y : ℝ*}
         Rat.cast_one, one_mul]
     rw [e]; exact mul_mem (rat_mem_DQ _ _) (s_level hsS hs0 hsZ hpos hnz m)
 
-/-- Two shifts of one generator cannot sum into the lower level: the coefficients would cancel
+/-- Two forms of one generator cannot sum into the lower level: the coefficients would cancel
 and leave a rational. -/
-private lemma same_shift {m : ℕ} (hs : IsSplitStage m) {r r' : ℚ} {k k' : ℕ}
-    (h : (r : ℝ*) * ((splitGenD hs + (k : D) : D) : ℝ*) +
-      (r' : ℝ*) * ((splitGenD hs + (k' : D) : D) : ℝ*) = s) : False := by
-  have h' : (r : ℝ*) * (splitGen m + k) + (r' : ℝ*) * (splitGen m + k') = s := by
+private lemma same_form {m : ℕ} (hs : IsSplitStage m) {r r' : ℚ} {f f' : ℕ × ℤ}
+    (h : (r : ℝ*) * (((f.1 : D) * splitGenD hs + (f.2 : D) : D) : ℝ*) +
+      (r' : ℝ*) * (((f'.1 : D) * splitGenD hs + (f'.2 : D) : D) : ℝ*) = s) : False := by
+  have h' : (r : ℝ*) * ((f.1 : ℝ*) * splitGen m + f.2) +
+      (r' : ℝ*) * ((f'.1 : ℝ*) * splitGen m + f'.2) = s := by
     simpa [splitGenD] using h
-  by_cases hrr : r + r' = 0
-  · have hr' : r' = -r := by linarith
-    have hsq : s = ((r * ((k : ℚ) - k') : ℚ) : ℝ*) := by
-      rw [← h', hr']; push_cast; ring
+  by_cases hrr : r * f.1 + r' * f'.1 = 0
+  · have hsq : s = ((r * f.2 + r' * f'.2 : ℚ) : ℝ*) := by
+      have e : (r : ℝ*) * f.1 + (r' : ℝ*) * f'.1 = 0 := by exact_mod_cast hrr
+      rw [← h']
+      push_cast
+      linear_combination splitGen m * e
     obtain ⟨z, hz⟩ := rat_DZω_int (hsq ▸ hsZ)
     exact hnz z (hsq.trans hz)
   · apply splitGen_not_mem_level hs
-    have hd' : (r : ℝ*) + (r' : ℝ*) ≠ 0 := by
-      rw [← Rat.cast_add]; exact_mod_cast hrr
-    have e : splitGen m = ((r + r')⁻¹ : ℚ) * (s - (r : ℝ*) * k - (r' : ℝ*) * k') := by
+    have hd' : (r : ℝ*) * f.1 + (r' : ℝ*) * f'.1 ≠ 0 := by exact_mod_cast hrr
+    have e : splitGen m = ((r * f.1 + r' * f'.1)⁻¹ : ℚ) *
+        (s - (r : ℝ*) * f.2 - (r' : ℝ*) * f'.2) := by
       rw [← h']
       push_cast
       field_simp
       ring
     rw [e]
     exact mul_mem (rat_mem_DQ _ _) (sub_mem (sub_mem (s_level hsS hs0 hsZ hpos hnz m)
-      (mul_mem (rat_mem_DQ _ _) (natCast_mem _ _))) (mul_mem (rat_mem_DQ _ _) (natCast_mem _ _)))
+      (mul_mem (rat_mem_DQ _ _) (intCast_mem _ _))) (mul_mem (rat_mem_DQ _ _) (intCast_mem _ _)))
 
 /-- The mixed same-stage case: generator plus partner. -/
 private lemma same_mixed {m : ℕ} (hs : IsSplitStage m) (hS : PartnerSp S m) {r r' : ℚ}
@@ -396,13 +396,13 @@ private lemma case_special_special {a b : ℝ*} (h : a + b = s) {m m' : ℕ} (ha
       (dqG_mono hmm (special_level S ha)))
   · obtain ⟨hs, r, y, hy, hr, rfl⟩ := ha
     obtain ⟨hs', r', y', hy', hr', rfl⟩ := hb
-    rcases hy with ⟨k, hk, rfl⟩ | ⟨hS, rfl⟩ <;> rcases hy' with ⟨k', hk', rfl⟩ | ⟨hS', rfl⟩
-    · exact same_shift hsS hs0 hsZ hpos hnz hs h
-    · obtain rfl := shifts_plain hS'.2 hk
-      simp only [Nat.cast_zero, add_zero] at hr h
+    rcases hy with ⟨f, hf, rfl⟩ | ⟨hS, rfl⟩ <;> rcases hy' with ⟨f', hf', rfl⟩ | ⟨hS', rfl⟩
+    · exact same_form hsS hs0 hsZ hpos hnz hs h
+    · obtain rfl := forms_plain hS'.2 hf
+      simp only [Nat.cast_one, one_mul, Int.cast_zero, add_zero] at hr h
       exact same_mixed hsS hs0 hsZ hpos hnz hs hS' hr h
-    · obtain rfl := shifts_plain hS.2 hk'
-      simp only [Nat.cast_zero, add_zero] at hr' h'
+    · obtain rfl := forms_plain hS.2 hf'
+      simp only [Nat.cast_one, one_mul, Int.cast_zero, add_zero] at hr' h'
       exact same_mixed hsS hs0 hsZ hpos hnz hs hS hr' h'
     · exact same_gen hsS hs0 hsZ hpos hnz hs (splitOther_not_mem_level hs) h
   · exact special_not_level S ha (sub_level hsS hs0 hsZ hpos hnz h'
@@ -659,27 +659,49 @@ theorem hybrid_dirichlet {m b : ℕ} (hm : 1 < m) (hb : Nat.Coprime b m) (c : MH
     rw [hkD, ← mul_assoc, h1, one_mul]
     ring
 
-/-! ### Prime patterns -/
+/-! ### Linear patterns -/
 
-/-- **Prime patterns in `MH S`.** For an admissible pattern `H` containing `0`, the generators of
-the pattern stages of `H` for the targets `ω y` are cofinal, and all their shifts by `H` are
-positive primes. -/
-theorem hybrid_pattern {H : List ℕ} (h0 : 0 ∈ H) (hH : PAdmissible H) (c : MH S) :
+/-- A splitting generator is infinite. -/
+lemma splitGen_not_bdd {n : ℕ} (hs : IsSplitStage n) : ¬ Bdd (splitGen n) := by
+  obtain ⟨hδ0, -, -⟩ := dlt_spec (RQ (G n)) (rq_countable (linv_all n).fin)
+  refine not_bdd_of_ge hδ0 ?_ hs.2.2.2
+  rw [splitGen, abs_mul, abs_of_pos (coe_pos.2 hδ0)]
+
+/-- A positive leading coefficient makes a form of a splitting generator positive. -/
+lemma splitGen_form_pos {n : ℕ} (hs : IsSplitStage n) {a : ℕ} (ha : 0 < a) (c : ℤ) :
+    0 < (a : ℝ*) * splitGen n + c := by
+  have hu := (splitGen_pos_lt hs).1
+  have hc : -(c : ℝ*) < splitGen n := by
+    by_contra h
+    push Not at h
+    apply splitGen_not_bdd hs
+    refine bdd_of_abs_le (bdd_rat (c : ℚ)) ?_
+    rw [abs_of_pos hu, Rat.cast_intCast]
+    exact h.trans (neg_le_abs _)
+  have ha1 : (1 : ℝ*) ≤ a := by exact_mod_cast ha
+  nlinarith
+
+/-- **Linear patterns in `MH S`.** For an eligible system `Ψ` of forms, the generators `u` of the
+linear stages of `Ψ` for the targets `ω y` are cofinal, and every form `a u + c` of `Ψ` is a
+positive prime. -/
+theorem hybrid_linear {Ψ : List (ℕ × ℤ)} (hΨ : LEligible Ψ) (c : MH S) :
     ∃ p : MH S, ((c : D) : ℝ*) < ((p : D) : ℝ*) ∧
-      ∀ h ∈ H, Prime (p + (h : MH S)) ∧ 0 < (((p + (h : MH S) : MH S) : D) : ℝ*) := by
+      ∀ f ∈ Ψ, Prime ((f.1 : MH S) * p + (f.2 : MH S)) ∧
+        0 < ((((f.1 : MH S) * p + (f.2 : MH S) : MH S) : D) : ℝ*) := by
   obtain ⟨x, hxD, hxpos, hxinf, habove⟩ := target_above S c
-  obtain ⟨n, -, hs, ht, hty⟩ := pattern_stage_exists_ge 0 h0 hH hxD hxpos hxinf
-  have hsh : shifts n = H := by simp [shifts, hty]
+  obtain ⟨n, -, hs, ht, hty⟩ := linear_stage_exists_ge 0 hΨ hxD hxpos hxinf
+  have hsh : forms n = Ψ := by simp [forms, hty]
   have hgen : FailingR.UnitValR (hev S) (splitGenD hs) := fun ℓ => hev_gen_unit S ℓ hs
-  refine ⟨⟨_, FailingR.unitVal_mem _ hgen⟩, habove n hs ht, fun h hh => ?_⟩
-  have hu : FailingR.UnitValR (hev S) (splitGenD hs + (h : D)) :=
-    fun ℓ => hev_shift_unit S ℓ hs (hsh ▸ hh)
-  have e : ((⟨_, FailingR.unitVal_mem _ hgen⟩ : MH S) + (h : MH S) : MH S) =
+  refine ⟨⟨_, FailingR.unitVal_mem _ hgen⟩, habove n hs ht, fun f hf => ?_⟩
+  have hf' : f ∈ forms n := hsh ▸ hf
+  have hu : FailingR.UnitValR (hev S) ((f.1 : D) * splitGenD hs + (f.2 : D)) :=
+    fun ℓ => hev_form_unit S ℓ hs hf'
+  have e : ((f.1 : MH S) * (⟨_, FailingR.unitVal_mem _ hgen⟩ : MH S) + (f.2 : MH S) : MH S) =
       ⟨_, FailingR.unitVal_mem _ hu⟩ := Subtype.ext rfl
   rw [e]
-  refine ⟨FailingR.unitVal_prime _ hu (splitGen_add_natCast_prime hs h), ?_⟩
-  change (0 : ℝ*) < splitGen n + (h : ℝ*)
-  exact add_pos_of_pos_of_nonneg (splitGen_pos_lt hs).1 (Nat.cast_nonneg h)
+  refine ⟨FailingR.unitVal_prime _ hu (splitGen_form_prime hs (forms_pos hf').ne' f.2), ?_⟩
+  change (0 : ℝ*) < (f.1 : ℝ*) * splitGen n + f.2
+  exact splitGen_form_pos hs (forms_pos hf') f.2
 
 end
 
