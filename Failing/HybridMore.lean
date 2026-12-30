@@ -9,22 +9,30 @@ public import Mathlib.NumberTheory.Bertrand
 set_option linter.unusedSectionVars false
 
 /-!
-# Hybrid models: Bertrand, Chen's standard threshold, and a single exception
+# Hybrid models: Bertrand, Dirichlet, prime `k`-tuples, Chen's threshold, one exception
 
-The hybrid models of `Failing/Hybrid.lean` also satisfy Bertrand's postulate: below infinite
-elements the larger summand of a splitting pair lies in `(y, 2y]`, and the finite elements are
-integers, where Mathlib's Bertrand applies. With the natural-number theorems as hypotheses, the
-models also satisfy Chen's theorem with its standard threshold and, for `S = {2 ω}`, the statement
-that Goldbach has at most one exception.
+The hybrid models of `Failing/Hybrid.lean` satisfy more of prime number theory.
 
-* `bertrand_chen_not_entails_eventualGoldbach`:
-  `theoryT + Bertrand + eventual Chen ⊬ eventual Goldbach`.
-* `bertrand_chenFrom_not_entails_eventualGoldbach`: the same with Chen's standard threshold `c`,
+* Bertrand's postulate (`hybridModel_bertrand`): below infinite elements the larger summand of a
+  splitting pair lies in `(y, 2y]`; the finite elements are integers, where Mathlib's Bertrand
+  applies. This needs `2 y` and `2 y + 2` never both in `S`.
+* Dirichlet's theorem for every class `b` mod `m` with `b` prime to `m` (`hybridModel_dirichlet`):
+  the generators of the Dirichlet stages of type `(m, b)` (`Pid/HybridLift.lean`).
+* The prime `k`-tuples conjecture for every admissible pattern (`hybridModel_patterns`): the
+  generators of the pattern stages, whose shifts are kept prime.
+
+`primeAxioms` collects these three. With the natural-number theorems as hypotheses, the models also
+satisfy Chen's theorem with its standard threshold and, for `S = {2 ω}`, the statement that
+Goldbach has at most one exception.
+
+* `prime_chen_not_entails_eventualGoldbach`:
+  `theoryT + primeAxioms + eventual Chen ⊬ eventual Goldbach`.
+* `prime_chenFrom_not_entails_eventualGoldbach`: the same with Chen's standard threshold `c`,
   given that every even `n > c` is `p + q` or `p + q r` in `ℕ`.
-* `bertrand_eventualGoldbach_not_entails_goldbach`:
-  `theoryT + Bertrand + eventual Goldbach ⊬ Goldbach`.
+* `prime_eventualGoldbach_not_entails_goldbach`:
+  `theoryT + primeAxioms + eventual Goldbach ⊬ Goldbach`.
 * `atMostOne_not_entails_goldbach`: if Goldbach holds in `ℕ`, then
-  `theoryT + Bertrand + "Goldbach has at most one exception" ⊬ Goldbach`.
+  `theoryT + primeAxioms + eventual Goldbach + "at most one exception" ⊬ Goldbach`.
 -/
 
 open FirstOrder FirstOrder.Language Failing.Shep Failing.Pid Failing.Skel Hyperreal
@@ -79,9 +87,14 @@ def dirichlet (m b : ℕ) : Lor.Sentence :=
 /-- Dirichlet's theorem for every class `b` mod `m` with `1 < m` and `b` prime to `m`. -/
 def dirichletAxioms : Lor.Theory := {φ | ∃ m b, 1 < m ∧ Nat.Coprime b m ∧ φ = dirichlet m b}
 
-/-- The prime-distribution axioms added to `theoryT`: Bertrand's postulate and Dirichlet's
-theorem. -/
-def primeAxioms : Lor.Theory := insert bertrand dirichletAxioms
+/-- The prime `k`-tuples conjecture, qualitatively: every admissible pattern containing `0` has
+prime instances above every element. (Every admissible pattern is a shift of one containing `0`.)
+-/
+def patternAxioms : Lor.Theory := {φ | ∃ H : List ℕ, 0 ∈ H ∧ Admissible H ∧ φ = primePattern H}
+
+/-- The prime-distribution axioms added to `theoryT`: Bertrand's postulate, Dirichlet's theorem
+and the prime `k`-tuples conjecture. -/
+def primeAxioms : Lor.Theory := insert bertrand (dirichletAxioms ∪ patternAxioms)
 
 /-- Every even natural number above `c` is `p + q` or `p + q r` with `p, q, r` prime. Chen's
 theorem gives such a `c`. -/
@@ -338,11 +351,36 @@ theorem hybridModel_dirichlet : hybridModel S ⊨ dirichletAxioms := by
       Subalgebra.coe_mul, coe_hybridEquiv]
     norm_cast
 
+/-! ### Prime `k`-tuples -/
+
+/-- **The prime `k`-tuples conjecture in every hybrid model.** -/
+theorem hybridModel_patterns : hybridModel S ⊨ patternAxioms := by
+  refine ⟨fun φ hφ => ?_⟩
+  obtain ⟨H, h0, hH, rfl⟩ := hφ
+  rw [realize_primePattern]
+  intro c
+  obtain ⟨p, hcp, hp⟩ := Failing.Pid.hybrid_pattern S h0 hH ((hybridEquiv S).symm c)
+  refine ⟨hybridEquiv S p, ?_, fun h hh => ?_⟩
+  · change (c : ℝ*) < ((p : D) : ℝ*)
+    rw [coe_hybridEquiv_symm] at hcp
+    exact hcp
+  · obtain ⟨hpr, hpos⟩ := hp h hh
+    have e : hybridEquiv S p + (h : hybridModel S) = hybridEquiv S (p + (h : MH S)) := by
+      apply Subtype.ext
+      rw [Subring.coe_add, coe_hybridEquiv, coe_hybridEquiv]
+      simp only [Subring.coe_add, Subalgebra.coe_add, Subring.coe_natCast]
+      norm_cast
+    rw [e]
+    refine ⟨?_, (hybrid_prime_iff S _).2 hpr⟩
+    change (0 : ℝ*) < (((p + (h : MH S) : MH S) : D) : ℝ*)
+    exact hpos
+
 /-- The hybrid model satisfies the prime-distribution axioms when `2 y` and `2 y + 2` are never
 both in `S`. -/
 theorem hybridModel_primeAxioms (hS : ∀ y : ℝ*, 2 * y ∈ S → 2 * y + 2 ∈ S → False) :
     hybridModel S ⊨ primeAxioms :=
-  Theory.model_insert_iff.2 ⟨hybridModel_bertrand S hS, hybridModel_dirichlet S⟩
+  Theory.model_insert_iff.2 ⟨hybridModel_bertrand S hS,
+    Theory.model_union_iff.2 ⟨hybridModel_dirichlet S, hybridModel_patterns S⟩⟩
 
 /-- The hybrid model satisfies `theoryT` and the prime-distribution axioms. -/
 theorem hybridModel_T_prime (hS : ∀ y : ℝ*, 2 * y ∈ S → 2 * y + 2 ∈ S → False) :
@@ -378,7 +416,7 @@ lemma powSet_div' (x : ℝ*) (hx : x ∈ powSet) (q : ℕ) (hq : q.Prime) (_ : q
 theorem pow_chenFrom {c : ℕ} (hc : ChenNat c) : hybridModel powSet ⊨ chenFrom c :=
   hybridModel_chenFrom powSet hc powSet_div'
 
-/-- **`theoryT + Bertrand + Dirichlet + eventual Chen ⊬ eventual Goldbach`.** -/
+/-- **`theoryT + Bertrand + Dirichlet + prime k-tuples + eventual Chen ⊬ eventual Goldbach`.** -/
 theorem prime_chen_not_entails_eventualGoldbach :
     ¬ (insert eventualChen (theoryT ∪ primeAxioms) ⊨ᵇ eventualGoldbach) := by
   intro h
@@ -386,7 +424,8 @@ theorem prime_chen_not_entails_eventualGoldbach :
     Theory.model_insert_iff.2 ⟨pow_eventualChen, hybridModel_T_prime powSet powSet_not_both⟩
   exact pow_not_eventualGoldbach (h.realize_sentence (hybridModel powSet))
 
-/-- **`theoryT + Bertrand + Dirichlet + Chen with threshold c ⊬ eventual Goldbach`**, whenever
+/-- **`theoryT + Bertrand + Dirichlet + prime k-tuples + Chen with threshold c ⊬ eventual
+Goldbach`**, whenever
 Chen's theorem holds in `ℕ` above `c`. -/
 theorem prime_chenFrom_not_entails_eventualGoldbach {c : ℕ} (hc : ChenNat c) :
     ¬ (insert (chenFrom c) (theoryT ∪ primeAxioms) ⊨ᵇ eventualGoldbach) := by
@@ -402,7 +441,7 @@ lemma oneSet_not_both (y : ℝ*) (h1 : 2 * y ∈ oneSet) (h2 : 2 * y + 2 ∈ one
   rw [h1] at h2
   linarith
 
-/-- **`theoryT + Bertrand + Dirichlet + eventual Goldbach ⊬ Goldbach`.** -/
+/-- **`theoryT + Bertrand + Dirichlet + prime k-tuples + eventual Goldbach ⊬ Goldbach`.** -/
 theorem prime_eventualGoldbach_not_entails_goldbach :
     ¬ (insert eventualGoldbach (theoryT ∪ primeAxioms) ⊨ᵇ goldbach) := by
   intro h
@@ -439,7 +478,8 @@ theorem one_atMostOneException (hG : GoldbachNat) :
   intro x y hx hxe hxn hy hye hyn
   exact Subtype.ext ((exc x hx hxe hxn).trans (exc y hy hye hyn).symm)
 
-/-- **If Goldbach holds in `ℕ`, then `theoryT + Bertrand + Dirichlet + eventual Goldbach +
+/-- **If Goldbach holds in `ℕ`, then `theoryT + Bertrand + Dirichlet + prime k-tuples + eventual
+Goldbach +
 "Goldbach has at most one exception" ⊬ Goldbach`.** No proof over the theory passes from one
 exception to none. -/
 theorem atMostOne_not_entails_goldbach (hG : GoldbachNat) :

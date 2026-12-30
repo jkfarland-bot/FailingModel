@@ -114,7 +114,7 @@ $$T+\text{eventual Chen}\ \nvdash\ \text{eventual Goldbach},$$
 where eventual Chen is the sentence "above some threshold every even $x$ is $p+q$ or $p+qr$"
 (`chen_not_entails_eventualGoldbach`; the model satisfies it with threshold $\omega$). Chen's
 theorem makes the sentence true in $\mathbb Z$. The version with Chen's standard threshold $c_0$
-also holds, on paper: the finite elements of $M_S$ are integers, and its standard primes are the
+also holds (Lean, §5): the finite elements of $M_S$ are integers, and its standard primes are the
 standard primes, so Chen's theorem covers the evens up to $\omega$.
 
 (b) Take $S=\{2\omega\}$. Then $2\omega$ is not a sum of two primes of $M_S$, and every other
@@ -124,7 +124,7 @@ $$T+\text{eventual Goldbach}\ \nvdash\ \text{Goldbach}$$
 (`eventualGoldbach_not_entails_goldbach`), with no hypothesis. The standard exceptions of $M_S$
 are those of $\mathbb Z$, so, *if Goldbach is true*, $T$ together with "Goldbach has at most one
 exception" has a model where Goldbach fails, and no proof over $T$ can pass from "at most one
-exception" to "no exception".
+exception" to "no exception" (Lean, §5, with Goldbach in $\mathbb N$ as a hypothesis).
 
 In Lean, Lemma A is `no_sum_S` (for $s\in S\cap\mathbb Z[\omega]$, positive and not an integer),
 Lemma B is `hybrid_pair`, Lemma C is `hybrid_chen` (for any odd prime $q$ at which $s$ is a unit
@@ -134,34 +134,63 @@ generators at the targets $\omega y$ (`hybrid_cofinal`).
 The theorem is the model-theoretic face of the parity barrier: a prime plus a number with at most
 two prime factors is available everywhere, a prime plus a prime is not.
 
-## 5. Theorem 3: adding Dirichlet, Bertrand and $k$-tuples (paper level)
+## 5. Theorem 3: adding Bertrand, Dirichlet and prime $k$-tuples
 
-The splitting stages can carry more requirements, because each target is split infinitely often.
-Index the stages of a target by a repetition counter and give each counter value a type.
+Let *primeAxioms* be Bertrand's postulate ("for every $y\ge1$ there is a positive prime in
+$(y,2y]$"), Dirichlet's theorem for every class $b \bmod m$ with $m>1$ and $\gcd(b,m)=1$ ("above
+every element there is a positive prime $p=b+mk$"), and the qualitative prime $k$-tuples
+conjecture for every admissible pattern $H\ni0$ ("above every element there is $p$ with every
+$p+h$, $h\in H$, a positive prime"; every admissible pattern is a shift of one containing $0$).
 
-- *Dirichlet.* At a stage of pair type, the residue of $u_n$ beyond the decision level is a free
-  unit different from that of $x_n$. Let the counter enumerate all finite residue prescriptions
-  modulo prime powers. For $(m,b)$ coprime and any $y$, a target $\omega y$ or $2\omega y$ then gives
-  primes $u_n\equiv b\pmod m$ above $y$.
-- *Prime $k$-tuples.* Stages of pattern type make $u_n+h$ special for $h$ in an admissible $H$, with
-  residues avoiding $-H$, as in the pattern model (`Pattern.lean`). Their $u_n$-coefficients all
-  have the same sign, so Lemma A's cancellation step is unaffected.
-- *Bertrand.* Choose $\delta_n\in(1/3,2/3)$ at some stages; the good-extension estimate only needs
-  $\delta_n$ generic. For $y\notin\frac12S$, the pair at target $2y$ has a member in $(y,2y)$. For
-  $y\in\frac12 S$, use target $3y$.
+**Theorem 3** (Lean: `Failing/HybridMore.lean`, stage types in `Failing/Pid/HybridLift.lean`).
+If $2y$ and $2y+2$ are never both in $S$, then $M_S\models T+\text{primeAxioms}$
+(`hybridModel_T_prime`). Hence, with the sets of Theorem 2,
+$$T+\text{primeAxioms}+\text{eventual Chen}\ \nvdash\ \text{eventual Goldbach},\qquad
+T+\text{primeAxioms}+\text{eventual Goldbach}\ \nvdash\ \text{Goldbach}$$
+(`prime_chen_not_entails_eventualGoldbach`, `prime_eventualGoldbach_not_entails_goldbach`), with
+no hypothesis.
 
-None of these steps adds two specials with opposite $u_n$-coefficients whose constant terms sum
-into $S$, so Lemma A and Theorem 2 survive. The resulting model satisfies $T$, Chen, Bertrand,
-Dirichlet (all moduli, all coprime classes, primes in every dyadic interval above a bound), the
-qualitative prime $k$-tuple conjecture with congruence conditions, and Goldbach off $S$, while
-Goldbach fails on $S$. Short-interval primes $(y,y+s)$ for infinite $s$ come the same way, from
-specials $y+u_n$ at targets $s$.
+*Construction.* A target is split at one stage per level $M$ from its first level on. The stage
+reads a *type* from the first coordinate of $M$, so every target meets every type at stages
+arbitrarily far along (`typed_stage_exists_ge`).
 
-**Status.** Theorems 1 and 2 are in Lean (`Failing/Shadow.lean`, `Failing/Pid/HybridLift.lean`,
-`HybridFreeze.lean`, `HybridSum.lean`, `Failing/Hybrid.lean`). The audit
-`verification/HybridAxioms.lean` prints 25 declarations, each depending only on `propext`,
-`Classical.choice` and `Quot.sound`. Theorem 3 and the standard-threshold form of Theorem 2(a) are
-paper level.
+- *Plain stages* are the stages of §3: the generator is a unit, and the partner is a unit when the
+  target is even and integral. Partners are special only at plain stages, so Lemmas B and C use a
+  plain stage of their target and are otherwise unchanged.
+- *Dirichlet stages* of type $(m,b)$. Beyond the decision level at a prime $\ell\mid m$ the
+  generator is sent to $b+mw'$ with $w'$ generic in $\mathbb Z_\ell$ (an affine image of a generic
+  point is generic). So $\|(u-b)/m\|_\ell\le1$; for $\ell\nmid m$ this holds because $u$ is a unit.
+  A stage beyond the decisions at the finitely many $\ell\mid m$ gives $(u-b)/m\in M_S$, that is,
+  $u\equiv b\pmod m$ (`hybrid_dirichlet`). Targets $\omega y$ make these primes cofinal.
+- *Pattern stages* of an admissible $H\ni0$. The generator's residue at $\ell$ avoids $-H$, every
+  shift $u+h$ is special (protected below the decision level, a unit beyond it) and prime in $D$,
+  so it is a positive prime of $M_S$ (`hybrid_pattern`). Lemma A gains one case: if
+  $r(u+h)+r'(u+h')=s\in S$, then $r+r'=0$ (otherwise $u$ lies in the lower level), so $s=r(h-h')$
+  is rational; a rational element of $\mathbb Z[\omega]$ is an integer (`rat_DZω_int`), which the
+  choice of $s$ excludes.
+- *Bertrand* needs no new stage and no condition on $\delta_n$. For infinite $y$, split whichever of
+  $2y$, $2y+2$ lies outside $S$ at a plain stage. The two summands are distinct primes, each at least
+  $2$ (the model is discrete and $1$ is a unit), so the larger lies in $(y,2y]$. Finite elements of
+  $M_S$ are integers (bounded elements of $D$ are rational, rational elements of $M_S$ are integers)
+  and standard primes stay prime, so Mathlib's Bertrand covers finite $y$ (`hybridModel_bertrand`).
+
+**Standard threshold and one exception** (Lean, `Failing/HybridMore.lean`). The finite part of $M_S$
+is $\mathbb Z$, so statements about $\mathbb N$ transfer, entering as hypotheses, not axioms.
+
+- `prime_chenFrom_not_entails_eventualGoldbach`: if every even $n>c$ is $p+q$ or $p+qr$ in
+  $\mathbb N$ (Chen's theorem gives such a $c$), then $T+\text{primeAxioms}+$ "every even $x>c$ is
+  $p+q$ or $p+qr$" $\nvdash$ eventual Goldbach.
+- `atMostOne_not_entails_goldbach`: if Goldbach holds in $\mathbb N$, then
+  $T+\text{primeAxioms}+\text{eventual Goldbach}+$ "Goldbach has at most one exception" $\nvdash$
+  Goldbach. In the model for $\{2\omega\}$ the only exception is $2\omega$.
+
+Still on paper: short-interval primes $(y,y+s)$ for infinite $s$ (specials $y+u_n$ at targets
+$s$), and $k$-tuples combined with congruence conditions (one stage type carrying both).
+
+**Status.** Theorems 1, 2 and 3 are in Lean (`Failing/Shadow.lean`, `Failing/Pid/HybridLift.lean`,
+`HybridFreeze.lean`, `HybridSum.lean`, `Failing/Hybrid.lean`, `Failing/HybridMore.lean`). The audit
+`verification/HybridAxioms.lean` prints 44 declarations, each depending only on `propext`,
+`Classical.choice` and `Quot.sound`.
 
 ## 6. Prior art
 

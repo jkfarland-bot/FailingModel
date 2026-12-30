@@ -2,6 +2,7 @@ module
 
 public import Failing.Pid.HybridLift
 public import Failing.Pid.Split
+public import Failing.Pid.PatternResidues
 
 @[expose] public section
 
@@ -13,14 +14,15 @@ set_option linter.unnecessarySimpa false
 
 The failing model (`Freeze.lean`) freezes every prime class of the tower at a fresh prime. The
 hybrid model freezes only the classes that are not *special*. Fix a set `S`. The special classes
-are the generator of every splitting stage, and the partner `target - generator` of every plain
-stage whose target is not in `S`.
+are the generator `u` of every splitting stage, its shifts `u + h` (`h` in the pattern) at pattern
+stages, and the partner `target - generator` of every plain stage whose target is not in `S`.
 
 * Fresh points kill a frozen class, stay nonzero on the earlier classes, and make every special
   element of their level a unit. Filler points do the same without killing.
 * Beyond a decision, the lift is the hybrid lift (`HybridLift.lean`): each splitting generator is
   a unit, and so is its partner at plain stages when the target is even and integral; at a
-  Dirichlet stage of type `(m, b)` the generator is `b` mod `m` (`hev_dir`).
+  Dirichlet stage of type `(m, b)` the generator is `b` mod `m` (`hev_dir`); at a pattern stage
+  every shift is a unit (`hev_shift_unit`).
 * `hstar`: the resulting maps have finite valuation support.
 -/
 
@@ -37,10 +39,11 @@ variable (S : Set ℝ*)
 /-- The partner of stage `n` is special: the stage is plain and its target is not in `S`. -/
 def PartnerSp (n : ℕ) : Prop := splitTarget n ∉ S ∧ IsPlain n
 
-/-- A prime class is special if it is the class of a splitting generator, or of the partner of a
-plain splitting stage whose target is not in `S`. -/
+/-- A prime class is special if it is the class of a shift `u + h` (`h ∈ shifts n`, so `h = 0`
+outside pattern stages) of a splitting generator, or of the partner of a plain splitting stage
+whose target is not in `S`. -/
 def SpecialCls (s : PCls) : Prop :=
-  ∃ n, ∃ hs : IsSplitStage n, Associated (rep s) (splitGenD hs) ∨
+  ∃ n, ∃ hs : IsSplitStage n, (∃ h ∈ shifts n, Associated (rep s) (splitGenD hs + (h : D))) ∨
     (PartnerSp S n ∧ Associated (rep s) (splitTargetD hs - splitGenD hs))
 
 /-- The code `n` names a frozen (non-special) class. -/
@@ -53,25 +56,31 @@ lemma Frozen.hasT {n : ℕ} (h : Frozen S n) : HasT n := by
 open Classical in
 /-- The special elements of the splitting stages below `N`. -/
 def protSet (N : ℕ) : Finset ℝ* :=
-  ((Finset.range N).filter IsSplitStage).image splitGen ∪
+  ((Finset.range N).filter IsSplitStage).biUnion
+      (fun i => (shifts i).toFinset.image (fun h : ℕ => splitGen i + h)) ∪
     (((Finset.range N).filter IsSplitStage).filter (fun i => PartnerSp S i)).image
       (fun i => splitTarget i - splitGen i)
 
 lemma mem_protSet {N : ℕ} {x : ℝ*} : x ∈ protSet S N ↔ ∃ i, i < N ∧ IsSplitStage i ∧
-    (x = splitGen i ∨ (PartnerSp S i ∧ x = splitTarget i - splitGen i)) := by
+    ((∃ h ∈ shifts i, x = splitGen i + h) ∨ (PartnerSp S i ∧ x = splitTarget i - splitGen i)) := by
   classical
-  simp only [protSet, Finset.mem_union, Finset.mem_image, Finset.mem_filter, Finset.mem_range]
+  simp only [protSet, Finset.mem_union, Finset.mem_biUnion, Finset.mem_image, Finset.mem_filter,
+    Finset.mem_range, List.mem_toFinset]
   constructor
-  · rintro (⟨i, ⟨hi, hs⟩, rfl⟩ | ⟨i, ⟨⟨hi, hs⟩, hS⟩, rfl⟩)
-    · exact ⟨i, hi, hs, Or.inl rfl⟩
+  · rintro (⟨i, ⟨hi, hs⟩, h, hh, rfl⟩ | ⟨i, ⟨⟨hi, hs⟩, hS⟩, rfl⟩)
+    · exact ⟨i, hi, hs, Or.inl ⟨h, hh, rfl⟩⟩
     · exact ⟨i, hi, hs, Or.inr ⟨hS, rfl⟩⟩
-  · rintro ⟨i, hi, hs, rfl | ⟨hS, rfl⟩⟩
-    · exact Or.inl ⟨i, ⟨hi, hs⟩, rfl⟩
+  · rintro ⟨i, hi, hs, ⟨h, hh, rfl⟩ | ⟨hS, rfl⟩⟩
+    · exact Or.inl ⟨i, ⟨hi, hs⟩, h, hh, rfl⟩
     · exact Or.inr ⟨i, ⟨⟨hi, hs⟩, hS⟩, rfl⟩
 
+lemma splitGenShift_mem_protSet {N n : ℕ} (hs : IsSplitStage n) (hn : n < N) {h : ℕ}
+    (hh : h ∈ shifts n) : splitGen n + h ∈ protSet S N :=
+  (mem_protSet S).2 ⟨n, hn, hs, Or.inl ⟨h, hh, rfl⟩⟩
+
 lemma splitGen_mem_protSet {N n : ℕ} (hs : IsSplitStage n) (hn : n < N) :
-    splitGen n ∈ protSet S N :=
-  (mem_protSet S).2 ⟨n, hn, hs, Or.inl rfl⟩
+    splitGen n ∈ protSet S N := by
+  simpa using splitGenShift_mem_protSet S hs hn (zero_mem_shifts n)
 
 lemma splitOther_mem_protSet {N n : ℕ} (hs : IsSplitStage n) (hn : n < N)
     (hS : PartnerSp S n) : splitTarget n - splitGen n ∈ protSet S N :=
@@ -80,8 +89,9 @@ lemma splitOther_mem_protSet {N n : ℕ} (hs : IsSplitStage n) (hn : n < N)
 lemma protSet_level {N : ℕ} {x : ℝ*} (hx : x ∈ protSet S N) : x ∈ DQ (G N) ∧ x ≠ 0 := by
   obtain ⟨i, hi, hs, h⟩ := (mem_protSet S).1 hx
   have hGen : splitGen i ∈ DQ (G N) := dqG_mono (Nat.succ_le_of_lt hi) (splitGen_mem_level hs)
-  rcases h with rfl | ⟨-, rfl⟩
-  · exact ⟨hGen, (splitGen_pos_lt hs).1.ne'⟩
+  rcases h with ⟨k, -, rfl⟩ | ⟨-, rfl⟩
+  · exact ⟨add_mem hGen (natCast_mem _ k),
+      (add_pos_of_pos_of_nonneg (splitGen_pos_lt hs).1 (Nat.cast_nonneg k)).ne'⟩
   · exact ⟨sub_mem (dqG_mono hi.le (splitTarget_mem hs)) hGen,
       (sub_pos.mpr (splitGen_pos_lt hs).2).ne'⟩
 
@@ -89,9 +99,11 @@ lemma protSet_prime {N : ℕ} {x : ℝ*} (hx : x ∈ protSet S N) :
     ∃ hxD : x ∈ D, Prime (⟨x, hxD⟩ : D) ∧
       ∀ s : PCls, Associated (rep s) ⟨x, hxD⟩ → SpecialCls S s := by
   obtain ⟨i, -, hs, h⟩ := (mem_protSet S).1 hx
-  rcases h with rfl | ⟨hS, rfl⟩
-  · refine ⟨splitGen_mem hs, splitGen_prime hs, fun s ha => ⟨i, hs, Or.inl ?_⟩⟩
-    have e : (⟨splitGen i, splitGen_mem hs⟩ : D) = splitGenD hs := Subtype.ext rfl
+  rcases h with ⟨k, hk, rfl⟩ | ⟨hS, rfl⟩
+  · have e : (⟨splitGen i + k, (splitGenD hs + (k : D)).2⟩ : D) = splitGenD hs + (k : D) :=
+      Subtype.ext rfl
+    refine ⟨(splitGenD hs + (k : D)).2, by rw [e]; exact splitGen_add_natCast_prime hs k,
+      fun s ha => ⟨i, hs, Or.inl ⟨k, hk, ?_⟩⟩⟩
     rwa [e] at ha
   · refine ⟨splitOther_mem hs, splitOther_prime hs, fun s ha => ⟨i, hs, Or.inr ⟨hS, ?_⟩⟩⟩
     have e : (⟨splitTarget i - splitGen i, splitOther_mem hs⟩ : D) =
@@ -376,7 +388,17 @@ lemma hev_other_unit (ℓ : Nat.Primes) {n : ℕ} (hs : IsSplitStage n) (hS : Pa
 mod `m` at `ℓ`. -/
 lemma hev_dir (ℓ : Nat.Primes) {n : ℕ} (hs : IsSplitStage n) (hN : (hdec S ℓ).N ≤ n)
     {m b : ℕ} (h : dirType n = some (m, b)) : ‖(hev S ℓ (splitGenD hs) - b) / m‖ ≤ 1 :=
-  (hybridTau_split (hdec S ℓ) hs hN).2.2 m b h
+  (hybridTau_split (hdec S ℓ) hs hN).2.2.1 m b h
+
+/-- Every shift of a splitting generator in `shifts n` is a unit at every prime. -/
+lemma hev_shift_unit (ℓ : Nat.Primes) {n : ℕ} (hs : IsSplitStage n) {k : ℕ}
+    (hk : k ∈ shifts n) : ‖hev S ℓ (splitGenD hs + (k : D))‖ = 1 := by
+  by_cases hN : (hdec S ℓ).N ≤ n
+  · exact (hybridTau_split (hdec S ℓ) hs hN).2.2.2 k hk
+  · have hx := splitGenShift_mem_protSet S hs (Nat.lt_of_not_le hN) hk
+    have e : splitGenD hs + (k : D) = ⟨splitGen n + k, dq_le_D _ (protSet_level S hx).1⟩ :=
+      Subtype.ext rfl
+    rw [e]; exact hev_prot S ℓ hx
 
 lemma hev_rat (ℓ : Nat.Primes) (q : ℚ) : hev S ℓ (algebraMap ℚ D q) = (q : ℚ_[ℓ]) :=
   eq_ratCast ((hev S ℓ).comp (algebraMap ℚ D)) q

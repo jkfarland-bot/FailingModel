@@ -1,6 +1,7 @@
 module
 
 public import Failing.Hybrid
+public import Failing.HybridMore
 public import Failing.Shadow
 
 @[expose] public section
@@ -23,6 +24,10 @@ open Failing.FirstOrder Failing.Pid Failing.Shadow
 #print axioms hybrid_pair
 #print axioms hybrid_chen
 #print axioms hybrid_cofinal
+#print axioms hev_dir
+#print axioms hev_shift_unit
+#print axioms hybrid_dirichlet
+#print axioms hybrid_pattern
 -- First-order statements
 #print axioms hybridModel_T
 #print axioms hybridModel_no_sum
@@ -38,3 +43,19 @@ open Failing.FirstOrder Failing.Pid Failing.Shadow
 #print axioms one_not_goldbach
 #print axioms eventualGoldbach_not_entails_goldbach
 #print axioms hybrid_unprovable
+-- Bertrand, Dirichlet, prime k-tuples, Chen's threshold, one exception
+#print axioms realize_bertrand
+#print axioms realize_dirichlet
+#print axioms realize_chenFrom
+#print axioms realize_atMostOneException
+#print axioms hybridModel_bertrand
+#print axioms hybridModel_dirichlet
+#print axioms hybridModel_patterns
+#print axioms hybridModel_primeAxioms
+#print axioms hybridModel_T_prime
+#print axioms hybridModel_chenFrom
+#print axioms prime_chen_not_entails_eventualGoldbach
+#print axioms prime_chenFrom_not_entails_eventualGoldbach
+#print axioms prime_eventualGoldbach_not_entails_goldbach
+#print axioms one_atMostOneException
+#print axioms atMostOne_not_entails_goldbach
