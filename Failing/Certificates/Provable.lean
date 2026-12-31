@@ -16,7 +16,8 @@ look like number theory that a weak theory should not reach, but they follow fro
 * `cubeRootTwoIrrational_provable`: the same for cubes.
 * `natCast_prime_of_T`: every standard prime stays prime in every model of `theoryT`.
 * `goldbach_entails_ternaryGoldbach`: `theoryT + Goldbach` proves ternary Goldbach.
-* `goldbach_entails_bertrand`: `theoryT + Goldbach` proves a prime in `[n, 2n - 2]` for `n ≥ 2`.
+* `goldbach_entails_bertrandWeak`: `theoryT + Goldbach` proves a prime in `[n, 2n - 2]` for `n ≥ 2`.
+* `goldbach_entails_eventualGoldbach`: `theoryT + Goldbach` proves eventual Goldbach.
 -/
 
 open FirstOrder FirstOrder.Language Failing.Shep
@@ -308,6 +309,14 @@ theorem goldbach_entails_bertrandWeak : insert goldbach theoryT ⊨ᵇ bertrandW
   rcases le_total p q with hle | hle
   · exact ⟨q, ⟨hq0, hq⟩, by linarith, by linarith⟩
   · exact ⟨p, ⟨hp0, hp⟩, by linarith, by linarith⟩
+
+/-- **`theoryT` plus Goldbach proves eventual Goldbach** (take the bound `2`). -/
+theorem goldbach_entails_eventualGoldbach : insert goldbach theoryT ⊨ᵇ eventualGoldbach := by
+  apply models_of_rings_insert
+  intro R _ _ _ hG
+  rw [realize_goldbach] at hG
+  rw [realize_eventualGoldbach]
+  exact ⟨2, hG⟩
 
 end
 

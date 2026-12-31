@@ -14,3 +14,4 @@ Each should list only `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms Failing.FirstOrder.goldbach_entails_ternaryGoldbach
 #print axioms Failing.FirstOrder.goldbach_entails_bertrandWeak
 #print axioms Failing.FirstOrder.models_of_rings_insert
+#print axioms Failing.FirstOrder.goldbach_entails_eventualGoldbach
