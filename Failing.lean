@@ -66,5 +66,7 @@ public import Failing.PellFails
 public import Failing.PellTower
 public import Failing.PellFO
 public import Failing.Recipes.FareyPell
+public import Failing.Recipes.WindowPD
+public import Failing.Recipes.WindowWL
 
 @[expose] public section

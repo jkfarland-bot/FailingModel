@@ -7,6 +7,8 @@ public import Failing.Recipes.ThreeSquares
 public import Failing.Recipes.Automorph
 public import Failing.PellStep
 public import Failing.Recipes.FareyPell
+public import Failing.Recipes.WindowPD
+public import Failing.Recipes.WindowWL
 
 @[expose] public section
 
@@ -15,7 +17,9 @@ of the elementary core of Proposition E (the least divisor `tE x` of `x² + 1` a
 values, and its density-zero Goldbach success set), of the order of the failure conditions
 (Bertrand windows and Goldbach pairs), of the 4-adic reduction for three squares, of the automorph
 identity for binary quadratic forms, of the Pell step (an existential induction instance), and of
-seat R-3's Pell prime lemma and Farey step. Each
+seat R-3's Pell prime lemma and Farey step, and of the Bertrand-window results (Lemma M_B, the
+prime-divisor theorem PD, the window lemma WL with its counting corollary, 3P, Sophie Germain's
+identity). Each
 should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
 `lake env lean verification/RecipesAxioms.lean`. -/
 
@@ -80,3 +84,34 @@ should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). R
 #print axioms Failing.Recipes.R3.pell_prime_lemma
 #print axioms Failing.Recipes.R3.farey_identity
 #print axioms Failing.Recipes.R3.farey_bound
+#print axioms Failing.Recipes.card_filter_prime_range
+#print axioms Failing.Recipes.cnt_succB_le_of_fiber
+#print axioms Failing.Recipes.cnt_succB_le_of_fiber'
+#print axioms Failing.Recipes.map_ne_zero_of_isPrimitive
+#print axioms Failing.Recipes.card_le_natDegree_of_dvd
+#print axioms Failing.Recipes.card_le_of_dvd_family
+#print axioms Failing.Recipes.fiber_le_of_polys
+#print axioms Failing.Recipes.cnt_succB_le_of_polys
+#print axioms Failing.Recipes.densityZero_succB_of_polys
+#print axioms Failing.Recipes.cnt_succB_le_of_dvd_poly
+#print axioms Failing.Recipes.densityZero_succB_of_dvd_poly
+#print axioms Failing.Recipes.isPrimitive_X_sq_add_one
+#print axioms Failing.Recipes.natDegree_X_sq_add_one
+#print axioms Failing.Recipes.dvd_eval_X_sq_add_one
+#print axioms Failing.Recipes.tW_dvd_of_mem_succB
+#print axioms Failing.Recipes.cnt_succB_tW_le
+#print axioms Failing.Recipes.densityZero_succB_tW
+#print axioms Failing.Recipes.cnt_succB_tE_le
+#print axioms Failing.Recipes.add_le_mul_add_one
+#print axioms Failing.Recipes.add_eq_succ_of_window
+#print axioms Failing.Recipes.threeP
+#print axioms Failing.Recipes.succB_subset_of_sum_of_cofactors
+#print axioms Failing.Recipes.sophie_germain
+#print axioms Failing.Recipes.sq_add_one_dvd_pow_four_add_four_int
+#print axioms Failing.Recipes.sq_add_one_dvd_pow_four_add_four
+#print axioms Failing.Recipes.window_lemma
+#print axioms Failing.Recipes.window_value_form
+#print axioms Failing.Recipes.card_wlData
+#print axioms Failing.Recipes.fiber_le_window
+#print axioms Failing.Recipes.cnt_succB_le_window
+#print axioms Failing.Recipes.densityZero_succB_window
