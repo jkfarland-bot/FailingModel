@@ -12,6 +12,7 @@ public import Failing.Recipes.WindowWL
 public import Failing.Recipes.Closure
 public import Failing.Recipes.Diagonal
 public import Failing.Recipes.FloorIdentity
+public import Failing.Recipes.DiagonalCount
 
 @[expose] public section
 
@@ -26,7 +27,11 @@ identity). Each
 should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
 `lake env lean verification/RecipesAxioms.lean`. 
 LB-5 (v22A): R-7's closure lemmas (selector, mirror, thin-image embedding, density zero of the
-squares), SK-E3's Lemma D (diagonal reduction `x + k ∣ F(x,u) - F(-k,u)`), R-4's floor identity. -/
+squares), SK-E3's Lemma D (diagonal reduction `x + k ∣ F(x,u) - F(-k,u)`), R-4's floor identity.
+LB-6 (v22A): Corollary D1 of the diagonal reduction, counting form (`Recipes/DiagonalCount.lean`),
+and the audit lines for the earlier v22A declarations not listed before (definitions and helper
+lemmas).
+-/
 
 #print axioms Failing.Recipes.densityZero_primes
 #print axioms Failing.Recipes.DensityZero.infinite_compl
@@ -138,3 +143,27 @@ squares), SK-E3's Lemma D (diagonal reduction `x + k ∣ F(x,u) - F(-k,u)`), R-4
 #print axioms Failing.Recipes.lemmaD_poly
 #print axioms Failing.Recipes.lemmaD_poly_int
 #print axioms Failing.Recipes.floor_identity
+
+-- LB-6 (v22A): Corollary D1 (Recipes/DiagonalCount.lean)
+#print axioms Failing.Recipes.cnt_succB_le_of_near
+#print axioms Failing.Recipes.cnt_succB_le_of_window_mem
+#print axioms Failing.Recipes.cnt_succB_le_diagonal
+-- LB-6 (v22A): audit completion for v22A declarations (LB-1..LB-5) not listed before
+#print axioms Failing.Recipes.PropE.exists_dvd_sq_add_one_gt
+#print axioms Failing.Recipes.PropE.tE
+#print axioms Failing.Recipes.PropE.tE_pos
+#print axioms Failing.Recipes.ThreeSquares.sq_mod_eight
+#print axioms Failing.Recipes.ThreeSquares.sq_mod_four
+#print axioms Failing.Recipes.ThreeSquares.Rep
+#print axioms Failing.Recipes.ThreeSquares.y4
+#print axioms Failing.Recipes.ThreeSquares.rep_four_mul
+#print axioms Failing.Recipes.ThreeSquares.rep_of_rep_four_mul
+#print axioms Failing.Recipes.SuccB
+#print axioms Failing.Recipes.mem_succB
+#print axioms Failing.Recipes.bigSummand
+#print axioms Failing.Recipes.bigSummandSucc
+#print axioms Failing.Recipes.tW
+#print axioms Failing.Recipes.WindowShapes
+#print axioms Failing.Recipes.wlData
+#print axioms Failing.Recipes.thinSq
+#print axioms Failing.Pell.PellPhi

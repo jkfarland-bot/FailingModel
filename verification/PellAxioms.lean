@@ -19,7 +19,12 @@ linear); `Failing/PellFO.lean` states it first-order: none of these models is a 
 `I∃₁` (one-sided bounds); the honest `IE₁` is `ie1Theory2` (two-sided bounded existential induction,
 `IsBoundedEx2`), and the same models are not models of it (`*_not_models_ie1'`).
 `Failing/ModelIrreducible.lean`: under `Star τ` every irreducible of `R_τ` is prime
-(`irreducible_prime`, BP-10 s.3(E)). Run with `lake env lean verification/PellAxioms.lean`. -/
+(`irreducible_prime`, BP-10 s.3(E)). Run with `lake env lean verification/PellAxioms.lean`.
+LB-6 (v22A): `ℤ ⊨ inductionAxiom pellFormula2` (PR-6's request), `ℤ ⊨ ie1Theory2`, `ℤ ⊨ ie1Theory`,
+and `I∃₁ ⊢ IE₁` semantically (`models_ie1Theory2_of_ie1Theory`: every model of `ie1Theory` is a
+model of `ie1Theory2`), with the definitions of `Failing/PellFO.lean` and the earlier v22A
+definitions.
+-/
 
 #print axioms Failing.Pell.eq_C_of_map_eq_C
 #print axioms Failing.Pell.mvPolynomial_pell_const
@@ -82,3 +87,32 @@ linear); `Failing/PellFO.lean` states it first-order: none of these models is a 
 #print axioms Failing.exists_prime_dvd
 #print axioms Failing.irreducible_prime
 #print axioms Failing.irreducible_iff_prime
+
+-- LB-6 (v22A): ℤ is a model; I∃₁ ⊢ IE₁ (Failing/PellFO.lean)
+#print axioms Failing.Pell.models_inductionAxiom_of
+#print axioms Failing.Pell.models_inductionAxiom_congr
+#print axioms Failing.Pell.int_models_pellInduction2
+#print axioms Failing.Pell.int_models_pellInduction
+#print axioms Failing.Pell.int_models_inductionAxiom
+#print axioms Failing.Pell.int_models_discreteOrderedRingTheory
+#print axioms Failing.Pell.int_models_ie1Theory2
+#print axioms Failing.Pell.int_models_ie1Theory
+#print axioms Failing.Pell.IsBoundedEx.exists_inf
+#print axioms Failing.Pell.IsBoundedEx2.exists_isBoundedEx
+#print axioms Failing.Pell.models_ie1Theory2_of_ie1Theory
+#print axioms Failing.Pell.not_models_ie1_of_not_models_ie1'
+-- LB-6 (v22A): definitions of the v22A Pell files, for the audit
+#print axioms Failing.Pell.IsBoundedEx
+#print axioms Failing.Pell.e1InductionTheory
+#print axioms Failing.Pell.ie1Theory
+#print axioms Failing.Pell.cVar
+#print axioms Failing.Pell.pellBound
+#print axioms Failing.Pell.pellMatrix
+#print axioms Failing.Pell.pellFormula
+#print axioms Failing.Pell.IsBoundedEx2
+#print axioms Failing.Pell.e1InductionTheory2
+#print axioms Failing.Pell.ie1Theory2
+#print axioms Failing.Pell.pellFormula2
+#print axioms Failing.Pell.ufdRung
+#print axioms Failing.Pell.PellDRational
+#print axioms Failing.Pell.PellRat

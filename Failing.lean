@@ -72,5 +72,6 @@ public import Failing.ModelIrreducible
 public import Failing.Recipes.Closure
 public import Failing.Recipes.Diagonal
 public import Failing.Recipes.FloorIdentity
+public import Failing.Recipes.DiagonalCount
 
 @[expose] public section

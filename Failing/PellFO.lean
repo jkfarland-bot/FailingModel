@@ -34,7 +34,8 @@ models of `ie1Theory = I∃₁` (`hybridModel_not_models_ie1` etc.).
 is two-sided bounded existential (`pellFormula2_isBoundedEx2`) and realizes the same `PellPhi c`
 (`realize_pellFormula2`, `realize_pellFormula2_iff`). So the same models are **not models of
 `IE₁ = ie1Theory2`** either (`hybridModel_not_models_ie1'` etc.), which is the stronger statement
-(mathematically `I∃₁ ⊢ IE₁`; that inclusion is not formalised here).
+(`I∃₁ ⊢ IE₁` in the semantic form `models_ie1Theory2_of_ie1Theory`, LB-6; and `ℤ ⊨ ie1Theory2`,
+`int_models_ie1Theory2`, so the theory is the honest one with standard model `ℤ`).
 -/
 
 open FirstOrder FirstOrder.Language Failing.Shep Failing.FirstOrder
@@ -325,6 +326,188 @@ theorem linearModel_not_models_ie1' (Ψ : List (ℕ × ℤ)) (β : ∀ ℓ : Nat
     ¬ linearModel Ψ β ⊨ ie1Theory2 := by
   obtain ⟨⟨h0, hs⟩, hf⟩ := linearModel_IPell_fails Ψ β
   exact not_models_ie1' hf h0 hs
+
+/-! ### `ℤ` is a model of both theories; `I∃₁ ⊢ IE₁` (v22A LB-6)
+
+PR-6 (review/PR-6/VERDICTS.md s.C(1)) asked for `ℤ ⊨ inductionAxiom pellFormula2` as a Lean theorem,
+so that the `*_not_models_ie1'` results are visibly non-vacuous: the one instance they use is true
+in the standard model (`int_models_pellInduction2`), and `ℤ ⊨ ie1Theory2` (`int_models_ie1Theory2`).
+PR-4's part (2), "every model of `ie1Theory` is a model of `ie1Theory2`", is
+`models_ie1Theory2_of_ie1Theory`: every two-sided bounded existential formula is equivalent, in
+every `Lor`-structure, to an upper-bounded one (`IsBoundedEx2.exists_isBoundedEx`, prenex step
+`IsBoundedEx.exists_inf`), and realizing an induction axiom depends only on what the formula says
+(`models_inductionAxiom_congr`). Hence `¬ M ⊨ ie1Theory2` implies `¬ M ⊨ ie1Theory`
+(`not_models_ie1_of_not_models_ie1'`): the `IE₁` statements are the stronger ones. -/
+
+section IndAx
+
+variable {R : Type*} [Ring R] [LE R]
+
+private theorem realize_bindInductionVar' {β : Type} {φ : Lor.Formula (Option β)} {v : β → R} :
+    (bindInductionVar φ).Realize v ↔ ∀ x : R, φ.Realize (fun i => i.elim x v) := by
+  simp only [bindInductionVar, Formula.realize_iAlls, Formula.realize_relabel]
+  constructor
+  · intro h x
+    convert h (fun _ => x) using 1
+    funext i
+    cases i <;> rfl
+  · intro h w
+    convert h (w ()) using 1
+    funext i
+    cases i <;> rfl
+
+private theorem realize_nonnegative' {β : Type} {v : Option β → R} :
+    (nonnegative : Lor.Formula (Option β)).Realize v ↔ 0 ≤ v none := by
+  simp [nonnegative]
+  rfl
+
+private theorem realize_formula_subst' {β γ : Type} {φ : Lor.Formula β}
+    {f : β → Lor.Term γ} {v : γ → R} :
+    Formula.Realize (φ.subst f) v ↔ φ.Realize (fun i => (f i).realize v) :=
+  BoundedFormula.realize_subst
+
+/-- **Sufficient condition for an induction axiom** (a public copy of `FirstOrder`'s private
+`realizes_inductionAxiom`): if the induction principle holds for `φ` at every parameter value,
+`R` realizes `inductionAxiom φ`. -/
+theorem models_inductionAxiom_of {n : ℕ} {φ : Lor.Formula (Option (Fin n))}
+    (hInd : ∀ v : Fin n → R,
+      φ.Realize (fun i => i.elim 0 v) →
+      (∀ x : R, 0 ≤ x → φ.Realize (fun i => i.elim x v) →
+        φ.Realize (fun i => i.elim (x + 1) v)) →
+      ∀ x : R, 0 ≤ x → φ.Realize (fun i => i.elim x v)) : R ⊨ inductionAxiom φ := by
+  rw [inductionAxiom, Sentence.Realize, Formula.realize_iAlls]
+  intro v
+  rw [Formula.realize_relabel]
+  have hv : (Sum.elim (default : Empty → R) v ∘ Sum.inr) = v := rfl
+  rw [hv]
+  simp only [Formula.realize_imp, Formula.realize_inf, realize_bindInductionVar',
+    realize_nonnegative', realize_formula_subst']
+  intro h x hx
+  refine hInd v ?_ ?_ x hx
+  · convert h.1 using 1
+    funext i
+    cases i <;> rfl
+  · intro y hy hpy
+    have hstep := h.2 y hy hpy
+    convert hstep using 1
+    funext i
+    cases i <;> rfl
+
+/-- **Realizing an induction axiom depends only on what the formula says.** -/
+theorem models_inductionAxiom_congr {n : ℕ} {φ ψ : Lor.Formula (Option (Fin n))}
+    (h : ∀ w : Option (Fin n) → R, φ.Realize w ↔ ψ.Realize w) :
+    R ⊨ inductionAxiom φ → R ⊨ inductionAxiom ψ := by
+  intro hφ
+  apply models_inductionAxiom_of
+  intro v h0 hs x hx
+  rw [← h]
+  exact induction_of_realize hφ v ((h _).2 h0)
+    (fun y hy hpy => (h _).2 (hs y hy ((h _).1 hpy))) x hx
+
+end IndAx
+
+/-- **PR-6's request: the Pell instance of `IE₁` is true in `ℤ`** (from `int_forall_pellPhi` and
+`realize_pellFormula2`). -/
+theorem int_models_pellInduction2 : ℤ ⊨ inductionAxiom pellFormula2 :=
+  models_inductionAxiom_of fun v _ _ c hc => (realize_pellFormula2 c v).2 (int_forall_pellPhi c hc)
+
+/-- The same for the upper-bounded `pellFormula` (`I∃₁`). -/
+theorem int_models_pellInduction : ℤ ⊨ inductionAxiom pellFormula :=
+  models_inductionAxiom_of fun v _ _ c hc => (realize_pellFormula c v).2 (int_forall_pellPhi c hc)
+
+/-- Every induction axiom (any formula, any parameters) is true in `ℤ`. -/
+theorem int_models_inductionAxiom {n : ℕ} (φ : Lor.Formula (Option (Fin n))) :
+    ℤ ⊨ inductionAxiom φ := by
+  apply models_inductionAxiom_of
+  intro v hzero hsucc x hx
+  have hall (k : ℕ) : φ.Realize (fun i => i.elim (k : ℤ) v) := by
+    induction k with
+    | zero => exact hzero
+    | succ k hk => simpa only [Int.natCast_succ] using hsucc (k : ℤ) (Int.natCast_nonneg k) hk
+  simpa only [Int.toNat_of_nonneg hx] using hall x.toNat
+
+/-- `ℤ` is a discretely ordered commutative ring (first-order form). -/
+theorem int_models_discreteOrderedRingTheory : ℤ ⊨ discreteOrderedRingTheory :=
+  int_model_T.mono (Set.subset_union_left.trans Set.subset_union_left)
+
+/-- **`ℤ ⊨ IE₁`** (`ie1Theory2`): the `*_not_models_ie1'` theorems are about a consistent theory
+whose standard model is `ℤ`. -/
+theorem int_models_ie1Theory2 : ℤ ⊨ ie1Theory2 := by
+  refine Theory.model_union_iff.2 ⟨int_models_discreteOrderedRingTheory, ⟨?_⟩⟩
+  rintro _ ⟨n, φ, -, rfl⟩
+  exact int_models_inductionAxiom φ
+
+/-- **`ℤ ⊨ I∃₁`** (`ie1Theory`). -/
+theorem int_models_ie1Theory : ℤ ⊨ ie1Theory := by
+  refine Theory.model_union_iff.2 ⟨int_models_discreteOrderedRingTheory, ⟨?_⟩⟩
+  rintro _ ⟨n, φ, -, rfl⟩
+  exact int_models_inductionAxiom φ
+
+/-- **Prenex step.** An open formula `θ` conjoined with an upper-bounded existential formula `φ` is
+equivalent, in every `Lor`-structure, to an upper-bounded existential formula (move `θ` under the
+quantifiers with `liftAt`). -/
+theorem IsBoundedEx.exists_inf {n : ℕ} {φ : Lor.BoundedFormula α n} (hφ : IsBoundedEx φ) :
+    ∀ θ : Lor.BoundedFormula α n, θ.IsQF → ∃ ψ : Lor.BoundedFormula α n, IsBoundedEx ψ ∧
+      ∀ (M : Type*) [Lor.Structure M] (v : α → M) (xs : Fin n → M),
+        ψ.Realize v xs ↔ θ.Realize v xs ∧ φ.Realize v xs := by
+  induction hφ with
+  | of_isQF h =>
+    intro θ hθ
+    exact ⟨θ ⊓ _, .of_isQF (hθ.inf h), fun M _ v xs => BoundedFormula.realize_inf⟩
+  | @bex m t φ' h ih =>
+    intro θ hθ
+    obtain ⟨ψ, hψ, hr⟩ := ih (θ.liftAt 1 m) hθ.liftAt
+    refine ⟨∃' (Term.le (&(Fin.last m)) (liftTerm t) ⊓ ψ), .bex t hψ, fun M _ v xs => ?_⟩
+    have e : ∀ ys, ψ.Realize v ys ↔ (θ.liftAt 1 m).Realize v ys ∧ φ'.Realize v ys :=
+      fun ys => hr M v ys
+    simp only [BoundedFormula.realize_ex, BoundedFormula.realize_inf, e,
+      BoundedFormula.realize_liftAt_one_self, Fin.snoc_comp_castSucc]
+    constructor
+    · rintro ⟨x, hx, hθx, hφx⟩
+      exact ⟨hθx, x, hx, hφx⟩
+    · rintro ⟨hθx, x, hx, hφx⟩
+      exact ⟨x, hx, hθx, hφx⟩
+
+/-- **Every two-sided bounded existential formula is equivalent to an upper-bounded one**, in every
+`Lor`-structure: move each lower bound `0 ≤ x` under the later quantifiers. -/
+theorem IsBoundedEx2.exists_isBoundedEx {n : ℕ} {φ : Lor.BoundedFormula α n}
+    (hφ : IsBoundedEx2 φ) :
+    ∃ ψ : Lor.BoundedFormula α n, IsBoundedEx ψ ∧
+      ∀ (M : Type*) [Lor.Structure M] (v : α → M) (xs : Fin n → M),
+        ψ.Realize v xs ↔ φ.Realize v xs := by
+  induction hφ with
+  | of_isQF h => exact ⟨_, .of_isQF h, fun _ _ _ _ => Iff.rfl⟩
+  | @bex m t φ' h ih =>
+    obtain ⟨ψ, hψ, hr⟩ := ih
+    obtain ⟨χ, hχ, hχr⟩ :=
+      hψ.exists_inf (Term.le 0 (&(Fin.last m))) (BoundedFormula.IsAtomic.rel _ _).isQF
+    refine ⟨∃' (Term.le (&(Fin.last m)) (liftTerm t) ⊓ χ), .bex t hχ, fun M _ v xs => ?_⟩
+    have e1 : ∀ ys, χ.Realize v ys ↔
+        (Term.le 0 (&(Fin.last m)) : Lor.BoundedFormula α (m + 1)).Realize v ys ∧
+          ψ.Realize v ys := fun ys => hχr M v ys
+    have e2 : ∀ ys, ψ.Realize v ys ↔ φ'.Realize v ys := fun ys => hr M v ys
+    simp only [BoundedFormula.realize_ex, BoundedFormula.realize_inf, e1, e2]
+    constructor
+    · rintro ⟨x, hx, h0, hφx⟩
+      exact ⟨x, ⟨h0, hx⟩, hφx⟩
+    · rintro ⟨x, ⟨h0, hx⟩, hφx⟩
+      exact ⟨x, hx, h0, hφx⟩
+
+/-- **`I∃₁ ⊢ IE₁` (semantic form): every model of `ie1Theory` is a model of `ie1Theory2`.**
+(PR-4's request part (2).) -/
+theorem models_ie1Theory2_of_ie1Theory {R : Type*} [Ring R] [LE R] (h : R ⊨ ie1Theory) :
+    R ⊨ ie1Theory2 := by
+  rw [ie1Theory, Theory.model_union_iff] at h
+  refine Theory.model_union_iff.2 ⟨h.1, ⟨?_⟩⟩
+  rintro _ ⟨n, φ, hφ, rfl⟩
+  obtain ⟨ψ, hψ, hr⟩ := hφ.exists_isBoundedEx
+  exact models_inductionAxiom_congr (fun w => hr R w default)
+    (h.2.realize_of_mem _ ⟨n, ψ, hψ, rfl⟩)
+
+/-- So each `¬ M ⊨ ie1Theory2` (`IE₁`) gives the older `¬ M ⊨ ie1Theory` (`I∃₁`). -/
+theorem not_models_ie1_of_not_models_ie1' {R : Type*} [Ring R] [LE R]
+    (h : ¬ R ⊨ ie1Theory2) : ¬ R ⊨ ie1Theory :=
+  fun h' => h (models_ie1Theory2_of_ie1Theory h')
 
 end
 

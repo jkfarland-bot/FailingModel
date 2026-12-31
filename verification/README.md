@@ -139,3 +139,19 @@ the core library and runs its audit. [Build instructions](../README.md#build-wit
 At the v1.1.0 tag, `sha256sum -c verification/SHA256SUMS` checks the captured logs,
 the two closed-proof entry points, and the audited toolchain and Lake configurations.
 [Checksum manifest](SHA256SUMS)
+
+v22A, LB-6: `lake build Failing.PellFO Failing.Recipes.DiagonalCount` completed successfully.
+`verification/PellAxioms.lean` now prints 87 declarations, adding `Failing.Pell.int_models_pellInduction2`
+(the Pell instance of two-sided bounded existential induction is true in `ℤ`),
+`int_models_ie1Theory2` and `int_models_ie1Theory` (`ℤ` is a model of both theories), and
+`models_ie1Theory2_of_ie1Theory` (every model of `ie1Theory`, existential induction with one-sided
+bounds, is a model of `ie1Theory2`, two-sided bounded existential induction: each two-sided bounded
+existential formula is equivalent in every `Lor`-structure to a one-sided one), with their helper
+lemmas and the definitions of `Failing/PellFO.lean`, `Failing/PellFails.lean`, `Failing/PellStep.lean`
+and `Failing/PellTower.lean`. `verification/RecipesAxioms.lean` now prints 131 declarations, adding
+Corollary D1 of the diagonal reduction (`Failing/Recipes/DiagonalCount.lean`: if every Bertrand success
+`x ≥ k0` has `t x ≤ x + k0`, then at most `k0 · π(X + k0)` of the `x ≤ X` are Bertrand successes; in
+particular for the window name of `∃u < y, y ∣ F(x, u)` when `F(-k0, ·)` has a root modulo every `n`)
+and the definitions and helper lemmas of the v22A recipe files not listed before. Each depends only on
+`propext`, `Classical.choice`, and `Quot.sound`, or a subset. [Pell audit](pell-axioms.log) ·
+[Recipe audit](recipes-axioms.log)
