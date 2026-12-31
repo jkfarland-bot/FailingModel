@@ -63,6 +63,8 @@ public import Failing.Recipes.ThreeSquares
 public import Failing.Recipes.Automorph
 public import Failing.PellStep
 public import Failing.PellFails
+public import Failing.PellTower
+public import Failing.PellFO
 public import Failing.Recipes.FareyPell
 
 @[expose] public section
