@@ -60,6 +60,17 @@ the Selberg sieve of PrimeNumberTheoremAnd: Brun–Titchmarsh in progressions wi
 `failTogether_of_divisorPair'` take no hypotheses. The v1.2.0 audits are unchanged.
 [Recipe audit](recipes-axioms.log) · [Theorem D′ audit](recipes-pnt-axioms.log)
 
+## After v1.2.0: Proposition E's divisor step
+
+These results are not part of the v1.2.0 release. `lake build Failing.Recipes.PropE` completed
+successfully, `lake env lean Failing.lean` elaborated the library root with the new import, and
+`lake env lean verification/RecipesAxioms.lean` printed 29 declarations: the 13 of the counting
+layer and 16 of `Failing/Recipes/PropE.lean` (Mathlib only: for `x ≥ 1` no two numbers above `x`
+have a product dividing `x² + 1`; the least divisor `tE x` of `x² + 1` above `x` is prime exactly
+when `x² + 1` has a prime factor above `x`, and then equals it). Each depends only on `propext`,
+`Classical.choice`, and `Quot.sound` (`dvd_sq_add_one_iff_exists_le` on `propext` alone).
+[Recipe audit](recipes-axioms.log)
+
 ## Previous record: FailingModel v1.1.0
 
 The successful verification ran on Ubuntu under WSL on 2026-12-04. The closed-proof audit
