@@ -47,29 +47,17 @@ audit `Axioms.lean` is unchanged, so the v1.2.0 checksums still pass. [Pattern a
 ## After v1.2.0: Ford's boundary line and Lemma S
 
 These results are not part of the v1.2.0 release. `lake build Failing FailingPNT` completed
-successfully (18,447 jobs) and `lake env lean verification/HybridAxioms.lean` printed 59
-declarations, each depending only on `propext`, `Classical.choice`, and `Quot.sound`: the
-Dirichlet obstruction for split rings (`Failing/Shadow.lean`), the hybrid PID (finite valuation
-support, the PID property, the classification of its primes, Lemmas A, B and C, cofinal primes,
-primes in every coprime class, linear prime patterns), the first-order corollaries
-`chen_not_entails_eventualGoldbach` and `eventualGoldbach_not_entails_goldbach`, their
-strengthenings with Bertrand's postulate, Dirichlet's theorem and prime `k`-tuples
-(`Failing/HybridMore.lean`), and with Dickson's conjecture, ternary Goldbach and lacunary
-exceptions (`Failing/HybridDickson.lean`). The v1.2.0 core audit `Axioms.lean` and the v1.2.0 shadow
-audit `verification/ShadowAxioms.lean` are unchanged, so the v1.2.0 checksums still pass.
-[Hybrid audit](hybrid-axioms.log)
-
-## After v1.2.0: recipes for Goldbach pairs and Theorem D′
-
-These results are not part of the v1.2.0 release. `lake build Failing FailingPNT` completed
-successfully (18,457 jobs). `lake env lean verification/RecipesAxioms.lean` printed 13
+successfully (18,471 jobs). `lake env lean verification/RecipesAxioms.lean` printed 13
 declarations of the counting layer (`Failing/Recipes/Basic.lean`, Mathlib only: density reduction
-and the fiber lemma), and `lake env lean verification/RecipesPNTAxioms.lean` printed 13
+and the fiber lemma), and `lake env lean verification/RecipesPNTAxioms.lean` printed 25
 declarations of Theorem D′ (`FailingPNT/Recipes/`: `n / φ(n) ≪ log log n` from Mertens' third
-theorem, the fixed-divisor, regular-divisor and Brun–Titchmarsh pieces, and the divisor-pair
-theorem with its fail-together corollary). Each depends only on `propext`, `Classical.choice`,
-and `Quot.sound`. The two classical sieve bounds of Theorem D′, `TwoFormSieve` and
-`BrunTitchmarsh`, are hypotheses of the theorems, not axioms. The v1.2.0 audits are unchanged.
+theorem, the fixed-divisor, regular-divisor and Brun–Titchmarsh pieces, the divisor-pair theorem
+with its fail-together corollary, and the two sieve inputs). Each depends only on `propext`,
+`Classical.choice`, and `Quot.sound`. The two classical sieve bounds of Theorem D′ are proved from
+the Selberg sieve of PrimeNumberTheoremAnd: Brun–Titchmarsh in progressions with constant 19691
+(`brunTitchmarshBound`, `Sieve.lean`) and the two-form upper bound with an absolute constant
+(`twoFormBound`, `TwoForm.lean`), so `densityZero_succ_of_divisorPair'` and
+`failTogether_of_divisorPair'` take no hypotheses. The v1.2.0 audits are unchanged.
 [Recipe audit](recipes-axioms.log) · [Theorem D′ audit](recipes-pnt-axioms.log)
 
 ## Previous record: FailingModel v1.1.0
