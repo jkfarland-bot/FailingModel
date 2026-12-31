@@ -26,8 +26,8 @@ sieve bounds enter as named hypotheses:
 * `TwoFormSieve`: Selberg's upper-bound sieve for two linear forms (Halberstam–Richert, *Sieve
   Methods*, Thm 5.7): `#{n < Y : |a₁ n + b₁|, |a₂ n + b₂| prime} ≤ C (E / φ(E))² Y / log² Y` with
   `E = a₁ a₂ |a₁ b₂ - a₂ b₁| ≠ 0`, uniformly in the coefficients.
-* `BrunTitchmarsh`: Montgomery–Vaughan, *The large sieve*, Mathematika 20 (1973), Thm 2, for primes
-  up to `y`: `π(y; q, l) ≤ 2y / (φ(q) log(y / q))` for `q < y` and `l` prime to `q`.
+* `BrunTitchmarsh`: `π(y; q, l) ≤ C y / (φ(q) log(y / q))` for `q < y` and `l` prime to `q`, with some
+  constant `C` (Montgomery–Vaughan, *The large sieve*, Mathematika 20 (1973), Thm 2: `C = 2`).
 
 Mertens' theorems (PrimeNumberTheoremAnd) give `n / φ(n) ≪ log log n` (`Totient.lean`) and
 `∑_{p ≤ x} 1/p ≪ log log x`. The resulting bound is `|Succ ∩ [0, N)| ≪ N (log log N)² / log N`, a
@@ -84,12 +84,15 @@ def TwoFormBound (C : ℝ) : Prop :=
 the coefficients: `TwoFormBound C` for some constant `C`. -/
 def TwoFormSieve : Prop := ∃ C : ℝ, 0 ≤ C ∧ TwoFormBound C
 
-/-- The Brun–Titchmarsh inequality in the form of Montgomery and Vaughan (*Mathematika* 20 (1973),
-Thm 2), for primes up to `y`: if `1 ≤ q < y` and `u` is prime to `q`, the primes `p ≤ y` with
-`p ≡ -u (mod q)` number at most `2y / (φ(q) log(y / q))`. -/
-def BrunTitchmarsh : Prop :=
+/-- The Brun–Titchmarsh inequality with constant `C`, for primes up to `y`: if `1 ≤ q < y` and `u` is
+prime to `q`, the primes `p ≤ y` with `p ≡ -u (mod q)` number at most `C y / (φ(q) log(y / q))`.
+Montgomery and Vaughan (*Mathematika* 20 (1973), Thm 2) prove it with `C = 2`. -/
+def BrunTitchmarshBound (C : ℝ) : Prop :=
   ∀ (q u : ℕ) (y : ℝ), 1 ≤ q → Nat.Coprime u q → (q : ℝ) < y →
-    (#{p ∈ range (⌊y⌋₊ + 1) | p.Prime ∧ q ∣ p + u} : ℝ) ≤ 2 * y / (q.totient * Real.log (y / q))
+    (#{p ∈ range (⌊y⌋₊ + 1) | p.Prime ∧ q ∣ p + u} : ℝ) ≤ C * y / (q.totient * Real.log (y / q))
+
+/-- The Brun–Titchmarsh inequality: `BrunTitchmarshBound C` for some constant `C`. -/
+def BrunTitchmarsh : Prop := ∃ C : ℝ, 0 ≤ C ∧ BrunTitchmarshBound C
 
 /-! ## Counting tools -/
 
@@ -712,10 +715,10 @@ def BTD (s : Shape) (d : ℕ) : Set ℕ :=
 /-- **One `d` with a prime value `v₀`.** The mirrors `2x - v₀` are primes `p ≤ 2X` with
 `2d ∣ p + 2j + v₀`; Brun–Titchmarsh counts them (or there is at most one, if `2j + v₀` and `2d` share a
 factor). -/
-lemma cnt_btD_le (hBT : BrunTitchmarsh) (s : Shape) (d N v₀ : ℕ) {X : ℝ}
+lemma cnt_btD_le {C : ℝ} (hBT : BrunTitchmarshBound C) (hC0 : 0 ≤ C) (s : Shape) (d N v₀ : ℕ) {X : ℝ}
     (hXc : ((N + s.j : ℕ) : ℝ) = X) (hd1 : 1 ≤ d) (hdX : (d : ℝ) < X) (hv₀ : v₀.Prime)
     (hv : (s.m : ℤ) * v₀ = s.b * d + s.c) :
-    (cnt (BTD s d) N : ℝ) ≤ 4 * X / ((2 * d).totient * Real.log (X / d)) + 1 := by
+    (cnt (BTD s d) N : ℝ) ≤ 2 * C * X / ((2 * d).totient * Real.log (X / d)) + 1 := by
   classical
   set u := 2 * s.j + v₀ with hu
   set P := (range (⌊2 * X⌋₊ + 1)).filter (fun p => p.Prime ∧ 2 * d ∣ p + u) with hP
@@ -759,14 +762,14 @@ lemma cnt_btD_le (hBT : BrunTitchmarsh) (s : Shape) (d N v₀ : ℕ) {X : ℝ}
   have hX0 : 0 < X := lt_of_le_of_lt (by positivity) hdX
   have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hd1
   have hlog0 : 0 ≤ Real.log (X / d) := Real.log_nonneg (by rw [le_div_iff₀ (by positivity)]; linarith)
-  have hfrac0 : 0 ≤ 4 * X / ((2 * d).totient * Real.log (X / d)) := by positivity
-  have h2 : (#P : ℝ) ≤ 4 * X / ((2 * d).totient * Real.log (X / d)) + 1 := by
+  have hfrac0 : 0 ≤ 2 * C * X / ((2 * d).totient * Real.log (X / d)) := by positivity
+  have h2 : (#P : ℝ) ≤ 2 * C * X / ((2 * d).totient * Real.log (X / d)) + 1 := by
     by_cases hcop : Nat.Coprime u (2 * d)
     · have hq : ((2 * d : ℕ) : ℝ) < 2 * X := by push_cast; linarith
       have h := hBT (2 * d) u (2 * X) (by omega) hcop hq
       have e1 : 2 * X / ((2 * d : ℕ) : ℝ) = X / d := by push_cast; field_simp
       rw [e1] at h
-      have e2 : 2 * (2 * X) = 4 * X := by ring
+      have e2 : C * (2 * X) = 2 * C * X := by ring
       rw [e2] at h
       linarith
     · have hle : #P ≤ 1 := by
@@ -842,7 +845,7 @@ lemma sum_inv_btD_le (s : Shape) (hb : 1 ≤ s.b) (D : Finset ℕ) (X : ℝ)
           _ ≤ B * X := by gcongr
 
 /-- The piece `a = 0`, `b ≥ 1` for one large `N`. -/
-lemma bt_sum (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.b) (N : ℕ) {CT CM : ℝ}
+lemma bt_sum {C : ℝ} (hBT : BrunTitchmarshBound C) (hC0 : 0 ≤ C) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.b) (N : ℕ) {CT CM : ℝ}
     (hCT0 : 0 ≤ CT)
     (hCM : ∀ x : ℝ, 2 ≤ x → ∑ p ∈ Ioc 0 ⌊x⌋₊ with p.Prime, (1 : ℝ) / p ≤ Real.log (Real.log x) + CM)
     (hT : ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ (N : ℝ) + s.j →
@@ -851,7 +854,7 @@ lemma bt_sum (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.b) 
     (hll : Real.log (Real.log (((s.b + s.c.natAbs : ℕ) : ℝ) * ((N : ℝ) + s.j))) + CM ≤
       3 * Real.log (Real.log ((N : ℝ) + s.j)))
     (hlam0 : 0 ≤ Real.log (Real.log ((N : ℝ) + s.j))) :
-    (cnt (PairSucc s) N : ℝ) ≤ errF (24 * CT * (s.b + s.c.natAbs : ℕ)) ((N : ℝ) + s.j) := by
+    (cnt (PairSucc s) N : ℝ) ≤ errF (12 * C * CT * (s.b + s.c.natAbs : ℕ)) ((N : ℝ) + s.j) := by
   classical
   set X : ℝ := (N : ℝ) + s.j with hXdef
   set lam : ℝ := Real.log (Real.log X) with hlam
@@ -883,7 +886,7 @@ lemma bt_sum (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.b) 
     refine ⟨Nat.lt_succ_of_le ?_, hd1, v, hvp, hv⟩
     rw [hsq, Nat.le_sqrt]
     nlinarith
-  set K₁ : ℝ := 8 * CT * lam * X / Real.log X with hK₁
+  set K₁ : ℝ := 4 * C * CT * lam * X / Real.log X with hK₁
   have hK₁0 : 0 ≤ K₁ := by positivity
   have hDmem : ∀ d ∈ D, 1 ≤ d ∧ (d : ℝ) ≤ √X ∧ ∃ v : ℕ, v.Prime ∧ (s.m : ℤ) * v = s.b * d + s.c := by
     intro d hd
@@ -904,7 +907,7 @@ lemma bt_sum (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.b) 
         rw [Real.sqrt_lt' hX0]
         nlinarith
       linarith
-    have h := cnt_btD_le hBT s d N v₀ hXc hd1 hdX hv₀ hv
+    have h := cnt_btD_le hBT hC0 s d N v₀ hXc hd1 hdX hv₀ hv
     refine h.trans ?_
     have hφ1 : (1 : ℝ) ≤ d.totient := by exact_mod_cast Nat.totient_pos.2 (by omega)
     have hφ2 : (d.totient : ℝ) ≤ (2 * d).totient := by
@@ -924,13 +927,13 @@ lemma bt_sum (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.b) 
       rw [div_le_iff₀ (by positivity)] at this
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       linarith
-    have hstep : 4 * X / ((2 * d).totient * Real.log (X / d)) ≤ K₁ * (1 / (d : ℝ)) := by
-      calc 4 * X / ((2 * d).totient * Real.log (X / d))
-          ≤ 4 * X / (d.totient * (Real.log X / 2)) := by
+    have hstep : 2 * C * X / ((2 * d).totient * Real.log (X / d)) ≤ K₁ * (1 / (d : ℝ)) := by
+      calc 2 * C * X / ((2 * d).totient * Real.log (X / d))
+          ≤ 2 * C * X / (d.totient * (Real.log X / 2)) := by
             apply div_le_div_of_nonneg_left (by positivity) (by positivity)
             exact mul_le_mul hφ2 hL (by positivity) (by positivity)
-        _ = 8 * X / Real.log X * (1 / (d.totient : ℝ)) := by field_simp; ring
-        _ ≤ 8 * X / Real.log X * (CT * lam / d) :=
+        _ = 4 * C * X / Real.log X * (1 / (d.totient : ℝ)) := by field_simp; ring
+        _ ≤ 4 * C * X / Real.log X * (CT * lam / d) :=
             mul_le_mul_of_nonneg_left hratio (by positivity)
         _ = K₁ * (1 / (d : ℝ)) := by rw [hK₁]; field_simp
     linarith
@@ -954,7 +957,7 @@ lemma bt_sum (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.b) 
     _ = K₁ * ∑ d ∈ D, (1 / (d : ℝ)) + #D := by
         rw [sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul, mul_one]
     _ ≤ K₁ * (B * (lam * 3)) + (√X + 1) := add_le_add (mul_le_mul_of_nonneg_left hsumD hK₁0) hcardD
-    _ = errF (24 * CT * B) X := by
+    _ = errF (12 * C * CT * B) X := by
         rw [hK₁]
         unfold errF
         rw [← hlam]
@@ -965,6 +968,7 @@ lemma bt_sum (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.b) 
 `|PairSucc ∩ [0, N)| ≪ X log log X / log X + √X` with `X = N + j`. -/
 theorem bt_errF (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.b) :
     ∃ K : ℝ, ∀ᶠ N : ℕ in atTop, (cnt (PairSucc s) N : ℝ) ≤ errF K (N + s.j) := by
+  obtain ⟨C, hC0, hBTC⟩ := hBT
   obtain ⟨CT, hCT0, hCT⟩ := exists_div_totient_le_uniform
   obtain ⟨CM, hCM0⟩ := Mertens.sum_prime_div_eq_log_log
   have hCM : ∀ x : ℝ, 2 ≤ x →
@@ -976,7 +980,7 @@ theorem bt_errF (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.
   have hB1 : (1 : ℝ) ≤ B := by
     have : 1 ≤ B := by rw [hB]; omega
     exact_mod_cast this
-  refine ⟨24 * CT * B, ?_⟩
+  refine ⟨12 * C * CT * B, ?_⟩
   have hX : Tendsto (fun N : ℕ => (N : ℝ) + s.j) atTop atTop :=
     tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
   have hll : Tendsto (fun X : ℝ => Real.log (Real.log X)) atTop atTop :=
@@ -1003,7 +1007,7 @@ theorem bt_errF (hBT : BrunTitchmarsh) (s : Shape) (ha : s.a = 0) (hb : 1 ≤ s.
     have h3 := Real.log_le_log h2 h1
     rw [Real.log_mul (by norm_num) hlogX.ne'] at h3
     linarith
-  exact bt_sum hBT s ha hb N hCT0 hCM hT hX2 hlog1 hlam (by linarith)
+  exact bt_sum hBTC hC0 s ha hb N hCT0 hCM hT hX2 hlog1 hlam (by linarith)
 
 /-! ## Theorem D′ -/
 
