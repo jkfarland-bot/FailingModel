@@ -34,8 +34,9 @@ models of `ie1Theory = I∃₁` (`hybridModel_not_models_ie1` etc.).
 is two-sided bounded existential (`pellFormula2_isBoundedEx2`) and realizes the same `PellPhi c`
 (`realize_pellFormula2`, `realize_pellFormula2_iff`). So the same models are **not models of
 `IE₁ = ie1Theory2`** either (`hybridModel_not_models_ie1'` etc.), which is the stronger statement
-(`I∃₁ ⊢ IE₁` in the semantic form `models_ie1Theory2_of_ie1Theory`, LB-6; and `ℤ ⊨ ie1Theory2`,
-`int_models_ie1Theory2`, so the theory is the honest one with standard model `ℤ`).
+(`I∃₁ ⊢ IE₁` semantically, `models_ie1Theory2_of_ie1Theory_struct` / `ie1Theory_models_ie1Theory2`,
+LB-6; and `ℤ ⊨ ie1Theory2`, `int_models_ie1Theory2`, so the theory is the honest one with standard
+model `ℤ`).
 -/
 
 open FirstOrder FirstOrder.Language Failing.Shep Failing.FirstOrder
@@ -508,6 +509,44 @@ theorem models_ie1Theory2_of_ie1Theory {R : Type*} [Ring R] [LE R] (h : R ⊨ ie
 theorem not_models_ie1_of_not_models_ie1' {R : Type*} [Ring R] [LE R]
     (h : ¬ R ⊨ ie1Theory2) : ¬ R ⊨ ie1Theory :=
   fun h' => h (models_ie1Theory2_of_ie1Theory h')
+
+section AnyStructure
+
+variable {M : Type*} [Lor.Structure M]
+
+private theorem realize_formula_subst_gen {β γ : Type} {φ : Lor.Formula β}
+    {f : β → Lor.Term γ} {v : γ → M} :
+    Formula.Realize (φ.subst f) v ↔ φ.Realize (fun i => (f i).realize v) :=
+  BoundedFormula.realize_subst
+
+/-- In **any** `Lor`-structure, realizing an induction axiom depends only on what the formula
+says. -/
+theorem models_inductionAxiom_iff_of_equiv {n : ℕ} {φ ψ : Lor.Formula (Option (Fin n))}
+    (h : ∀ w : Option (Fin n) → M, φ.Realize w ↔ ψ.Realize w) :
+    M ⊨ inductionAxiom φ ↔ M ⊨ inductionAxiom ψ := by
+  simp only [inductionAxiom, bindInductionVar, Sentence.Realize, Formula.realize_iAlls,
+    Formula.realize_relabel, Formula.realize_imp, Formula.realize_inf,
+    realize_formula_subst_gen, h]
+
+/-- **`I∃₁ ⊢ IE₁` in every `Lor`-structure**: every model of `ie1Theory` is a model of
+`ie1Theory2` (no ring structure assumed). -/
+theorem models_ie1Theory2_of_ie1Theory_struct (h : M ⊨ ie1Theory) : M ⊨ ie1Theory2 := by
+  rw [ie1Theory, Theory.model_union_iff] at h
+  refine Theory.model_union_iff.2 ⟨h.1, ⟨?_⟩⟩
+  rintro _ ⟨n, φ, hφ, rfl⟩
+  obtain ⟨ψ, hψ, hr⟩ := hφ.exists_isBoundedEx
+  exact (models_inductionAxiom_iff_of_equiv (fun w => hr M w default)).1
+    (h.2.realize_of_mem _ ⟨n, ψ, hψ, rfl⟩)
+
+end AnyStructure
+
+/-- **`ie1Theory` semantically entails every axiom of `ie1Theory2`** (Mathlib's `⊨ᵇ`: true in every
+model of `ie1Theory`). -/
+theorem ie1Theory_models_ie1Theory2 : ∀ ψ ∈ ie1Theory2, ie1Theory ⊨ᵇ ψ := by
+  intro ψ hψ M v xs
+  have hM : (M : Type _) ⊨ ie1Theory2 := models_ie1Theory2_of_ie1Theory_struct M.is_model
+  rw [Subsingleton.elim v default, Subsingleton.elim xs default]
+  exact hM.realize_of_mem ψ hψ
 
 /-! ### The Pell sentence `σ_Pell` (v22A M-7 M7-3)
 

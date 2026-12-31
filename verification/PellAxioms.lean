@@ -101,6 +101,9 @@ library model), with the definitions of `Failing/PellFO.lean` and the earlier v2
 #print axioms Failing.Pell.IsBoundedEx2.exists_isBoundedEx
 #print axioms Failing.Pell.models_ie1Theory2_of_ie1Theory
 #print axioms Failing.Pell.not_models_ie1_of_not_models_ie1'
+#print axioms Failing.Pell.models_inductionAxiom_iff_of_equiv
+#print axioms Failing.Pell.models_ie1Theory2_of_ie1Theory_struct
+#print axioms Failing.Pell.ie1Theory_models_ie1Theory2
 -- LB-6 (v22A): the Pell sentence σ_Pell (M-7 M7-3)
 #print axioms Failing.Pell.pellSentence
 #print axioms Failing.Pell.realize_pellSentence
