@@ -58,5 +58,6 @@ public import Failing.Ford.Boundary.Residual.Final
 public import Failing.Ford.Sharp.LemmaS
 public import Failing.Recipes.Basic
 public import Failing.Recipes.PropE
+public import Failing.Recipes.Window
 
 @[expose] public section

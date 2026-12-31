@@ -2,14 +2,15 @@ module
 
 public import Failing.Recipes.Basic
 public import Failing.Recipes.PropE
+public import Failing.Recipes.Window
 
 @[expose] public section
 
-/-! Prints the axioms of the IE₁ recipe-criterion counting layer (density reduction and Lemma M)
-and of the elementary core of Proposition E (the least divisor `tE x` of `x² + 1` above `x`, its
-prime values, and its density-zero Goldbach success set). Each should
-list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
-`lake env lean verification/RecipesAxioms.lean`. -/
+/-! Prints the axioms of the IE₁ recipe-criterion counting layer (density reduction and Lemma M),
+of the elementary core of Proposition E (the least divisor `tE x` of `x² + 1` above `x`, its prime
+values, and its density-zero Goldbach success set), and of the order of the failure conditions
+(Bertrand windows and Goldbach pairs). Each should list only `propext`, `Classical.choice` and
+`Quot.sound` (or a subset). Run with `lake env lean verification/RecipesAxioms.lean`. -/
 
 #print axioms Failing.Recipes.densityZero_primes
 #print axioms Failing.Recipes.DensityZero.infinite_compl
@@ -46,3 +47,11 @@ list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
 #print axioms Failing.Recipes.PropE.dvd_sq_add_one_iff_zmod
 #print axioms Failing.Recipes.PropE.exists_tE_eq_iff
 #print axioms Failing.Recipes.PropE.infinite_setOf_tE_prime
+#print axioms Failing.Recipes.no_goldbach_pair_of_no_window_prime
+#print axioms Failing.Recipes.not_mem_succ_of_no_window_prime
+#print axioms Failing.Recipes.not_mem_succB_of_no_prime_above
+#print axioms Failing.Recipes.mem_succB_bigSummand
+#print axioms Failing.Recipes.succ_subset_succB_union
+#print axioms Failing.Recipes.densityZero_succ_of_succB
+#print axioms Failing.Recipes.failTogether_of_window
+#print axioms Failing.Recipes.failTogether_of_densityZero_succB
