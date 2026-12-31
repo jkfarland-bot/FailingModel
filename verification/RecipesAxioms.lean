@@ -9,6 +9,9 @@ public import Failing.PellStep
 public import Failing.Recipes.FareyPell
 public import Failing.Recipes.WindowPD
 public import Failing.Recipes.WindowWL
+public import Failing.Recipes.Closure
+public import Failing.Recipes.Diagonal
+public import Failing.Recipes.FloorIdentity
 
 @[expose] public section
 
@@ -21,7 +24,9 @@ seat R-3's Pell prime lemma and Farey step, and of the Bertrand-window results (
 prime-divisor theorem PD, the window lemma WL with its counting corollary, 3P, Sophie Germain's
 identity). Each
 should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
-`lake env lean verification/RecipesAxioms.lean`. -/
+`lake env lean verification/RecipesAxioms.lean`. 
+LB-5 (v22A): R-7's closure lemmas (selector, mirror, thin-image embedding, density zero of the
+squares), SK-E3's Lemma D (diagonal reduction `x + k ∣ F(x,u) - F(-k,u)`), R-4's floor identity. -/
 
 #print axioms Failing.Recipes.densityZero_primes
 #print axioms Failing.Recipes.DensityZero.infinite_compl
@@ -118,3 +123,18 @@ should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). R
 #print axioms Failing.Recipes.fiber_le_window
 #print axioms Failing.Recipes.cnt_succB_le_window
 #print axioms Failing.Recipes.densityZero_succB_window
+#print axioms Failing.Recipes.succ_subset_of_selector
+#print axioms Failing.Recipes.succ_mirror
+#print axioms Failing.Recipes.succ_mirror_of_le
+#print axioms Failing.Recipes.thinSq_sq
+#print axioms Failing.Recipes.succ_thinSq_subset
+#print axioms Failing.Recipes.succ_thinSq_comp_sq
+#print axioms Failing.Recipes.cnt_squares_le
+#print axioms Failing.Recipes.densityZero_squares
+#print axioms Failing.Recipes.densityZero_succ_thinSq
+#print axioms Failing.Recipes.dvd_eval_sub_eval
+#print axioms Failing.Recipes.lemmaD
+#print axioms Failing.Recipes.lemmaD_filter
+#print axioms Failing.Recipes.lemmaD_poly
+#print axioms Failing.Recipes.lemmaD_poly_int
+#print axioms Failing.Recipes.floor_identity

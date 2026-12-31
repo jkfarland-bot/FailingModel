@@ -68,5 +68,9 @@ public import Failing.PellFO
 public import Failing.Recipes.FareyPell
 public import Failing.Recipes.WindowPD
 public import Failing.Recipes.WindowWL
+public import Failing.ModelIrreducible
+public import Failing.Recipes.Closure
+public import Failing.Recipes.Diagonal
+public import Failing.Recipes.FloorIdentity
 
 @[expose] public section

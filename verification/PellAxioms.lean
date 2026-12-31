@@ -3,6 +3,7 @@ module
 public import Failing.PellFails
 public import Failing.PellTower
 public import Failing.PellFO
+public import Failing.ModelIrreducible
 
 @[expose] public section
 
@@ -12,10 +13,13 @@ hypotheses of `I_Pell` hold and its conclusion fails; in the residue models over
 `hybridModel S` for every `S`) the same holds given `PellDRational` (part (2) of LR-M1-a).
 `Failing/PellTower.lean` proves part (2) (`pell_D_rational`, `pellDRational`), so the failure is
 unconditional in every residue model with `StarR` residues (hybrid, `Mω`, positive, pattern,
-linear); `Failing/PellFO.lean` states it first-order: none of these models is a model of
-`ie1Theory` (discretely ordered rings + bounded-existential induction). Each should list only `propext`,
-`Classical.choice` and `Quot.sound` (or a subset). Run with
-`lake env lean verification/PellAxioms.lean`. -/
+linear); `Failing/PellFO.lean` states it first-order: none of these models is a model of `ie1Theory`
+(discretely ordered rings + bounded-existential induction). Each should list only `propext`,
+`Classical.choice` and `Quot.sound` (or a subset). LB-5 (v22A): `ie1Theory` is existential induction
+`I∃₁` (one-sided bounds); the honest `IE₁` is `ie1Theory2` (two-sided bounded existential induction,
+`IsBoundedEx2`), and the same models are not models of it (`*_not_models_ie1'`).
+`Failing/ModelIrreducible.lean`: under `Star τ` every irreducible of `R_τ` is prime
+(`irreducible_prime`, BP-10 s.3(E)). Run with `lake env lean verification/PellAxioms.lean`. -/
 
 #print axioms Failing.Pell.eq_C_of_map_eq_C
 #print axioms Failing.Pell.mvPolynomial_pell_const
@@ -63,3 +67,18 @@ linear); `Failing/PellFO.lean` states it first-order: none of these models is a 
 #print axioms Failing.Pell.positiveModel_not_models_ie1
 #print axioms Failing.Pell.patternModel_not_models_ie1
 #print axioms Failing.Pell.linearModel_not_models_ie1
+#print axioms Failing.Pell.pellFormula2_isBoundedEx2
+#print axioms Failing.Pell.pellInduction2_mem_ie1Theory2
+#print axioms Failing.Pell.realize_pellFormula2
+#print axioms Failing.Pell.realize_pellFormula2_iff
+#print axioms Failing.Pell.not_models_pellInduction2
+#print axioms Failing.Pell.not_models_ie1'
+#print axioms Failing.Pell.residueModel_not_models_ie1'
+#print axioms Failing.Pell.hybridModel_not_models_ie1'
+#print axioms Failing.Pell.Mω_not_models_ie1'
+#print axioms Failing.Pell.positiveModel_not_models_ie1'
+#print axioms Failing.Pell.patternModel_not_models_ie1'
+#print axioms Failing.Pell.linearModel_not_models_ie1'
+#print axioms Failing.exists_prime_dvd
+#print axioms Failing.irreducible_prime
+#print axioms Failing.irreducible_iff_prime
