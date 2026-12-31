@@ -22,6 +22,8 @@ Seat SK-E1's window results (v22A run, 31 Dec 2026), as blind-proved by seat BP-
   `G j x` for some `j < J`, with every `G j` primitive of degree at most `D`, then
   `#{x ≤ X : x ∈ SuccB t} ≤ D · J · π(2X)`. No additive constant is needed.
 * `densityZero_succB_of_polys`, `densityZero_succB_of_dvd_poly`: density zero for fixed `J`, `D`.
+* `cnt_succB_le_of_polys_growing`, `densityZero_succB_of_polys_growing` (**Corollary PD2**): with
+  `j < J x`, `J` monotone and `J N = o(log N)`, still density zero (e.g. searches over `x² + j`).
 * `tW` (the least divisor of `x² + 1` in `(x, 2x]`, or `0`) and `densityZero_succB_tW`,
   `cnt_succB_tW_le`; `cnt_succB_tE_le` is the quantitative form of `PropE.densityZero_succB_tE`.
 * `add_eq_succ_of_window`, `threeP` (**3P**): if `u · v = x` and `u + v ∈ (x, 2x]` then
@@ -187,6 +189,82 @@ theorem densityZero_succB_of_dvd_poly {t : ℕ → ℕ} {g : ℤ[X]} (hg : g.IsP
     (ht : ∀ x ∈ SuccB t, (t x : ℤ) ∣ g.eval (x : ℤ)) : DensityZero (SuccB t) :=
   densityZero_succB_of_polys (J := 1) (D := g.natDegree) (G := fun _ => g)
     (fun _ _ => ⟨hg, le_rfl⟩) (fun x hx => ⟨0, one_pos, ht x hx⟩)
+
+/-- `cnt` is monotone in the cut-off. -/
+lemma cnt_le_cnt_succ (S : Set ℕ) (N : ℕ) : cnt S N ≤ cnt S (N + 1) := by
+  unfold cnt
+  refine card_le_card fun x hx => ?_
+  simp only [mem_filter, mem_range] at hx ⊢
+  exact ⟨by omega, hx.2⟩
+
+/-- **Theorem PD with a growing family** (the counting step of BP-5's Corollary PD2). If `t x`,
+whenever it is a prime in `(x, 2x]`, divides `G j x` for some `j < J x`, with `J` monotone and every
+`G j` primitive of degree at most `D`, then `#{x ≤ X : x ∈ SuccB t} ≤ D · J X · π(2X)`. -/
+theorem cnt_succB_le_of_polys_growing {t : ℕ → ℕ} {D : ℕ} {G : ℕ → ℤ[X]} {J : ℕ → ℕ}
+    (hG : ∀ j, (G j).IsPrimitive ∧ (G j).natDegree ≤ D) (hJ : Monotone J)
+    (ht : ∀ x ∈ SuccB t, ∃ j < J x, (t x : ℤ) ∣ (G j).eval (x : ℤ)) (X : ℕ) :
+    cnt (SuccB t) (X + 1) ≤ D * J X * Nat.primeCounting (2 * X) := by
+  have h := cnt_succB_le_of_fiber (t := t) (Z := {x | X < x}) (D * J X) (fun v s hs => ?_) X
+  · have h0 : cnt {x | X < x} (X + 1) = 0 := by
+      unfold cnt
+      simp
+    omega
+  rcases s.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩
+  · simp
+  have hv : v.Prime := (hs x₀ hx₀).2.2 ▸ (hs x₀ hx₀).1.1
+  refine card_le_of_dvd_family (J := J X) (fun j _ => hG j) hv s fun x hx => ?_
+  obtain ⟨h1, h2, h3⟩ := hs x hx
+  simp only [Set.mem_ofPred_eq, not_lt] at h2
+  refine ⟨h3 ▸ h1.2.1, ?_⟩
+  obtain ⟨j, hj, hd⟩ := ht x h1
+  exact ⟨j, lt_of_lt_of_le hj (hJ h2), h3 ▸ hd⟩
+
+/-- **Corollary PD2** (BP-5 §4). If `t x`, whenever it is a prime in `(x, 2x]`, divides `G j x` for
+some `j < J x`, with `J` monotone and `J N = o(log N)`, and every `G j` primitive of degree at most
+`D` (for example `G j = X² + j`, `J x ≤ (log x)^(1-ε)`), then the Bertrand successes of `t` have
+density zero. -/
+theorem densityZero_succB_of_polys_growing {t : ℕ → ℕ} {D : ℕ} {G : ℕ → ℤ[X]} {J : ℕ → ℕ}
+    (hG : ∀ j, (G j).IsPrimitive ∧ (G j).natDegree ≤ D) (hJ : Monotone J)
+    (ht : ∀ x ∈ SuccB t, ∃ j < J x, (t x : ℤ) ∣ (G j).eval (x : ℤ))
+    (hlog : ∀ δ : ℝ, 0 < δ → ∀ᶠ N : ℕ in Filter.atTop, (J N : ℝ) ≤ δ * Real.log N) :
+    DensityZero (SuccB t) := by
+  intro ε hε
+  set K : ℝ := Real.log 4 + 1 with hK
+  have hK0 : 0 < K := by have := Real.log_nonneg (show (1 : ℝ) ≤ 4 by norm_num); linarith
+  set δ : ℝ := ε / (2 * K * (D + 1)) with hδ
+  have hδ0 : 0 < δ := by positivity
+  have hδε : (D : ℝ) * δ * (2 * K) ≤ ε := by
+    rw [hδ, show (D : ℝ) * (ε / (2 * K * (D + 1))) * (2 * K) = ε * (D / (D + 1)) by
+      field_simp]
+    have : (D : ℝ) / (D + 1) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
+    nlinarith
+  have h1 := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually
+    (Chebyshev.eventually_primeCounting_le one_pos)
+  have ht2 : Filter.Tendsto (fun N : ℕ => 2 * N) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_atTop.2 fun b => ⟨b, fun a ha => by omega⟩
+  filter_upwards [hlog δ hδ0, ht2.eventually h1, Filter.eventually_ge_atTop 2] with N hJN hπ hN2
+  simp only [Nat.floor_natCast] at hπ
+  push_cast at hπ
+  have hL : 0 < Real.log N := Real.log_pos (by exact_mod_cast hN2)
+  have hN1 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hLL : Real.log N ≤ Real.log (2 * N) :=
+    Real.log_le_log (by positivity) (by linarith)
+  have hπ2 : (Nat.primeCounting (2 * N) : ℝ) * Real.log N ≤ K * (2 * N) := by
+    have hπ' := (le_div_iff₀ (hL.trans_le hLL)).1 hπ
+    calc (Nat.primeCounting (2 * N) : ℝ) * Real.log N
+          ≤ (Nat.primeCounting (2 * N) : ℝ) * Real.log (2 * N) :=
+          mul_le_mul_of_nonneg_left hLL (Nat.cast_nonneg _)
+      _ ≤ K * (2 * N) := hπ'
+  have hc := cnt_succB_le_of_polys_growing hG hJ ht N
+  calc (cnt (SuccB t) N : ℝ) ≤ cnt (SuccB t) (N + 1) := by
+        exact_mod_cast cnt_le_cnt_succ _ N
+    _ ≤ (D * J N * Nat.primeCounting (2 * N) : ℕ) := by exact_mod_cast hc
+    _ = D * (J N : ℝ) * Nat.primeCounting (2 * N) := by push_cast; ring
+    _ ≤ D * (δ * Real.log N) * Nat.primeCounting (2 * N) := by gcongr
+    _ = D * δ * ((Nat.primeCounting (2 * N) : ℝ) * Real.log N) := by ring
+    _ ≤ D * δ * (K * (2 * N)) := by gcongr
+    _ = (D * δ * (2 * K)) * N := by ring
+    _ ≤ ε * N := mul_le_mul_of_nonneg_right hδε (Nat.cast_nonneg N)
 
 /-- `X² + 1` is primitive. -/
 lemma isPrimitive_X_sq_add_one : (X ^ 2 + 1 : ℤ[X]).IsPrimitive :=

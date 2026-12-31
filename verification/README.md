@@ -86,12 +86,13 @@ and passes from `c` to `c + 1`). Each depends only on `propext`, `Classical.choi
 `Quot.sound`, or a subset. [Recipe audit](recipes-axioms.log)
 
 `lake build Failing.Recipes.WindowPD Failing.Recipes.WindowWL` completed successfully and
-`verification/RecipesAxioms.lean` now prints 92 declarations, adding 25 of
+`verification/RecipesAxioms.lean` now prints 95 declarations, adding 28 of
 `Failing/Recipes/WindowPD.lean` (Lemma M_B in counting form; a prime `p` divides a primitive integer
 polynomial `G` at no more than `deg G` of the `x < p`; Theorem PD: if `t x`, whenever it is a prime
 in `(x, 2x]`, divides `G j x` for some `j < J` with every `G j` primitive of degree at most `D`, then
 at most `D · J · π(2X)` of the `x ≤ X` are Bertrand successes, so these have density zero for fixed
-`J`; the least divisor of `x² + 1` in `(x, 2x]`; 3P: `u v = x` and `u + v ∈ (x, 2x]` force
+`J`, and also for `j < J x` with `J` monotone and `J N = o(log N)`; the least divisor of `x² + 1`
+in `(x, 2x]`; 3P: `u v = x` and `u + v ∈ (x, 2x]` force
 `u + v = x + 1`; Sophie Germain's identity `x⁴ + 4 = ((x + 1)² + 1)((x − 1)² + 1)`) and 6 of
 `Failing/Recipes/WindowWL.lean` (the window lemma WL for `k`-part factorisations with finitely many
 shapes: every window value at `x ≥ max(1, 2C)` is `(α · (x / D) + r) / m` with `D ∣ x`,

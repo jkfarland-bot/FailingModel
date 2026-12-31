@@ -95,6 +95,9 @@ should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). R
 #print axioms Failing.Recipes.densityZero_succB_of_polys
 #print axioms Failing.Recipes.cnt_succB_le_of_dvd_poly
 #print axioms Failing.Recipes.densityZero_succB_of_dvd_poly
+#print axioms Failing.Recipes.cnt_le_cnt_succ
+#print axioms Failing.Recipes.cnt_succB_le_of_polys_growing
+#print axioms Failing.Recipes.densityZero_succB_of_polys_growing
 #print axioms Failing.Recipes.isPrimitive_X_sq_add_one
 #print axioms Failing.Recipes.natDegree_X_sq_add_one
 #print axioms Failing.Recipes.dvd_eval_X_sq_add_one
