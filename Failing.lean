@@ -58,5 +58,6 @@ public import Failing.Ford.Boundary.Residual.Final
 public import Failing.Ford.Sharp.LemmaS
 public import Failing.Recipes.Basic
 public import Failing.Triage.DeletionTransfer
+public import Failing.Certificates.Provable
 
 @[expose] public section
