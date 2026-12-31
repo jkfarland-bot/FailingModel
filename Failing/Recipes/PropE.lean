@@ -1,6 +1,6 @@
 module
 
-public import Failing.Recipes.Basic
+public import Failing.Recipes.Window
 public import Mathlib.Data.Nat.Find
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import Mathlib.NumberTheory.PrimesCongruentOne
@@ -38,6 +38,8 @@ The second half sets common prime success against rare Goldbach success for this
   twice (the two roots of `x² ≡ -1 (mod p)` below `p`).
 * `densityZero_succ_tE`: hence, by Lemma M (`densityZero_of_fiber`), the Goldbach success set
   `Succ tE` (`tE x` and `2x - tE x` both prime) has density zero.
+* `densityZero_succB_tE`: likewise `tE x` is a prime in the Bertrand window `(x, 2x]` only on a
+  density-zero set (the window sentences stay rare-success for this name).
 -/
 
 namespace Failing.Recipes.PropE
@@ -246,5 +248,14 @@ theorem infinite_setOf_tE_prime : {x | (tE x).Prime}.Infinite := by
     obtain ⟨x, hx⟩ := (exists_tE_eq_iff hp).mpr (by omega)
     exact ⟨x, show (tE x).Prime from hx ▸ hp, hx⟩
   exact ((Nat.infinite_setOfPred_prime_modEq_one (by norm_num)).mono hsub).of_image _
+
+/-- **Rare Bertrand success.** `tE x` is a prime in the window `(x, 2x]` only for a density-zero set
+of `x` (Lemma M, fibers at most `2`), although it is a prime above `x` infinitely often. -/
+theorem densityZero_succB_tE : DensityZero (SuccB tE) :=
+  densityZero_succB_of_fiber densityZero_empty 2 fun v s hs => by
+    rcases s.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩
+    · simp
+    have hv : v.Prime := (hs x₀ hx₀).2.2 ▸ (hs x₀ hx₀).1.1
+    exact card_le_two_of_tE_eq hv s fun x hx => (hs x hx).2.2
 
 end Failing.Recipes.PropE

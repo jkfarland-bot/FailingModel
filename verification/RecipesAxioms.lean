@@ -55,3 +55,5 @@ values, and its density-zero Goldbach success set), and of the order of the fail
 #print axioms Failing.Recipes.densityZero_succ_of_succB
 #print axioms Failing.Recipes.failTogether_of_window
 #print axioms Failing.Recipes.failTogether_of_densityZero_succB
+#print axioms Failing.Recipes.densityZero_succB_of_fiber
+#print axioms Failing.Recipes.PropE.densityZero_succB_tE

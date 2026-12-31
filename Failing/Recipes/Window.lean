@@ -23,6 +23,7 @@ Main results:
 * `no_goldbach_pair_of_no_window_prime`, `not_mem_succ_of_no_window_prime`: the pointwise order.
 * `succ_subset_succB_union`, `densityZero_succ_of_succB`: `Z*_B ⇒ Z*_G`, recipe by recipe.
 * `failTogether_of_window`, `failTogether_of_densityZero_succB`: the list forms.
+* `densityZero_succB_of_fiber`: Lemma M for Bertrand successes.
 -/
 
 namespace Failing.Recipes
@@ -101,5 +102,12 @@ successes, the list of Goldbach recipes fails together at infinitely many `x`. -
 theorem failTogether_of_densityZero_succB (ts : List (ℕ → ℕ))
     (h : ∀ t ∈ ts, DensityZero (SuccB (bigSummand t))) : FailTogether ts :=
   failTogether_of_densityZero ts fun t ht => densityZero_succ_of_succB (h t ht)
+
+/-- **Lemma M for Bertrand successes.** If, off a density-zero set, a recipe takes each value at
+most `M` times, its Bertrand successes have density zero. -/
+theorem densityZero_succB_of_fiber {t : ℕ → ℕ} {Z : Set ℕ} (hZ : DensityZero Z) (M : ℕ)
+    (hfib : ∀ v, ∀ s : Finset ℕ, (∀ x ∈ s, x ∈ SuccB t ∧ x ∉ Z ∧ t x = v) → s.card ≤ M) :
+    DensityZero (SuccB t) :=
+  densityZero_of_fiber t 3 M (fun _ hx => ⟨hx.1, by have := hx.2; omega⟩) hZ hfib
 
 end Failing.Recipes
