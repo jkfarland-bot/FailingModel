@@ -22,8 +22,8 @@ linear); `Failing/PellFO.lean` states it first-order: none of these models is a 
 (`irreducible_prime`, BP-10 s.3(E)). Run with `lake env lean verification/PellAxioms.lean`.
 LB-6 (v22A): `ℤ ⊨ inductionAxiom pellFormula2` (PR-6's request), `ℤ ⊨ ie1Theory2`, `ℤ ⊨ ie1Theory`,
 and `I∃₁ ⊢ IE₁` semantically (`models_ie1Theory2_of_ie1Theory`: every model of `ie1Theory` is a
-model of `ie1Theory2`), with the definitions of `Failing/PellFO.lean` and the earlier v22A
-definitions.
+model of `ie1Theory2`), the Pell sentence `σ_Pell` (`pellSentence`: true in `ℤ`, false in every
+library model), with the definitions of `Failing/PellFO.lean` and the earlier v22A definitions.
 -/
 
 #print axioms Failing.Pell.eq_C_of_map_eq_C
@@ -101,6 +101,17 @@ definitions.
 #print axioms Failing.Pell.IsBoundedEx2.exists_isBoundedEx
 #print axioms Failing.Pell.models_ie1Theory2_of_ie1Theory
 #print axioms Failing.Pell.not_models_ie1_of_not_models_ie1'
+-- LB-6 (v22A): the Pell sentence σ_Pell (M-7 M7-3)
+#print axioms Failing.Pell.pellSentence
+#print axioms Failing.Pell.realize_pellSentence
+#print axioms Failing.Pell.int_models_pellSentence
+#print axioms Failing.Pell.ufdRung_not_models_pellSentence
+#print axioms Failing.Pell.residueModel_not_models_pellSentence
+#print axioms Failing.Pell.hybridModel_not_models_pellSentence
+#print axioms Failing.Pell.Mω_not_models_pellSentence
+#print axioms Failing.Pell.positiveModel_not_models_pellSentence
+#print axioms Failing.Pell.patternModel_not_models_pellSentence
+#print axioms Failing.Pell.linearModel_not_models_pellSentence
 -- LB-6 (v22A): definitions of the v22A Pell files, for the audit
 #print axioms Failing.Pell.IsBoundedEx
 #print axioms Failing.Pell.e1InductionTheory

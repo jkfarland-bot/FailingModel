@@ -509,6 +509,61 @@ theorem not_models_ie1_of_not_models_ie1' {R : Type*} [Ring R] [LE R]
     (h : ¬ R ⊨ ie1Theory2) : ¬ R ⊨ ie1Theory :=
   fun h' => h (models_ie1Theory2_of_ie1Theory h')
 
+/-! ### The Pell sentence `σ_Pell` (v22A M-7 M7-3)
+
+`σ_Pell := ∀c (0 ≤ c → ∃x (0 ≤ x ≤ 6c + 6 ∧ ∃y (0 ≤ y ≤ x ∧ c < x ∧ x² = 2y² + 1))))`, the universal
+closure of `pellFormula2` over `c ≥ 0` (a `∀E₁` sentence true in `ℕ`). It is true in `ℤ` and false
+in every library model: M-7's "every FailingModel ring fails σ_Pell" as one Lean sentence. -/
+
+/-- **The Pell sentence** `∀c ≥ 0, pellFormula2(c)`. -/
+def pellSentence : Lor.Sentence :=
+  (bindInductionVar (nonnegative.imp pellFormula2)).relabel (Fin.elim0 : Fin 0 → Empty)
+
+/-- `R ⊨ σ_Pell` iff `∀ c ≥ 0, PellPhi c`, in every linearly ordered commutative ring. -/
+theorem realize_pellSentence {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R] :
+    R ⊨ pellSentence ↔ ∀ c : R, 0 ≤ c → PellPhi c := by
+  rw [pellSentence, Sentence.Realize, Formula.realize_relabel, realize_bindInductionVar']
+  refine forall_congr' fun c => ?_
+  rw [Formula.realize_imp, realize_nonnegative', realize_pellFormula2]
+  rfl
+
+/-- **`ℤ ⊨ σ_Pell`.** -/
+theorem int_models_pellSentence : ℤ ⊨ pellSentence :=
+  realize_pellSentence.2 int_forall_pellPhi
+
+/-- **The UFD rung fails `σ_Pell`** (every skeleton, every `τ`). -/
+theorem ufdRung_not_models_pellSentence {K : Type} [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] {ι : P →+* K} (τ : ∀ ℓ : Nat.Primes, ℕ → ℤ_[ℓ]) (S : Skeleton K ι) :
+    ¬ ufdRung τ ι ⊨ pellSentence := fun h =>
+  ufdRung_not_forall_pellPhi τ S (realize_pellSentence.1 h)
+
+/-- **No residue model with `StarR` residues satisfies `σ_Pell`.** -/
+theorem residueModel_not_models_pellSentence (e : ∀ ℓ : Nat.Primes, D →+* ℚ_[ℓ])
+    (he : FailingR.StarR e) : ¬ residueModel e ⊨ pellSentence := fun h =>
+  (residueModel_IPell_fails e he).2 (realize_pellSentence.1 h)
+
+/-- **`hybridModel S` fails `σ_Pell`, for every `S`.** -/
+theorem hybridModel_not_models_pellSentence (S : Set ℝ*) : ¬ hybridModel S ⊨ pellSentence :=
+  fun h => (hybridModel_IPell_fails S).2 (realize_pellSentence.1 h)
+
+/-- **`Mω` fails `σ_Pell`.** -/
+theorem Mω_not_models_pellSentence : ¬ Mω ⊨ pellSentence :=
+  fun h => Mω_IPell_fails.2 (realize_pellSentence.1 h)
+
+/-- **The positive model fails `σ_Pell`.** -/
+theorem positiveModel_not_models_pellSentence : ¬ positiveModel ⊨ pellSentence :=
+  fun h => positiveModel_IPell_fails.2 (realize_pellSentence.1 h)
+
+/-- **Every prime-pattern model fails `σ_Pell`.** -/
+theorem patternModel_not_models_pellSentence (H : List ℕ) (β : ∀ ℓ : Nat.Primes, ZMod (ℓ : ℕ)) :
+    ¬ patternModel H β ⊨ pellSentence :=
+  fun h => (patternModel_IPell_fails H β).2 (realize_pellSentence.1 h)
+
+/-- **Every linear-pattern model fails `σ_Pell`.** -/
+theorem linearModel_not_models_pellSentence (Ψ : List (ℕ × ℤ))
+    (β : ∀ ℓ : Nat.Primes, ZMod (ℓ : ℕ)) : ¬ linearModel Ψ β ⊨ pellSentence :=
+  fun h => (linearModel_IPell_fails Ψ β).2 (realize_pellSentence.1 h)
+
 end
 
 end Failing.Pell
