@@ -3,14 +3,16 @@ module
 public import Failing.Recipes.Basic
 public import Failing.Recipes.PropE
 public import Failing.Recipes.Window
+public import Failing.Recipes.ThreeSquares
 
 @[expose] public section
 
 /-! Prints the axioms of the IE₁ recipe-criterion counting layer (density reduction and Lemma M),
 of the elementary core of Proposition E (the least divisor `tE x` of `x² + 1` above `x`, its prime
 values, and its density-zero Goldbach success set), and of the order of the failure conditions
-(Bertrand windows and Goldbach pairs). Each should list only `propext`, `Classical.choice` and
-`Quot.sound` (or a subset). Run with `lake env lean verification/RecipesAxioms.lean`. -/
+(Bertrand windows and Goldbach pairs), and of the 4-adic reduction for three squares. Each should
+list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
+`lake env lean verification/RecipesAxioms.lean`. -/
 
 #print axioms Failing.Recipes.densityZero_primes
 #print axioms Failing.Recipes.DensityZero.infinite_compl
@@ -65,3 +67,6 @@ values, and its density-zero Goldbach success set), and of the order of the fail
 #print axioms Failing.Recipes.mem_succB_bigSummandSucc
 #print axioms Failing.Recipes.failTogether_of_window_succ
 #print axioms Failing.Recipes.failTogether_of_window_pair
+#print axioms Failing.Recipes.ThreeSquares.not_sum_three_sq_of_mod_eight
+#print axioms Failing.Recipes.ThreeSquares.even_of_four_mul_eq_sum_three_sq
+#print axioms Failing.Recipes.ThreeSquares.y4_four_mul

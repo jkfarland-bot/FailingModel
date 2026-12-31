@@ -59,5 +59,6 @@ public import Failing.Ford.Sharp.LemmaS
 public import Failing.Recipes.Basic
 public import Failing.Recipes.PropE
 public import Failing.Recipes.Window
+public import Failing.Recipes.ThreeSquares
 
 @[expose] public section

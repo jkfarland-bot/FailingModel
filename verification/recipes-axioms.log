@@ -51,3 +51,8 @@
 'Failing.Recipes.mem_succB_bigSummandSucc' depends on axioms: [propext, Quot.sound]
 'Failing.Recipes.failTogether_of_window_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.failTogether_of_window_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.ThreeSquares.not_sum_three_sq_of_mod_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.ThreeSquares.even_of_four_mul_eq_sum_three_sq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Failing.Recipes.ThreeSquares.y4_four_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
