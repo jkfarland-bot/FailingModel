@@ -57,3 +57,6 @@ values, and its density-zero Goldbach success set), and of the order of the fail
 #print axioms Failing.Recipes.failTogether_of_densityZero_succB
 #print axioms Failing.Recipes.densityZero_succB_of_fiber
 #print axioms Failing.Recipes.PropE.densityZero_succB_tE
+#print axioms Failing.Recipes.PropE.sq_add_one_family
+#print axioms Failing.Recipes.PropE.not_prime_tE_family
+#print axioms Failing.Recipes.PropE.infinite_setOf_tE_not_prime

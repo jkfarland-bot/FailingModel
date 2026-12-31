@@ -40,6 +40,8 @@ The second half sets common prime success against rare Goldbach success for this
   `Succ tE` (`tE x` and `2x - tE x` both prime) has density zero.
 * `densityZero_succB_tE`: likewise `tE x` is a prime in the Bertrand window `(x, 2x]` only on a
   density-zero set (the window sentences stay rare-success for this name).
+* `infinite_setOf_tE_not_prime`: `tE x` is not prime for infinitely many `x` (`x = 4k² + 2k + 1`,
+  where `x² + 1 = (4k² + 1) * 2 * (2k² + 2k + 1)` has no prime factor above `x`).
 -/
 
 namespace Failing.Recipes.PropE
@@ -257,5 +259,37 @@ theorem densityZero_succB_tE : DensityZero (SuccB tE) :=
     · simp
     have hv : v.Prime := (hs x₀ hx₀).2.2 ▸ (hs x₀ hx₀).1.1
     exact card_le_two_of_tE_eq hv s fun x hx => (hs x hx).2.2
+
+/-! ## `tE` also fails infinitely often -/
+
+/-- The identity behind a family of smooth values: for `x = 4k² + 2k + 1`,
+`x² + 1 = (4k² + 1) * (2 * (2k² + 2k + 1))`. -/
+theorem sq_add_one_family (k : ℕ) :
+    (4 * k ^ 2 + 2 * k + 1) ^ 2 + 1 = (4 * k ^ 2 + 1) * (2 * (2 * k ^ 2 + 2 * k + 1)) := by
+  ring
+
+/-- For `k ≥ 1` and `x = 4k² + 2k + 1`, every prime factor of `x² + 1` is at most `x`, so `tE x` is
+not prime. -/
+theorem not_prime_tE_family {k : ℕ} (hk : 1 ≤ k) : ¬ (tE (4 * k ^ 2 + 2 * k + 1)).Prime := by
+  rw [tE_not_prime_iff]
+  intro p hp hpd
+  rw [sq_add_one_family] at hpd
+  rcases (Nat.Prime.dvd_mul hp).mp hpd with h | h
+  · have := Nat.le_of_dvd (by positivity) h
+    nlinarith
+  · rcases (Nat.Prime.dvd_mul hp).mp h with h | h
+    · have := Nat.le_of_dvd (by norm_num) h
+      nlinarith
+    · have := Nat.le_of_dvd (by positivity) h
+      nlinarith
+
+/-- `tE x` fails to be prime for infinitely many `x` (the single-name case of "no prime above `x`"
+for this name; the desk note's `P∞_cof` needs such failures jointly for finite lists of names). -/
+theorem infinite_setOf_tE_not_prime : {x | ¬ (tE x).Prime}.Infinite := by
+  have hmono : StrictMono (fun k : ℕ => 4 * (k + 1) ^ 2 + 2 * (k + 1) + 1) := by
+    intro a b hab
+    simp only
+    nlinarith
+  exact Set.infinite_of_injective_forall_mem hmono.injective fun k => not_prime_tE_family (by omega)
 
 end Failing.Recipes.PropE

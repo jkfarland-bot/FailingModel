@@ -43,3 +43,6 @@
 'Failing.Recipes.failTogether_of_densityZero_succB' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.densityZero_succB_of_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.PropE.densityZero_succB_tE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.PropE.sq_add_one_family' depends on axioms: [propext]
+'Failing.Recipes.PropE.not_prime_tE_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.PropE.infinite_setOf_tE_not_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
