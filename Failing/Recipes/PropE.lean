@@ -1,8 +1,9 @@
 module
 
-public import Mathlib.Data.Nat.Prime.Basic
+public import Failing.Recipes.Basic
 public import Mathlib.Data.Nat.Find
-public import Mathlib.Tactic.Linarith
+public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import Mathlib.NumberTheory.PrimesCongruentOne
 
 @[expose] public section
 
@@ -28,6 +29,15 @@ that turns such a prime factor into the value of the name:
   prime factor above `x`, and then `tE x` is that prime.
 * `tE_not_prime_iff`: otherwise every prime factor of `x² + 1` is at most `x`. This is the computed
   observation of the desk note ("t(x) is prime exactly when P⁺(x² + 1) > x"), now for every `x`.
+
+The second half sets common prime success against rare Goldbach success for this one name:
+
+* `exists_tE_eq_iff`, `infinite_setOf_tE_prime`: the prime values of `tE` are exactly the primes
+  `p` with `p % 4 ≠ 3`, so `tE x` is prime for infinitely many `x`.
+* `eq_or_add_eq_of_dvd_sq_add_one`, `card_le_two_of_tE_eq`: `tE` takes each prime value at most
+  twice (the two roots of `x² ≡ -1 (mod p)` below `p`).
+* `densityZero_succ_tE`: hence, by Lemma M (`densityZero_of_fiber`), the Goldbach success set
+  `Succ tE` (`tE x` and `2x - tE x` both prime) has density zero.
 -/
 
 namespace Failing.Recipes.PropE
@@ -152,5 +162,89 @@ theorem tE_not_prime_iff {x : ℕ} : ¬ (tE x).Prime ↔ ∀ p, p.Prime → p �
 theorem sq_add_one_eq_tE_mul {x : ℕ} (h : (tE x).Prime) :
     ∃ s ≤ x, x ^ 2 + 1 = tE x * s :=
   ⟨(x ^ 2 + 1) / tE x, cofactor_le h (lt_tE x) (tE_dvd x), (Nat.mul_div_cancel' (tE_dvd x)).symm⟩
+
+/-! ## Fibers of `tE`, its prime values, and its Goldbach success set -/
+
+/-- Two roots of `x² ≡ -1 (mod p)` below a prime `p` are equal or add up to `p`. -/
+theorem eq_or_add_eq_of_dvd_sq_add_one {p x y : ℕ} (hp : p.Prime) (hx : x < p) (hy : y < p)
+    (hpx : p ∣ x ^ 2 + 1) (hpy : p ∣ y ^ 2 + 1) : x = y ∨ x + y = p := by
+  wlog hyx : y ≤ x generalizing x y
+  · rcases this hy hx hpy hpx (le_of_not_ge hyx) with h | h
+    · exact Or.inl h.symm
+    · exact Or.inr (by omega)
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hyx
+  have hsplit : (y + d) ^ 2 + 1 = (y ^ 2 + 1) + d * (y + d + y) := by ring
+  rw [hsplit] at hpx
+  rcases (Nat.Prime.dvd_mul hp).mp ((Nat.dvd_add_right hpy).mp hpx) with h | h
+  · left
+    have : d = 0 := Nat.eq_zero_of_dvd_of_lt h (by omega)
+    omega
+  · right
+    rcases Nat.eq_zero_or_pos (y + d + y) with h0 | h0
+    · have hy0 : y = 0 := by omega
+      have hd0 : d = 0 := by omega
+      subst hy0 hd0
+      exact absurd (Nat.dvd_one.mp (by simpa using hpy)) hp.one_lt.ne'
+    · obtain ⟨k, hk⟩ := h
+      have hk1 : k = 1 := by
+        rcases k with _ | _ | k
+        · omega
+        · rfl
+        · nlinarith
+      rw [hk1, mul_one] at hk
+      omega
+
+/-- `tE` takes each prime value at most twice. -/
+theorem card_le_two_of_tE_eq {p : ℕ} (hp : p.Prime) (s : Finset ℕ) (hs : ∀ x ∈ s, tE x = p) :
+    s.card ≤ 2 := by
+  by_contra h
+  obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ := Finset.two_lt_card.mp (not_le.mp h)
+  have key : ∀ x ∈ s, x < p ∧ p ∣ x ^ 2 + 1 := fun x hx => (tE_eq_iff hp).mp (hs x hx)
+  obtain ⟨ha1, ha2⟩ := key a ha
+  obtain ⟨hb1, hb2⟩ := key b hb
+  obtain ⟨hc1, hc2⟩ := key c hc
+  have h1 := eq_or_add_eq_of_dvd_sq_add_one hp ha1 hb1 ha2 hb2
+  have h2 := eq_or_add_eq_of_dvd_sq_add_one hp ha1 hc1 ha2 hc2
+  have h3 := eq_or_add_eq_of_dvd_sq_add_one hp hb1 hc1 hb2 hc2
+  omega
+
+/-- **Rare Goldbach success.** The success set of `tE` (the `x` with `tE x` and `2x - tE x` both
+prime) has density zero, by Lemma M: `tE` takes each prime value at most twice. -/
+theorem densityZero_succ_tE : DensityZero (Succ tE) :=
+  densityZero_of_fiber tE 2 2 (fun _ hx => ⟨hx.1, lt_of_mem_succ hx⟩) densityZero_empty
+    fun v s hs => by
+      rcases s.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩
+      · simp
+      have hv : v.Prime := (hs x₀ hx₀).2.2 ▸ (hs x₀ hx₀).1.1
+      exact card_le_two_of_tE_eq hv s fun x hx => (hs x hx).2.2
+
+/-- Divisibility of `x² + 1` by `p` as a square root of `-1` in `ZMod p`. -/
+theorem dvd_sq_add_one_iff_zmod {p x : ℕ} : p ∣ x ^ 2 + 1 ↔ (x : ZMod p) ^ 2 = -1 := by
+  rw [← ZMod.natCast_eq_zero_iff]
+  push_cast
+  exact add_eq_zero_iff_eq_neg
+
+/-- The prime values of `tE`: a prime `p` is a value of `tE` if and only if `p % 4 ≠ 3`. -/
+theorem exists_tE_eq_iff {p : ℕ} (hp : p.Prime) : (∃ x, tE x = p) ↔ p % 4 ≠ 3 := by
+  have := Fact.mk hp
+  constructor
+  · rintro ⟨x, hx⟩
+    exact ZMod.mod_four_ne_three_of_sq_eq_neg_one
+      (dvd_sq_add_one_iff_zmod.mp ((tE_eq_iff hp).mp hx).2)
+  · intro h
+    obtain ⟨r, hr⟩ := ZMod.exists_sq_eq_neg_one_iff.mpr h
+    refine ⟨r.val, (tE_eq_iff hp).mpr ⟨ZMod.val_lt r, dvd_sq_add_one_iff_zmod.mpr ?_⟩⟩
+    rw [ZMod.natCast_zmod_val, hr, sq]
+
+/-- **Common prime success.** `tE x` is prime for infinitely many `x` (one for each prime
+`p ≡ 1 (mod 4)`). Proposition E says much more (lower density at least `1/2`); that counting step is
+not formalised here. -/
+theorem infinite_setOf_tE_prime : {x | (tE x).Prime}.Infinite := by
+  have hsub : {p : ℕ | p.Prime ∧ p ≡ 1 [MOD 4]} ⊆ tE '' {x | (tE x).Prime} := by
+    rintro p ⟨hp, h1⟩
+    have h4 : p % 4 = 1 := h1
+    obtain ⟨x, hx⟩ := (exists_tE_eq_iff hp).mpr (by omega)
+    exact ⟨x, show (tE x).Prime from hx ▸ hp, hx⟩
+  exact ((Nat.infinite_setOfPred_prime_modEq_one (by norm_num)).mono hsub).of_image _
 
 end Failing.Recipes.PropE

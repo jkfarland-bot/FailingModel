@@ -64,10 +64,12 @@ the Selberg sieve of PrimeNumberTheoremAnd: Brun–Titchmarsh in progressions wi
 
 These results are not part of the v1.2.0 release. `lake build Failing.Recipes.PropE` completed
 successfully, `lake env lean Failing.lean` elaborated the library root with the new import, and
-`lake env lean verification/RecipesAxioms.lean` printed 29 declarations: the 13 of the counting
-layer and 16 of `Failing/Recipes/PropE.lean` (Mathlib only: for `x ≥ 1` no two numbers above `x`
+`lake env lean verification/RecipesAxioms.lean` printed 35 declarations: the 13 of the counting
+layer and 22 of `Failing/Recipes/PropE.lean` (Mathlib only: for `x ≥ 1` no two numbers above `x`
 have a product dividing `x² + 1`; the least divisor `tE x` of `x² + 1` above `x` is prime exactly
-when `x² + 1` has a prime factor above `x`, and then equals it). Each depends only on `propext`,
+when `x² + 1` has a prime factor above `x`, and then equals it; its prime values are the primes
+`p % 4 ≠ 3`, each taken at most twice, so `tE x` is prime infinitely often while its Goldbach
+success set has density zero by Lemma M). Each depends only on `propext`,
 `Classical.choice`, and `Quot.sound` (`dvd_sq_add_one_iff_exists_le` on `propext` alone).
 [Recipe audit](recipes-axioms.log)
 

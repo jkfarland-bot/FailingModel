@@ -6,7 +6,8 @@ public import Failing.Recipes.PropE
 @[expose] public section
 
 /-! Prints the axioms of the IE₁ recipe-criterion counting layer (density reduction and Lemma M)
-and of the elementary core of Proposition E (the least divisor of `x² + 1` above `x`). Each should
+and of the elementary core of Proposition E (the least divisor `tE x` of `x² + 1` above `x`, its
+prime values, and its density-zero Goldbach success set). Each should
 list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
 `lake env lean verification/RecipesAxioms.lean`. -/
 
@@ -39,3 +40,9 @@ list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
 #print axioms Failing.Recipes.PropE.tE_eq_iff
 #print axioms Failing.Recipes.PropE.tE_not_prime_iff
 #print axioms Failing.Recipes.PropE.sq_add_one_eq_tE_mul
+#print axioms Failing.Recipes.PropE.eq_or_add_eq_of_dvd_sq_add_one
+#print axioms Failing.Recipes.PropE.card_le_two_of_tE_eq
+#print axioms Failing.Recipes.PropE.densityZero_succ_tE
+#print axioms Failing.Recipes.PropE.dvd_sq_add_one_iff_zmod
+#print axioms Failing.Recipes.PropE.exists_tE_eq_iff
+#print axioms Failing.Recipes.PropE.infinite_setOf_tE_prime
