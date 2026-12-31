@@ -6,6 +6,7 @@ public import Failing.Recipes.Window
 public import Failing.Recipes.ThreeSquares
 public import Failing.Recipes.Automorph
 public import Failing.PellStep
+public import Failing.Recipes.FareyPell
 
 @[expose] public section
 
@@ -13,7 +14,8 @@ public import Failing.PellStep
 of the elementary core of Proposition E (the least divisor `tE x` of `x² + 1` above `x`, its prime
 values, and its density-zero Goldbach success set), of the order of the failure conditions
 (Bertrand windows and Goldbach pairs), of the 4-adic reduction for three squares, of the automorph
-identity for binary quadratic forms, and of the Pell step (an existential induction instance). Each
+identity for binary quadratic forms, of the Pell step (an existential induction instance), and of
+seat R-3's Pell prime lemma and Farey step. Each
 should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
 `lake env lean verification/RecipesAxioms.lean`. -/
 
@@ -75,3 +77,6 @@ should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). R
 #print axioms Failing.Recipes.ThreeSquares.y4_four_mul
 #print axioms Failing.Recipes.Automorph.automorph_identity
 #print axioms Failing.Pell.pell_step
+#print axioms Failing.Recipes.R3.pell_prime_lemma
+#print axioms Failing.Recipes.R3.farey_identity
+#print axioms Failing.Recipes.R3.farey_bound

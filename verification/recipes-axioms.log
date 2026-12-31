@@ -58,3 +58,6 @@
 'Failing.Recipes.ThreeSquares.y4_four_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.Automorph.automorph_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Pell.pell_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.R3.pell_prime_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.R3.farey_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.R3.farey_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
