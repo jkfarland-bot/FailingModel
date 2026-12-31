@@ -141,7 +141,7 @@ the two closed-proof entry points, and the audited toolchain and Lake configurat
 [Checksum manifest](SHA256SUMS)
 
 v22A, LB-6: `lake build Failing.PellFO Failing.Recipes.DiagonalCount Failing.Recipes.TotalVariance
-Failing.Recipes.OneSidedG2` completed successfully.
+Failing.Recipes.OneSidedG2 Failing.Recipes.LemmaMLoc` completed successfully.
 `verification/PellAxioms.lean` now prints 87 declarations, adding `Failing.Pell.int_models_pellInduction2`
 (the Pell instance of two-sided bounded existential induction is true in `ℤ`),
 `int_models_ie1Theory2` and `int_models_ie1Theory` (`ℤ` is a model of both theories), and
@@ -149,7 +149,7 @@ Failing.Recipes.OneSidedG2` completed successfully.
 bounds, is a model of `ie1Theory2`, two-sided bounded existential induction: each two-sided bounded
 existential formula is equivalent in every `Lor`-structure to a one-sided one), with their helper
 lemmas and the definitions of `Failing/PellFO.lean`, `Failing/PellFails.lean`, `Failing/PellStep.lean`
-and `Failing/PellTower.lean`. `verification/RecipesAxioms.lean` now prints 141 declarations, adding
+and `Failing/PellTower.lean`. `verification/RecipesAxioms.lean` now prints 143 declarations, adding
 Corollary D1 of the diagonal reduction (`Failing/Recipes/DiagonalCount.lean`: if every Bertrand success
 `x ≥ k0` has `t x ≤ x + k0`, then at most `k0 · π(X + k0)` of the `x ≤ X` are Bertrand successes; in
 particular for the window name of `∃u < y, y ∣ F(x, u)` when `F(-k0, ·)` has a root modulo every `n`)
@@ -158,6 +158,8 @@ R-4's two-class total-variance step (`Failing/Recipes/TotalVariance.lean`:
 `∑ w = 1`), SK-E3's Proposition G2 as two separate bounds (`Failing/Recipes/OneSidedG2.lean`: for
 the least `y ∈ [1, x]` with `2x - y ∈ S`, both the Goldbach successes and the Bertrand successes of
 `2x - t` up to `X` number at most `∑_{w ∈ S prime, w < 2X} ⌈(w⁺ - w)/2⌉` plus the `x` with
-`S ∩ [x, 2x) = ∅`), and the definitions and helper lemmas of the v22A recipe files not listed before. Each depends only on
+`S ∩ [x, 2x) = ∅`), R-3's Lemma M_loc (`Failing/Recipes/LemmaMLoc.lean`: if on each block `t` is
+at most `M n`-to-one with values `≤ L n` and `∑ M n · π(L n)` over the blocks meeting `[0, N)` is
+`o(N)`, the Goldbach success set of `t` has density zero), and the definitions and helper lemmas of the v22A recipe files not listed before. Each depends only on
 `propext`, `Classical.choice`, and `Quot.sound`, or a subset. [Pell audit](pell-axioms.log) ·
 [Recipe audit](recipes-axioms.log)

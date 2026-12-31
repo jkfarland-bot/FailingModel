@@ -75,5 +75,6 @@ public import Failing.Recipes.FloorIdentity
 public import Failing.Recipes.DiagonalCount
 public import Failing.Recipes.TotalVariance
 public import Failing.Recipes.OneSidedG2
+public import Failing.Recipes.LemmaMLoc
 
 @[expose] public section

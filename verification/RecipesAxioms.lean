@@ -15,6 +15,7 @@ public import Failing.Recipes.FloorIdentity
 public import Failing.Recipes.DiagonalCount
 public import Failing.Recipes.TotalVariance
 public import Failing.Recipes.OneSidedG2
+public import Failing.Recipes.LemmaMLoc
 
 @[expose] public section
 
@@ -32,7 +33,7 @@ LB-5 (v22A): R-7's closure lemmas (selector, mirror, thin-image embedding, densi
 squares), SK-E3's Lemma D (diagonal reduction `x + k ∣ F(x,u) - F(-k,u)`), R-4's floor identity.
 LB-6 (v22A): Corollary D1 of the diagonal reduction, counting form (`Recipes/DiagonalCount.lean`),
 R-4's two-class total-variance step (`Recipes/TotalVariance.lean`), SK-E3's Proposition G2 as two
-separate bounds (`Recipes/OneSidedG2.lean`),
+separate bounds (`Recipes/OneSidedG2.lean`), R-3's Lemma M_loc (`Recipes/LemmaMLoc.lean`),
 and the audit lines for the earlier v22A declarations not listed before (definitions and helper
 lemmas).
 -/
@@ -164,6 +165,9 @@ lemmas).
 #print axioms Failing.Recipes.card_le_of_big_prime
 #print axioms Failing.Recipes.card_succ_le_g2
 #print axioms Failing.Recipes.card_succB_mirror_le_g2
+-- LB-6 (v22A): R-3 (c) Lemma M_loc (Recipes/LemmaMLoc.lean)
+#print axioms Failing.Recipes.cnt_prime_le_blocks
+#print axioms Failing.Recipes.densityZero_succ_of_blocks
 -- LB-6 (v22A): audit completion for v22A declarations (LB-1..LB-5) not listed before
 #print axioms Failing.Recipes.PropE.exists_dvd_sq_add_one_gt
 #print axioms Failing.Recipes.PropE.tE

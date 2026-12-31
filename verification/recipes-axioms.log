@@ -123,6 +123,8 @@
 'Failing.Recipes.card_le_of_big_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.card_succ_le_g2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.card_succB_mirror_le_g2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.cnt_prime_le_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.densityZero_succ_of_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.PropE.exists_dvd_sq_add_one_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.PropE.tE' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.PropE.tE_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
