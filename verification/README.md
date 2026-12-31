@@ -59,6 +59,19 @@ exceptions (`Failing/HybridDickson.lean`). The v1.2.0 core audit `Axioms.lean` a
 audit `verification/ShadowAxioms.lean` are unchanged, so the v1.2.0 checksums still pass.
 [Hybrid audit](hybrid-axioms.log)
 
+## After v1.2.0: recipes for Goldbach pairs and Theorem D′
+
+These results are not part of the v1.2.0 release. `lake build Failing FailingPNT` completed
+successfully (18,457 jobs). `lake env lean verification/RecipesAxioms.lean` printed 13
+declarations of the counting layer (`Failing/Recipes/Basic.lean`, Mathlib only: density reduction
+and the fiber lemma), and `lake env lean verification/RecipesPNTAxioms.lean` printed 13
+declarations of Theorem D′ (`FailingPNT/Recipes/`: `n / φ(n) ≪ log log n` from Mertens' third
+theorem, the fixed-divisor, regular-divisor and Brun–Titchmarsh pieces, and the divisor-pair
+theorem with its fail-together corollary). Each depends only on `propext`, `Classical.choice`,
+and `Quot.sound`. The two classical sieve bounds of Theorem D′, `TwoFormSieve` and
+`BrunTitchmarsh`, are hypotheses of the theorems, not axioms. The v1.2.0 audits are unchanged.
+[Recipe audit](recipes-axioms.log) · [Theorem D′ audit](recipes-pnt-axioms.log)
+
 ## Previous record: FailingModel v1.1.0
 
 The successful verification ran on Ubuntu under WSL on 2026-12-04. The closed-proof audit

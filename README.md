@@ -48,7 +48,8 @@ with cofinal primes does not decide Goldbach: two models, formalized in Lean* (Z
 `lake env lean verification/PatternAxioms.lean` for the prime-pattern, linear-pattern and
 progression results, `lake env lean verification/FordBoundaryAxioms.lean` for Ford's boundary
 line, `lake env lean verification/HybridAxioms.lean` for the hybrid models, and
-`lake env lean verification/RecipesAxioms.lean` for the recipe counting layer.
+`lake env lean verification/RecipesAxioms.lean` for the recipe counting layer, and
+`lake env lean verification/RecipesPNTAxioms.lean` for Theorem D′ on divisor-pair recipes.
 [Core workflow](.github/workflows/build.yml)
 
 ## Full ternary Goldbach independence (Palomar entry)
@@ -140,6 +141,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | Ford's boundary line `α + ν = 1` at `k = 1`: level `ν` and Hooley's condition at level `1 - ν` give `∑ (a n - 1) Λ(n) = o(x)`, hence `∑ a n Λ(n) ~ x`; two classical inputs are hypotheses (the Dress–Iwaniec–Tenenbaum bound and the density of integers with a divisor in `(y, Zy]`) | `Failing.Ford.ford_boundary_k1`, `Failing.Ford.ford_boundary_k1_pnt` |
 | Lemma S, the algebraic core of Ford's counterexamples for `α + ν < 1`: conjugation-closed sets of roots of unity with the required power-series coefficients exist for every admissible pair of levels | `Failing.Ford.Sharp.lemmaS_params`, `Failing.Ford.Sharp.lemmaS` |
 | Recipes for Goldbach pairs (the counting layer of the IE₁ recipe criterion): a finite list of recipes `t : ℕ → ℕ` whose success sets `{x : t x and 2x - t x prime}` have density zero fails together at infinitely many `x`; a recipe, or its mirror `2x - t x`, that takes each value boundedly often (off a density-zero set) has a density-zero success set (Lemma M), which covers injective and eventually increasing recipes and recipes with steps `0` or `1` | `Failing.Recipes.failTogether_of_densityZero`, `Failing.Recipes.densityZero_of_fiber`, `Failing.Recipes.densityZero_succ_of_injOn`, `Failing.Recipes.densityZero_succ_of_unit_steps` |
+| Theorem D′, divisor-pair recipes: if at every success `t x = (a e + b d + c) / m` for one of finitely many shapes `(a, b, c, m, j)` and some factorisation `x + j = d e` with `d ≤ e`, chosen by any rule, then `Succ t` has density zero, and finitely many such recipes fail together infinitely often. Mertens' theorems come from PrimeNumberTheoremAnd; two classical sieve bounds are hypotheses (Selberg's two-form upper-bound sieve, Halberstam–Richert Thm 5.7, and the Brun–Titchmarsh inequality of Montgomery–Vaughan) | `Failing.Recipes.densityZero_succ_of_divisorPair`, `Failing.Recipes.failTogether_of_divisorPair` |
 
 ## Layout
 
@@ -156,7 +158,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | `Failing/MultipleRepresentations.lean`, `StandardModel.lean` | First-order disjoint-pair sentences, the integer model and the bridge to natural-number ternary Goldbach |
 | `Failing/Shadow.lean`, `Failing/Parity/`, `Failing/Ford/` | The companion results: split rings, the parity barrier, and Ford's question |
 | `Failing/Recipes/` | Recipes for Goldbach pairs: success sets, density reduction, and the fiber lemma |
-| `FailingPNT/` | The prime number theorem inputs, discharged with PrimeNumberTheoremAnd |
+| `FailingPNT/` | The prime number theorem inputs, discharged with PrimeNumberTheoremAnd; `FailingPNT/Recipes/` has Theorem D′ (divisor-pair recipes) and `n / φ(n) ≪ log log n` from Mertens' third theorem |
 | `FullTernary*.lean` | Full ternary independence from Glazer's registered proof and the Palomar packaging |
 
 Mathlib has no real closures or Puiseux series, so the real closed fields are built inside the
