@@ -73,5 +73,7 @@ public import Failing.Recipes.Closure
 public import Failing.Recipes.Diagonal
 public import Failing.Recipes.FloorIdentity
 public import Failing.Recipes.DiagonalCount
+public import Failing.Recipes.TotalVariance
+public import Failing.Recipes.OneSidedG2
 
 @[expose] public section

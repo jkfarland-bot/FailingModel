@@ -13,6 +13,8 @@ public import Failing.Recipes.Closure
 public import Failing.Recipes.Diagonal
 public import Failing.Recipes.FloorIdentity
 public import Failing.Recipes.DiagonalCount
+public import Failing.Recipes.TotalVariance
+public import Failing.Recipes.OneSidedG2
 
 @[expose] public section
 
@@ -29,6 +31,8 @@ should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). R
 LB-5 (v22A): R-7's closure lemmas (selector, mirror, thin-image embedding, density zero of the
 squares), SK-E3's Lemma D (diagonal reduction `x + k ∣ F(x,u) - F(-k,u)`), R-4's floor identity.
 LB-6 (v22A): Corollary D1 of the diagonal reduction, counting form (`Recipes/DiagonalCount.lean`),
+R-4's two-class total-variance step (`Recipes/TotalVariance.lean`), SK-E3's Proposition G2 as two
+separate bounds (`Recipes/OneSidedG2.lean`),
 and the audit lines for the earlier v22A declarations not listed before (definitions and helper
 lemmas).
 -/
@@ -148,6 +152,18 @@ lemmas).
 #print axioms Failing.Recipes.cnt_succB_le_of_near
 #print axioms Failing.Recipes.cnt_succB_le_of_window_mem
 #print axioms Failing.Recipes.cnt_succB_le_diagonal
+-- LB-6 (v22A): R-4's two-class total-variance step (Recipes/TotalVariance.lean)
+#print axioms Failing.Recipes.weighted_cauchy_schwarz
+#print axioms Failing.Recipes.mass_mul_sq_cond_sub_le
+#print axioms Failing.Recipes.sum_mul_sq_sub_eq_var
+#print axioms Failing.Recipes.total_variance_two
+-- LB-6 (v22A): SK-E3 Proposition G2 as two separate bounds (Recipes/OneSidedG2.lean)
+#print axioms Failing.Recipes.gapCount
+#print axioms Failing.Recipes.emptyCount
+#print axioms Failing.Recipes.gapCount_le
+#print axioms Failing.Recipes.card_le_of_big_prime
+#print axioms Failing.Recipes.card_succ_le_g2
+#print axioms Failing.Recipes.card_succB_mirror_le_g2
 -- LB-6 (v22A): audit completion for v22A declarations (LB-1..LB-5) not listed before
 #print axioms Failing.Recipes.PropE.exists_dvd_sq_add_one_gt
 #print axioms Failing.Recipes.PropE.tE
