@@ -64,17 +64,18 @@ the Selberg sieve of PrimeNumberTheoremAnd: Brun–Titchmarsh in progressions wi
 
 These results are not part of the v1.2.0 release. `lake build Failing.Recipes.PropE` and `lake build
 Failing.Recipes.Window` completed successfully, `lake env lean Failing.lean` elaborated the library
-root with the new imports, and `lake env lean verification/RecipesAxioms.lean` printed 48
+root with the new imports, and `lake env lean verification/RecipesAxioms.lean` printed 53
 declarations: the 13 of the counting layer, 26 of `Failing/Recipes/PropE.lean` (Mathlib only: for `x
 ≥ 1` no two numbers above `x` have a product dividing `x² + 1`; the least divisor `tE x` of `x² + 1`
 above `x` is prime exactly when `x² + 1` has a prime factor above `x`, and then equals it; its prime
 values are the primes `p % 4 ≠ 3`, each taken at most twice, so `tE x` is prime infinitely often
 while its Goldbach success set and its Bertrand-window successes have density zero by Lemma M, and
-`tE x` is not prime for infinitely many `x`), and 9 of `Failing/Recipes/Window.lean` (if `x` is not
+`tE x` is not prime for infinitely many `x`), and 14 of `Failing/Recipes/Window.lean` (if `x` is not
 prime and no prime lies in `(x, 2x]`, then `2x` is not a sum of two primes; so density zero for the
 larger summand in Bertrand windows gives density zero for Goldbach successes, and failing together
-in the window gives failing together for Goldbach). Each depends only on `propext`,
-`Classical.choice`, and `Quot.sound`, or a subset. [Recipe audit](recipes-axioms.log)
+in the window gives failing together for Goldbach; in the primality-free form, window failure at `x`
+of the larger summands at `x + 1` gives Goldbach failure at `x + 1`). Each depends only on
+`propext`, `Classical.choice`, and `Quot.sound`, or a subset. [Recipe audit](recipes-axioms.log)
 
 ## Previous record: FailingModel v1.1.0
 

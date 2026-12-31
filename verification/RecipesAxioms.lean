@@ -60,3 +60,8 @@ values, and its density-zero Goldbach success set), and of the order of the fail
 #print axioms Failing.Recipes.PropE.sq_add_one_family
 #print axioms Failing.Recipes.PropE.not_prime_tE_family
 #print axioms Failing.Recipes.PropE.infinite_setOf_tE_not_prime
+#print axioms Failing.Recipes.window_of_pair_succ
+#print axioms Failing.Recipes.window_prime_of_succ_succ
+#print axioms Failing.Recipes.mem_succB_bigSummandSucc
+#print axioms Failing.Recipes.failTogether_of_window_succ
+#print axioms Failing.Recipes.failTogether_of_window_pair

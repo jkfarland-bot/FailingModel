@@ -46,3 +46,8 @@
 'Failing.Recipes.PropE.sq_add_one_family' depends on axioms: [propext]
 'Failing.Recipes.PropE.not_prime_tE_family' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Failing.Recipes.PropE.infinite_setOf_tE_not_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.window_of_pair_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.window_prime_of_succ_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.mem_succB_bigSummandSucc' depends on axioms: [propext, Quot.sound]
+'Failing.Recipes.failTogether_of_window_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Failing.Recipes.failTogether_of_window_pair' depends on axioms: [propext, Classical.choice, Quot.sound]

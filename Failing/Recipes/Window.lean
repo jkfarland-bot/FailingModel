@@ -24,6 +24,12 @@ Main results:
 * `succ_subset_succB_union`, `densityZero_succ_of_succB`: `Z*_B ⇒ Z*_G`, recipe by recipe.
 * `failTogether_of_window`, `failTogether_of_densityZero_succB`: the list forms.
 * `densityZero_succB_of_fiber`: Lemma M for Bertrand successes.
+* `window_of_pair_succ`, `failTogether_of_window_succ`: the primality-free form. A Goldbach pair for
+  `2(x + 1)` has its larger summand in `(x, 2x]`, so window failure at `x` of the shifted names
+  `bigSummandSucc t` gives Goldbach failure at `x + 1` (this repairs the desk note's "add the names
+  `2x - t_j` and `x`", which cannot exclude prime `x`; review REF-1 §3).
+* `window_prime_of_succ_succ`, `failTogether_of_window_pair`: REF-1's requests (a) and (b), as
+  stated.
 -/
 
 namespace Failing.Recipes
@@ -109,5 +115,59 @@ theorem densityZero_succB_of_fiber {t : ℕ → ℕ} {Z : Set ℕ} (hZ : Density
     (hfib : ∀ v, ∀ s : Finset ℕ, (∀ x ∈ s, x ∈ SuccB t ∧ x ∉ Z ∧ t x = v) → s.card ≤ M) :
     DensityZero (SuccB t) :=
   densityZero_of_fiber t 3 M (fun _ hx => ⟨hx.1, by have := hx.2; omega⟩) hZ hfib
+
+/-! ## Primality-free form: the window at `x` decides Goldbach at `x + 1` -/
+
+/-- In a Goldbach pair `p + q = 2(x + 1)` with `p ≤ q`, the larger summand lies in `(x, 2x]`. -/
+theorem window_of_pair_succ {x p q : ℕ} (hp : p.Prime) (hpq : p ≤ q) (h : p + q = 2 * (x + 1)) :
+    x < q ∧ q ≤ 2 * x := by
+  have := hp.two_le
+  omega
+
+/-- REF-1's request (a), as stated. The hypotheses `x.Prime`, `3 ≤ x` and `q.Prime` are not needed
+(`window_of_pair_succ`). -/
+theorem window_prime_of_succ_succ {x p q : ℕ} (_hx : x.Prime) (_h3 : 3 ≤ x) (hp : p.Prime)
+    (_hq : q.Prime) (hpq : p ≤ q) (h : p + q = 2 * (x + 1)) : x < q ∧ q ≤ 2 * x :=
+  window_of_pair_succ hp hpq h
+
+/-- The shifted Bertrand name of a Goldbach recipe: the larger summand of `t` at `x + 1`. -/
+def bigSummandSucc (t : ℕ → ℕ) : ℕ → ℕ := fun x => max (t (x + 1)) (2 * (x + 1) - t (x + 1))
+
+/-- A success of `t` at `x + 1` is a Bertrand success of the shifted larger summand at `x`, with no
+condition on `x`. -/
+theorem mem_succB_bigSummandSucc {t : ℕ → ℕ} {x : ℕ} (h : x + 1 ∈ Succ t) :
+    x ∈ SuccB (bigSummandSucc t) := by
+  have hsum := add_mirror_of_mem_succ h
+  have h1 := h.1.two_le
+  have h2 := h.2.two_le
+  simp only [mem_succB, bigSummandSucc]
+  rcases le_total (t (x + 1)) (2 * (x + 1) - t (x + 1)) with hle | hle
+  · rw [max_eq_right hle]
+    exact ⟨h.2, by omega, by omega⟩
+  · rw [max_eq_left hle]
+    exact ⟨h.1, by omega, by omega⟩
+
+/-- **`P∞_B ⇒ P∞_G` with no primality condition.** If the shifted larger summands of a list fail
+together in Bertrand windows at infinitely many `x`, the Goldbach list fails together (at the
+`x + 1`). -/
+theorem failTogether_of_window_succ (ts : List (ℕ → ℕ))
+    (h : {x | ∀ t ∈ ts, x ∉ SuccB (bigSummandSucc t)}.Infinite) : FailTogether ts := by
+  have hsub : (fun x => x + 1) '' {x | ∀ t ∈ ts, x ∉ SuccB (bigSummandSucc t)} ⊆
+      {x | ∀ t ∈ ts, x ∉ Succ t} := by
+    rintro _ ⟨x, hx, rfl⟩ t ht hs
+    exact hx t ht (mem_succB_bigSummandSucc hs)
+  exact (h.image (add_left_injective 1).injOn).mono hsub
+
+/-- REF-1's request (b), as stated: with the Bertrand list
+`B = ts.map bigSummand ++ ts.map bigSummandSucc`, failing together of `B` at infinitely many `x`
+gives `FailTogether ts`. The first half of `B` is not needed (`failTogether_of_window_succ`). -/
+theorem failTogether_of_window_pair (ts : List (ℕ → ℕ))
+    (h : {x | ∀ b ∈ ts.map bigSummand ++
+      ts.map (fun t x => max (t (x + 1)) (2 * (x + 1) - t (x + 1))), x ∉ SuccB b}.Infinite) :
+    FailTogether ts := by
+  refine failTogether_of_window_succ ts (h.mono ?_)
+  intro x hx t ht
+  simp only [Set.mem_ofPred_eq] at hx ⊢
+  exact hx (bigSummandSucc t) (List.mem_append_right _ (List.mem_map_of_mem ht))
 
 end Failing.Recipes
