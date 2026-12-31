@@ -47,7 +47,8 @@ with cofinal primes does not decide Goldbach: two models, formalized in Lean* (Z
 `lake env lean Axioms.lean` for the core declarations and
 `lake env lean verification/PatternAxioms.lean` for the prime-pattern, linear-pattern and
 progression results, `lake env lean verification/FordBoundaryAxioms.lean` for Ford's boundary
-line, and `lake env lean verification/HybridAxioms.lean` for the hybrid models.
+line, `lake env lean verification/HybridAxioms.lean` for the hybrid models, and
+`lake env lean verification/RecipesAxioms.lean` for the recipe counting layer.
 [Core workflow](.github/workflows/build.yml)
 
 ## Full ternary Goldbach independence (Palomar entry)
@@ -138,6 +139,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | The same with the prime number theorem: `∑ a n Λ(n) ~ x` | `Failing.Ford.ford_positive_k1` |
 | Ford's boundary line `α + ν = 1` at `k = 1`: level `ν` and Hooley's condition at level `1 - ν` give `∑ (a n - 1) Λ(n) = o(x)`, hence `∑ a n Λ(n) ~ x`; two classical inputs are hypotheses (the Dress–Iwaniec–Tenenbaum bound and the density of integers with a divisor in `(y, Zy]`) | `Failing.Ford.ford_boundary_k1`, `Failing.Ford.ford_boundary_k1_pnt` |
 | Lemma S, the algebraic core of Ford's counterexamples for `α + ν < 1`: conjugation-closed sets of roots of unity with the required power-series coefficients exist for every admissible pair of levels | `Failing.Ford.Sharp.lemmaS_params`, `Failing.Ford.Sharp.lemmaS` |
+| Recipes for Goldbach pairs (the counting layer of the IE₁ recipe criterion): a finite list of recipes `t : ℕ → ℕ` whose success sets `{x : t x and 2x - t x prime}` have density zero fails together at infinitely many `x`; a recipe, or its mirror `2x - t x`, that takes each value boundedly often (off a density-zero set) has a density-zero success set (Lemma M), which covers injective and eventually increasing recipes and recipes with steps `0` or `1` | `Failing.Recipes.failTogether_of_densityZero`, `Failing.Recipes.densityZero_of_fiber`, `Failing.Recipes.densityZero_succ_of_injOn`, `Failing.Recipes.densityZero_succ_of_unit_steps` |
 
 ## Layout
 
@@ -153,6 +155,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | `Failing/ModelsT.lean`, `Linear.lean`, `Progression.lean` | Reasoning inside an arbitrary model of the theory, linear prime patterns and their dichotomy, progressions of primes |
 | `Failing/MultipleRepresentations.lean`, `StandardModel.lean` | First-order disjoint-pair sentences, the integer model and the bridge to natural-number ternary Goldbach |
 | `Failing/Shadow.lean`, `Failing/Parity/`, `Failing/Ford/` | The companion results: split rings, the parity barrier, and Ford's question |
+| `Failing/Recipes/` | Recipes for Goldbach pairs: success sets, density reduction, and the fiber lemma |
 | `FailingPNT/` | The prime number theorem inputs, discharged with PrimeNumberTheoremAnd |
 | `FullTernary*.lean` | Full ternary independence from Glazer's registered proof and the Palomar packaging |
 
