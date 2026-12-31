@@ -60,12 +60,13 @@ the Selberg sieve of PrimeNumberTheoremAnd: Brun–Titchmarsh in progressions wi
 `failTogether_of_divisorPair'` take no hypotheses. The v1.2.0 audits are unchanged.
 [Recipe audit](recipes-axioms.log) · [Theorem D′ audit](recipes-pnt-axioms.log)
 
-## After v1.2.0: Proposition E's divisor step, Bertrand windows, three squares
+## After v1.2.0: Proposition E's divisor step, Bertrand windows, three squares, automorphs, Pell step
 
 These results are not part of the v1.2.0 release. `lake build Failing.Recipes.PropE`, `lake build
-Failing.Recipes.Window` and `lake build Failing.Recipes.ThreeSquares` completed successfully, `lake
-env lean Failing.lean` elaborated the library root with the new imports, and `lake env lean
-verification/RecipesAxioms.lean` printed 56 declarations: the 13 of the counting layer, 26 of
+Failing.Recipes.Window` `lake build Failing.Recipes.ThreeSquares` and `lake build
+Failing.Recipes.Automorph Failing.PellStep` completed successfully, `lake env lean Failing.lean`
+elaborated the library root with the new imports, and `lake env lean
+verification/RecipesAxioms.lean` printed 58 declarations: the 13 of the counting layer, 26 of
 `Failing/Recipes/PropE.lean` (Mathlib only: for `x ≥ 1` no two numbers above `x` have a product
 dividing `x² + 1`; the least divisor `tE x` of `x² + 1` above `x` is prime exactly when `x² + 1` has
 a prime factor above `x`, and then equals it; its prime values are the primes `p % 4 ≠ 3`, each
@@ -77,8 +78,12 @@ gives density zero for Goldbach successes, and failing together in the window gi
 for Goldbach; in the primality-free form, window failure at `x` of the larger summands at `x + 1`
 gives Goldbach failure at `x + 1`), and 3 of `Failing/Recipes/ThreeSquares.lean` (no `x ≡ 7 (mod 8)`
 is a sum of three squares; `4x = a² + b² + c²` forces `a, b, c` even; the least first square of a
-three-square representation doubles from `x` to `4x`). Each depends only on `propext`,
-`Classical.choice`, and `Quot.sound`, or a subset. [Recipe audit](recipes-axioms.log)
+three-square representation doubles from `x` to `4x`),
+`Failing.Recipes.Automorph.automorph_identity` (a solution of `t² - (B² - 4AC)u² = 4` with `2 ∣ t -
+Bu` gives a determinant-one automorph of `Ay² + Byw + Cw²`) and `Failing.Pell.pell_step` (in a
+discretely ordered commutative ring, `∃ x y, 0 ≤ y ≤ x ≤ 6c + 6, c < x, x² = 2y² + 1` holds at `0`
+and passes from `c` to `c + 1`). Each depends only on `propext`, `Classical.choice`, and
+`Quot.sound`, or a subset. [Recipe audit](recipes-axioms.log)
 
 ## Previous record: FailingModel v1.1.0
 

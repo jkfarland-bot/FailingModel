@@ -4,14 +4,17 @@ public import Failing.Recipes.Basic
 public import Failing.Recipes.PropE
 public import Failing.Recipes.Window
 public import Failing.Recipes.ThreeSquares
+public import Failing.Recipes.Automorph
+public import Failing.PellStep
 
 @[expose] public section
 
 /-! Prints the axioms of the IE₁ recipe-criterion counting layer (density reduction and Lemma M),
 of the elementary core of Proposition E (the least divisor `tE x` of `x² + 1` above `x`, its prime
-values, and its density-zero Goldbach success set), and of the order of the failure conditions
-(Bertrand windows and Goldbach pairs), and of the 4-adic reduction for three squares. Each should
-list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
+values, and its density-zero Goldbach success set), of the order of the failure conditions
+(Bertrand windows and Goldbach pairs), of the 4-adic reduction for three squares, of the automorph
+identity for binary quadratic forms, and of the Pell step (an existential induction instance). Each
+should list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
 `lake env lean verification/RecipesAxioms.lean`. -/
 
 #print axioms Failing.Recipes.densityZero_primes
@@ -70,3 +73,5 @@ list only `propext`, `Classical.choice` and `Quot.sound` (or a subset). Run with
 #print axioms Failing.Recipes.ThreeSquares.not_sum_three_sq_of_mod_eight
 #print axioms Failing.Recipes.ThreeSquares.even_of_four_mul_eq_sum_three_sq
 #print axioms Failing.Recipes.ThreeSquares.y4_four_mul
+#print axioms Failing.Recipes.Automorph.automorph_identity
+#print axioms Failing.Pell.pell_step

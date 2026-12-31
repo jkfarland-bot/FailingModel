@@ -60,5 +60,7 @@ public import Failing.Recipes.Basic
 public import Failing.Recipes.PropE
 public import Failing.Recipes.Window
 public import Failing.Recipes.ThreeSquares
+public import Failing.Recipes.Automorph
+public import Failing.PellStep
 
 @[expose] public section
