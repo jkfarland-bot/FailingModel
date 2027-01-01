@@ -57,5 +57,24 @@ public import Failing.Ford.Theorem
 public import Failing.Ford.Boundary.Residual.Final
 public import Failing.Ford.Sharp.LemmaS
 public import Failing.Recipes.Basic
+public import Failing.Recipes.PropE
+public import Failing.Recipes.Window
+public import Failing.Recipes.ThreeSquares
+public import Failing.Recipes.Automorph
+public import Failing.PellStep
+public import Failing.PellFails
+public import Failing.PellTower
+public import Failing.PellFO
+public import Failing.Recipes.FareyPell
+public import Failing.Recipes.WindowPD
+public import Failing.Recipes.WindowWL
+public import Failing.ModelIrreducible
+public import Failing.Recipes.Closure
+public import Failing.Recipes.Diagonal
+public import Failing.Recipes.FloorIdentity
+public import Failing.Recipes.DiagonalCount
+public import Failing.Recipes.TotalVariance
+public import Failing.Recipes.OneSidedG2
+public import Failing.Recipes.LemmaMLoc
 
 @[expose] public section
