@@ -33,3 +33,17 @@ open RieszSignLaws
 #print axioms AM_one
 #print axioms TM_mobius
 #print axioms chi4_mul
+#print axioms twist_factor
+#print axioms Tχ_mobius
+#print axioms signLaw_chi3
+#print axioms twist_factor_chi3
+#print axioms signLaw_chi12
+#print axioms twist_factor_chi12
+#print axioms T12_one
+#print axioms T12_one_pos
+#print axioms tendsto_T12_div
+#print axioms c12_eq_prod
+#print axioms c12_ne_zero
+#print axioms T12_sign
+#print axioms TW12
+#print axioms TW12_sign

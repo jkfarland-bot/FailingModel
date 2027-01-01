@@ -8,3 +8,5 @@ import RieszSignLaws.Consequences
 import RieszSignLaws.Bridge
 import RieszSignLaws.TW
 import RieszSignLaws.TWMobius
+import RieszSignLaws.Twists
+import RieszSignLaws.TW12
