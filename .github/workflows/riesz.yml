@@ -1,0 +1,38 @@
+name: Riesz sign laws (riesz/)
+
+on:
+  push:
+    paths: ['riesz/**', '.github/workflows/riesz.yml']
+  pull_request:
+    paths: ['riesz/**', '.github/workflows/riesz.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build riesz/ with Lean
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: true
+          lake-package-directory: riesz
+      - name: Axiom audit (standard axioms only, no sorry)
+        working-directory: riesz
+        run: |
+          lake env lean verification/Axioms.lean 2>&1 | tee axioms.log
+          n_ok=$(grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]" axioms.log || true)
+          n_all=$(grep -c "depends on axioms\|does not depend on any axioms" axioms.log || true)
+          echo "standard: $n_ok of $n_all"
+          test "$n_ok" -gt 0 && test "$n_ok" -eq "$n_all"
+          ! grep -q "sorryAx" axioms.log
