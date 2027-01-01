@@ -60,6 +60,46 @@ the Selberg sieve of PrimeNumberTheoremAnd: Brun–Titchmarsh in progressions wi
 `failTogether_of_divisorPair'` take no hypotheses. The v1.2.0 audits are unchanged.
 [Recipe audit](recipes-axioms.log) · [Theorem D′ audit](recipes-pnt-axioms.log)
 
+## After v1.2.0: Proposition E's divisor step, Bertrand windows, three squares, automorphs, Pell step
+
+These results are not part of the v1.2.0 release. `lake build Failing.Recipes.PropE`, `lake build
+Failing.Recipes.Window` `lake build Failing.Recipes.ThreeSquares` and `lake build
+Failing.Recipes.Automorph Failing.PellStep` completed successfully, `lake env lean Failing.lean`
+elaborated the library root with the new imports, and `lake env lean
+verification/RecipesAxioms.lean` printed 58 declarations: the 13 of the counting layer, 26 of
+`Failing/Recipes/PropE.lean` (Mathlib only: for `x ≥ 1` no two numbers above `x` have a product
+dividing `x² + 1`; the least divisor `tE x` of `x² + 1` above `x` is prime exactly when `x² + 1` has
+a prime factor above `x`, and then equals it; its prime values are the primes `p % 4 ≠ 3`, each
+taken at most twice, so `tE x` is prime infinitely often while its Goldbach success set and its
+Bertrand-window successes have density zero by Lemma M, and `tE x` is not prime for infinitely many
+`x`), and 14 of `Failing/Recipes/Window.lean` (if `x` is not prime and no prime lies in `(x, 2x]`,
+then `2x` is not a sum of two primes; so density zero for the larger summand in Bertrand windows
+gives density zero for Goldbach successes, and failing together in the window gives failing together
+for Goldbach; in the primality-free form, window failure at `x` of the larger summands at `x + 1`
+gives Goldbach failure at `x + 1`), and 3 of `Failing/Recipes/ThreeSquares.lean` (no `x ≡ 7 (mod 8)`
+is a sum of three squares; `4x = a² + b² + c²` forces `a, b, c` even; the least first square of a
+three-square representation doubles from `x` to `4x`),
+`Failing.Recipes.Automorph.automorph_identity` (a solution of `t² - (B² - 4AC)u² = 4` with `2 ∣ t -
+Bu` gives a determinant-one automorph of `Ay² + Byw + Cw²`) and `Failing.Pell.pell_step` (in a
+discretely ordered commutative ring, `∃ x y, 0 ≤ y ≤ x ≤ 6c + 6, c < x, x² = 2y² + 1` holds at `0`
+and passes from `c` to `c + 1`). Each depends only on `propext`, `Classical.choice`, and
+`Quot.sound`, or a subset. [Recipe audit](recipes-axioms.log)
+
+`lake build Failing.Recipes.WindowPD Failing.Recipes.WindowWL` completed successfully and
+`verification/RecipesAxioms.lean` now prints 95 declarations, adding 28 of
+`Failing/Recipes/WindowPD.lean` (Lemma M_B in counting form; a prime `p` divides a primitive integer
+polynomial `G` at no more than `deg G` of the `x < p`; Theorem PD: if `t x`, whenever it is a prime
+in `(x, 2x]`, divides `G j x` for some `j < J` with every `G j` primitive of degree at most `D`, then
+at most `D · J · π(2X)` of the `x ≤ X` are Bertrand successes, so these have density zero for fixed
+`J`, and also for `j < J x` with `J` monotone and `J N = o(log N)`; the least divisor of `x² + 1`
+in `(x, 2x]`; 3P: `u v = x` and `u + v ∈ (x, 2x]` force
+`u + v = x + 1`; Sophie Germain's identity `x⁴ + 4 = ((x + 1)² + 1)((x − 1)² + 1)`) and 6 of
+`Failing/Recipes/WindowWL.lean` (the window lemma WL for `k`-part factorisations with finitely many
+shapes: every window value at `x ≥ max(1, 2C)` is `(α · (x / D) + r) / m` with `D ∣ x`,
+`D < 2kA`, `1 ≤ α ≤ A`, `|r| ≤ 2kA² + C`; hence at most `A · 2kA · (2(2kA² + C) + 1) · S · π(2X) + 2C`
+Bertrand successes up to `X`, and density zero). Each depends only on `propext`, `Classical.choice`,
+and `Quot.sound`, or a subset.
+
 ## Previous record: FailingModel v1.1.0
 
 The successful verification ran on Ubuntu under WSL on 2026-12-04. The closed-proof audit
@@ -99,3 +139,33 @@ the core library and runs its audit. [Build instructions](../README.md#build-wit
 At the v1.1.0 tag, `sha256sum -c verification/SHA256SUMS` checks the captured logs,
 the two closed-proof entry points, and the audited toolchain and Lake configurations.
 [Checksum manifest](SHA256SUMS)
+
+v22A, LB-6: `lake build Failing.PellFO Failing.Recipes.DiagonalCount Failing.Recipes.TotalVariance
+Failing.Recipes.OneSidedG2 Failing.Recipes.LemmaMLoc` completed successfully.
+`verification/PellAxioms.lean` now prints 100 declarations, adding
+`Failing.Pell.int_models_pellInduction2` (the Pell instance of two-sided bounded existential
+induction is true in `ℤ`), `int_models_ie1Theory2` and `int_models_ie1Theory` (`ℤ` is a model of
+both theories), and `models_ie1Theory2_of_ie1Theory` (every model of `ie1Theory`, existential
+induction with one-sided bounds, is a model of `ie1Theory2`, two-sided bounded existential
+induction: each two-sided bounded existential formula is equivalent in every `Lor`-structure to a
+one-sided one; the same for every `Lor`-structure, `models_ie1Theory2_of_ie1Theory_struct`, and as
+Mathlib's semantic entailment `ie1Theory ⊨ᵇ ψ` for every axiom `ψ` of `ie1Theory2`,
+`ie1Theory_models_ie1Theory2`), the Pell sentence `σ_Pell = ∀c ≥ 0 ∃x ≤ 6c + 6 ∃y ≤ x (c < x ∧ x² =
+2y² + 1)` (`pellSentence`: true in `ℤ`, false in the UFD rung, every residue model with `StarR`
+residues, every `hybridModel S`, `Mω`, the positive, pattern and linear models), with their helper
+lemmas and the definitions of `Failing/PellFO.lean`, `Failing/PellFails.lean`,
+`Failing/PellStep.lean` and `Failing/PellTower.lean`. `verification/RecipesAxioms.lean` now prints
+143 declarations, adding Corollary D1 of the diagonal reduction
+(`Failing/Recipes/DiagonalCount.lean`: if every Bertrand success `x ≥ k0` has `t x ≤ x + k0`, then
+at most `k0 · π(X + k0)` of the `x ≤ X` are Bertrand successes; in particular for the window name of
+`∃u < y, y ∣ F(x, u)` when `F(-k0, ·)` has a root modulo every `n`), R-4's two-class total-variance
+step (`Failing/Recipes/TotalVariance.lean`: `∑ w f² − (∑ w f)² ≥ P(C)(E[f | C] - E f)² + P(Cᶜ)(E[f |
+Cᶜ] - E f)²` for weights `w ≥ 0` with `∑ w = 1`), SK-E3's Proposition G2 as two separate bounds
+(`Failing/Recipes/OneSidedG2.lean`: for the least `y ∈ [1, x]` with `2x - y ∈ S`, both the Goldbach
+successes and the Bertrand successes of `2x - t` up to `X` number at most `∑_{w ∈ S prime, w < 2X}
+⌈(w⁺ - w)/2⌉` plus the `x` with `S ∩ [x, 2x) = ∅`), R-3's Lemma M_loc
+(`Failing/Recipes/LemmaMLoc.lean`: if on each block `t` is at most `M n`-to-one with values `≤ L n`
+and `∑ M n · π(L n)` over the blocks meeting `[0, N)` is `o(N)`, the Goldbach success set of `t` has
+density zero), and the definitions and helper lemmas of the v22A recipe files not listed before.
+Each depends only on `propext`, `Classical.choice`, and `Quot.sound`, or a subset. [Pell
+audit](pell-axioms.log) · [Recipe audit](recipes-axioms.log)

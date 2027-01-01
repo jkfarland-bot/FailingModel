@@ -30,6 +30,8 @@ jobs:
         run: lake env lean verification/HybridAxioms.lean
       - name: Print recipe axioms
         run: lake env lean verification/RecipesAxioms.lean
+      - name: Print Pell / honest IE1 axioms
+        run: lake env lean verification/PellAxioms.lean
       - name: Print Theorem D′ axioms
         run: lake env lean verification/RecipesPNTAxioms.lean
       - name: Print deletion-transfer axioms
