@@ -34,3 +34,7 @@ jobs:
         run: lake env lean verification/PellAxioms.lean
       - name: Print Theorem D′ axioms
         run: lake env lean verification/RecipesPNTAxioms.lean
+      - name: Print deletion-transfer axioms
+        run: lake env lean verification/TriageAxioms.lean
+      - name: Print positive-certificate axioms
+        run: lake env lean verification/CertificatesAxioms.lean
