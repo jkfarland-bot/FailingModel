@@ -168,7 +168,7 @@ PrimeNumberTheoremAnd. [Verification record](verification/README.md)
 | `Failing/Recipes/` | Recipes for Goldbach pairs: success sets, density reduction, the fiber lemma, Proposition E's divisor step, Bertrand windows, and three squares |
 | `FailingPNT/` | The prime number theorem inputs, discharged with PrimeNumberTheoremAnd; `FailingPNT/Recipes/` has Theorem D′ (divisor-pair recipes), `n / φ(n) ≪ log log n` from Mertens' third theorem, and Selberg-sieve proofs of Brun–Titchmarsh in progressions and the two-form bound |
 | `FullTernary*.lean` | Full ternary independence from Glazer's registered proof and the Palomar packaging |
-| `riesz/` | A separate Lake project (Lean v4.38.0-rc2, Mathlib `e7d43ba`, its own CI workflow `riesz.yml`): Riesz-mean sign laws for the alternating Goldbach sum `Σ (-1)^(N/2+1) r_θ(N) (X - N)^k`, the Laplace identity, Theorem C and the equivalence GRH(χ₋₄) ⟺ `G_k(X) > 0` for every `X > 6` (`k ≥ 3`) from named inputs, and the twisted factorisation `A_M = S · T_M`. See [riesz/README.md](riesz/README.md) |
+| `riesz/` | A separate Lake project (Lean v4.38.0-rc2, Mathlib `e7d43ba`, its own CI workflow `riesz.yml`): Riesz-mean sign laws for the alternating Goldbach sum `Σ (-1)^(N/2+1) r_θ(N) (X - N)^k`, the Laplace identity, Theorem C and the equivalence GRH(χ₋₄) ⟺ `G_k(X) > 0` for every `X > 6` (`k ≥ 3`) from named inputs, the twisted factorisations for χ₋₄, χ₋₃ and χ₁₂, and Theorem TW12 (GRH(χ₁₂) ⟺ constant sign of the χ₁₂ twist) from named inputs. See [riesz/README.md](riesz/README.md) |
 
 Mathlib has no real closures or Puiseux series, so the real closed fields are built inside the
 hyperreals (`Mathlib.Analysis.Real.Hyperreal`), where real closedness and the intermediate value
