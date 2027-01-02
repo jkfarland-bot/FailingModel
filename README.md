@@ -8,6 +8,13 @@ v1.0 is [10.5281/zenodo.24802869](https://doi.org/10.5281/zenodo.24802869).
 
 [v1.2.0 release notes](RELEASE_NOTES.md) · [Lean verification record](verification/README.md)
 
+Registered on Palomar:
+
+- [PALOMAR-2026-12-05-000023](https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000023&version=1):
+  independence of eventual binary and eventual ternary Goldbach over open induction.
+- [PALOMAR-2027-01-02-000032](https://palomar-registry.org/entry?id=PALOMAR-2027-01-02-000032&version=1):
+  independence of full ternary Goldbach ([details](#full-ternary-goldbach-independence-palomar-entry)).
+
 Lean 4 / Mathlib formalization of two models of open induction (IOpen) with cofinal primes in
 which Goldbach's conjecture fails: in each, no element `2x₀ + 2k` (`k ∈ ℤ`, `x₀` infinite) is a
 sum of two primes.
@@ -62,6 +69,10 @@ that registered commit (`bfc85f92`), which uses the same Lean 4.36.0 and Mathlib
 repository. `FullTernaryIndependence` and `FullTernarySolution` import it; `FullTernaryChallenge`
 restates the theorem with Mathlib alone for the registry's comparator. The core `Failing` library still imports
 Mathlib alone.
+
+This entry is registered as
+[PALOMAR-2027-01-02-000032](https://palomar-registry.org/entry?id=PALOMAR-2027-01-02-000032&version=1),
+version 1, at commit `18389f9e`, which release v1.2.0 contains.
 
 - `FullTernaryIndependence.lean`: the unconditional theorem and its sound-calculus corollary.
 - `FullTernaryChallenge.lean`, `FullTernarySolution.lean`, `comparator-full-ternary.json`,
